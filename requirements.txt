@@ -1,0 +1,25 @@
+# MeetMind — Agentic AI Meeting Management System
+# Python 3.10+ required
+#
+# Install:  pip install -r requirements.txt
+# Run:      uvicorn backend.main:app --reload
+#
+# External dependency (not a pip package):
+#   Ollama — https://ollama.com
+#   Model:  ollama pull mistral
+
+# --- Web Framework ---
+fastapi>=0.109.0          # REST API framework
+uvicorn[standard]>=0.27.0 # ASGI server (runs the app)
+
+# --- Database ---
+sqlalchemy>=2.0.25        # ORM for SQLite
+
+# --- Data Validation ---
+pydantic>=2.6.0           # Request/response schemas
+
+# --- HTTP Client ---
+httpx>=0.26.0             # Calls Ollama API from Python
+
+# --- File Uploads ---
+python-multipart>=0.0.9   # Required for .txt file upload endpoint

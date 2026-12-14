@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MeetMind — Agentic AI Meeting Intelligence</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+
+<div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon"><i class="bi bi-cpu"></i></div>
+            <div>
+                <div class="brand-name">MeetMind</div>
+                <div class="brand-tag">Agentic AI</div>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active" data-page="dashboard">
+                <i class="bi bi-grid-1x2"></i><span>Dashboard</span>
+            </a>
+            <a href="#" class="nav-item" data-page="upload">
+                <i class="bi bi-cloud-upload"></i><span>Upload</span>
+            </a>
+            <a href="#" class="nav-item" data-page="analyze">
+                <i class="bi bi-robot"></i><span>AI Analyze</span>
+            </a>
+            <a href="#" class="nav-item" data-page="history">
+                <i class="bi bi-journal-text"></i><span>History</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div id="ai-status-pill" class="ai-pill ai-pill-offline">
+                <span class="ai-dot"></span>
+                <span id="ai-status-label">Checking AI...</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="main-content">
+        <header class="topbar">
+            <div>
+                <h1 class="page-title" id="page-title">Dashboard</h1>
+                <p class="page-subtitle" id="page-subtitle">Overview of your meeting intelligence</p>
+            </div>
+        </header>
+
+        <div class="content-area">
+
+            <!-- DASHBOARD -->
+            <section id="page-dashboard" class="page">
+                <!-- Workflow -->
+                <div class="workflow-banner mb-4">
+                    <div class="workflow-step done">
+                        <div class="wf-icon"><i class="bi bi-upload"></i></div>
+                        <div class="wf-label">Upload Transcript</div>
+                    </div>
+                    <div class="workflow-arrow"><i class="bi bi-chevron-right"></i></div>
+                    <div class="workflow-step">
+                        <div class="wf-icon"><i class="bi bi-robot"></i></div>
+                        <div class="wf-label">AI Agents Analyze</div>
+                    </div>
+                    <div class="workflow-arrow"><i class="bi bi-chevron-right"></i></div>
+                    <div class="workflow-step">
+                        <div class="wf-icon"><i class="bi bi-eye"></i></div>
+                        <div class="wf-label">Review Results</div>
+                    </div>
+                    <div class="workflow-arrow"><i class="bi bi-chevron-right"></i></div>
+                    <div class="workflow-step">
+                        <div class="wf-icon"><i class="bi bi-download"></i></div>
+                        <div class="wf-label">Export Report</div>
+                    </div>
+                </div>
+
+                <!-- Stats -->
+                <div class="row g-3 mb-4" id="stats-row"></div>
+
+                <div class="row g-4">
+                    <div class="col-lg-7">
+                        <div class="card-panel">
+                            <div class="panel-header">
+                                <span>Recent Meetings</span>
+                                <a href="#" class="panel-link" onclick="navigateTo('history');return false;">View all</a>
+                            </div>
+                            <div id="recent-meetings" class="panel-body"></div>
+                        </div>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="card-panel">
+                            <div class="panel-header"><span>Pending Analysis</span></div>
+                            <div id="pending-list" class="panel-body"></div>
+                        </div>
+                        <div class="card-panel mt-3">
+                            <div class="panel-header"><span>Overdue Actions</span></div>
+                            <div id="overdue-list" class="panel-body"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- UPLOAD -->
+            <section id="page-upload" class="page d-none">
+                <div class="upload-page">
+                    <!-- Left: main form -->
+                    <div class="upload-main">
+                        <div class="upload-card">
+                            <!-- Tab switcher -->
+                            <div class="upload-tab-bar">
+                                <button class="upload-tab active" data-upload-tab="paste" type="button">
+                                    <i class="bi bi-pencil-square"></i>
+                                    <span>Paste Text</span>
+                                </button>
+                                <button class="upload-tab" data-upload-tab="file" type="button">
+                                    <i class="bi bi-file-earmark-text"></i>
+                                    <span>Upload File</span>
+                                </button>
+                            </div>
+
+                            <!-- Paste panel -->
+                            <div class="upload-panel active" id="upload-panel-paste">
+                                <form id="paste-form" class="upload-form">
+                                    <div class="form-section">
+                                        <div class="form-section-label">Meeting Details</div>
+                                        <div class="row g-3">
+                                            <div class="col-sm-8">
+                                                <label class="field-label" for="paste-title">Title <span class="required">*</span></label>
+                                                <input type="text" class="form-control" id="paste-title"
+                                                    placeholder="e.g. Sprint Planning — March 2026" required>
+                                            </div>
+                                            <div class="col-sm-4">
+                                                <label class="field-label" for="paste-date">Date</label>
+                                                <input type="date" class="form-control" id="paste-date">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-section flex-grow-1">
+                                        <div class="transcript-header">
+                                            <label class="field-label mb-0" for="paste-transcript">Transcript <span class="required">*</span></label>
+                                            <div class="transcript-stats">
+                                                <span class="stat-pill" id="word-count">0 words</span>
+                                                <span class="stat-pill" id="char-count">0 chars</span>
+                                            </div>
+                                        </div>
+                                        <div class="transcript-wrapper">
+                                            <textarea class="form-control transcript-input" id="paste-transcript"
+                                                placeholder="Paste your meeting transcript here...
+
+Alice: Let's review the sprint goals.
+Bob: I'll deliver the API docs by Friday.
+Alice: Agreed. We decided to use SQLite."
+                                                required></textarea>
+                                        </div>
+                                    </div>
+
+                                    <div class="upload-actions">
+                                        <button type="button" class="btn btn-ghost" onclick="loadSampleTranscript()">
+                                            <i class="bi bi-lightning-charge"></i> Load Sample
+                                        </button>
+                                        <div class="upload-actions-primary">
+                                            <button type="submit" class="btn btn-primary">
+                                                <i class="bi bi-cloud-upload"></i> Upload
+                                            </button>
+                                            <button type="button" class="btn btn-accent" onclick="uploadAndAnalyze('paste')">
+                                                <i class="bi bi-robot"></i> Upload &amp; Analyze
+                                            </button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <!-- File panel -->
+                            <div class="upload-panel" id="upload-panel-file">
+                                <form id="file-form" class="upload-form">
+                                    <div class="form-section">
+                                        <div class="form-section-label">Meeting Details</div>
+                                        <div class="row g-3">
+                                            <div class="col-sm-8">
+                                                <label class="field-label" for="file-title">Title <span class="required">*</span></label>
+                                                <input type="text" class="form-control" id="file-title"
+                                                    placeholder="e.g. Weekly Team Standup" required>
+                                            </div>
+                                            <div class="col-sm-4">
+                                                <label class="field-label" for="file-date">Date</label>
+                                                <input type="date" class="form-control" id="file-date">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-section flex-grow-1">
+                                        <div class="form-section-label">Transcript File</div>
+                                        <div class="drop-zone" id="drop-zone">
+                                            <input type="file" id="file-input" accept=".txt" class="drop-input" required>
+                                            <div class="drop-content" id="drop-content">
+                                                <div class="drop-icon-wrap">
+                                                    <i class="bi bi-cloud-arrow-up"></i>
+                                                </div>
+                                                <p class="drop-title">Drag &amp; drop your .txt file here</p>
+                                                <p class="drop-hint">or</p>
+                                                <button type="button" class="btn btn-outline-primary btn-sm" onclick="document.getElementById('file-input').click()">
+                                                    Browse Files
+                                                </button>
+                                                <p class="drop-note">Plain text only · No audio files</p>
+                                            </div>
+                                            <div class="drop-selected d-none" id="drop-selected">
+                                                <i class="bi bi-file-earmark-text-fill drop-file-icon"></i>
+                                                <div class="drop-file-info">
+                                                    <span class="drop-file-name" id="drop-file-name">file.txt</span>
+                                                    <span class="drop-file-size" id="drop-file-size">0 KB</span>
+                                                </div>
+                                                <button type="button" class="btn btn-sm btn-ghost" onclick="clearFileSelection()">
+                                                    <i class="bi bi-x-lg"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="upload-actions">
+                                        <div></div>
+                                        <div class="upload-actions-primary">
+                                            <button type="submit" class="btn btn-primary">
+                                                <i class="bi bi-cloud-upload"></i> Upload
+                                            </button>
+                                            <button type="button" class="btn btn-accent" onclick="uploadAndAnalyze('file')">
+                                                <i class="bi bi-robot"></i> Upload &amp; Analyze
+                                            </button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: tips sidebar -->
+                    <div class="upload-sidebar">
+                        <div class="upload-tip-card">
+                            <div class="tip-icon"><i class="bi bi-info-circle"></i></div>
+                            <h6>How it works</h6>
+                            <ol class="tip-steps">
+                                <li>Upload or paste your meeting transcript</li>
+                                <li>AI agents analyze the text</li>
+                                <li>Review summary, decisions &amp; actions</li>
+                                <li>Download the intelligence report</li>
+                            </ol>
+                        </div>
+
+                        <div class="upload-tip-card">
+                            <div class="tip-icon tip-icon-green"><i class="bi bi-check-circle"></i></div>
+                            <h6>Accepted format</h6>
+                            <ul class="tip-list">
+                                <li>Plain text transcripts (.txt)</li>
+                                <li>Paste directly from notes</li>
+                                <li>Speaker labels optional</li>
+                            </ul>
+                        </div>
+
+                        <div class="upload-tip-card">
+                            <div class="tip-icon tip-icon-red"><i class="bi bi-x-circle"></i></div>
+                            <h6>Not supported</h6>
+                            <ul class="tip-list">
+                                <li>Audio or video files</li>
+                                <li>Speech-to-text / Whisper</li>
+                                <li>PDF or Word documents</li>
+                            </ul>
+                        </div>
+
+                        <div class="upload-tip-card upload-tip-example">
+                            <h6><i class="bi bi-chat-quote"></i> Example format</h6>
+                            <pre class="example-transcript">Alice: Let's start the review.
+Bob: I'll send the report by Friday.
+Alice: Agreed. We decided to use SQLite.</pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ANALYZE -->
+            <section id="page-analyze" class="page d-none">
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="card-panel">
+                            <div class="panel-header">Select Meeting</div>
+                            <div id="analyze-meeting-list" class="meeting-picker"></div>
+                        </div>
+                    </div>
+                    <div class="col-md-8">
+                        <div class="card-panel">
+                            <div class="panel-header d-flex justify-content-between align-items-center">
+                                <span id="analyze-panel-title">AI Agent Pipeline</span>
+                                <button class="btn btn-accent btn-sm" id="btn-analyze" disabled onclick="runAnalysis()">
+                                    <i class="bi bi-play-fill"></i> Run Agents
+                                </button>
+                            </div>
+                            <div id="analyze-panel-body" class="panel-body">
+                                <p class="text-muted">Select a meeting to start the 3-agent analysis pipeline.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- HISTORY -->
+            <section id="page-history" class="page d-none">
+                <div class="d-flex gap-2 mb-3 flex-wrap">
+                    <div class="search-box flex-fill">
+                        <i class="bi bi-search"></i>
+                        <input type="text" class="form-control" id="history-search" placeholder="Search meetings..." oninput="loadHistory()">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-filter active" data-filter="all" onclick="setHistoryFilter('all')">All</button>
+                        <button class="btn btn-filter" data-filter="analyzed" onclick="setHistoryFilter('analyzed')">Analyzed</button>
+                        <button class="btn btn-filter" data-filter="pending" onclick="setHistoryFilter('pending')">Pending</button>
+                    </div>
+                </div>
+                <div id="history-grid" class="history-grid"></div>
+            </section>
+
+        </div>
+    </div>
+</div>
+
+<!-- Detail Modal -->
+<div class="modal fade" id="detailModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content border-0">
+            <div class="modal-header border-0 pb-0">
+                <div>
+                    <h5 class="modal-title fw-bold" id="detail-title"></h5>
+                    <div class="text-muted small" id="detail-meta"></div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body pt-2">
+                <ul class="nav nav-tabs detail-tabs mb-3" role="tablist">
+                    <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-analysis">Analysis</button></li>
+                    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-actions">Action Items</button></li>
+                    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-transcript">Transcript</button></li>
+                </ul>
+                <div class="tab-content" id="detail-tab-content"></div>
+            </div>
+            <div class="modal-footer border-0">
+                <button class="btn btn-outline-danger btn-sm" onclick="deleteCurrentMeeting()">
+                    <i class="bi bi-trash"></i> Delete
+                </button>
+                <button class="btn btn-success" id="btn-download" onclick="downloadSummary()">
+                    <i class="bi bi-download"></i> Download Report
+                </button>
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index:9999">
+    <div id="toast" class="toast">
+        <div class="toast-header">
+            <strong class="me-auto" id="toast-title">Notification</strong>
+            <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+        </div>
+        <div class="toast-body" id="toast-body"></div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/app.js"></script>
+<script src="/js/dashboard.js"></script>
+<script src="/js/upload.js"></script>
+<script src="/js/analyze.js"></script>
+<script src="/js/history.js"></script>
+</body>
+</html>
