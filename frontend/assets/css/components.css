@@ -1,0 +1,224 @@
+.logo,
+.status {
+  display: flex;
+  align-items: center;
+}
+.logo {
+  gap: 9px;
+  font-size: 38px;
+  font-weight: 610;
+  letter-spacing: -0.036em;
+}
+.status {
+  gap: 9px;
+  border: 1px solid var(--line);
+  border-radius: 32px;
+  padding: 6px 12px;
+  font-size: 11px;
+}
+.status:before,
+.demo-top i {
+  content: "";
+  background: var(--signal);
+  border-radius: 50%;
+  width: 8px;
+  height: 8px;
+  display: inline-block;
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  50% {
+    box-shadow: 0 0 0 5px #ff4a1c28;
+  }
+}
+.summary {
+  font: 410 var(--reading)/1.5 var(--display);
+  white-space: pre-line;
+  letter-spacing: -0.014em;
+}
+.entry,
+.item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.entry:before {
+  content: "↳";
+  color: var(--muted);
+}
+.item .entry {
+  flex: 1;
+}
+.item .entry:before {
+  display: none;
+}
+.entry .owner,
+.entry .due {
+  font: 500 12px var(--mono);
+  overflow-wrap: anywhere;
+}
+.entry .owner {
+  margin-left: auto;
+  padding: 4px 8px;
+  background: var(--chip);
+}
+.check {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-inline: -10px;
+  cursor: pointer;
+}
+.check input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.check svg {
+  width: 22px;
+  height: 22px;
+  overflow: visible;
+  fill: none;
+  stroke: var(--ink);
+}
+.check path {
+  stroke-width: 4;
+  stroke: var(--signal);
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset var(--fast) var(--out);
+}
+:checked + svg path {
+  stroke-dashoffset: 0;
+}
+@media (max-width: 767px) {
+  .logo {
+    font-size: 28px;
+    gap: 5px;
+  }
+  .logo img {
+    width: 21px;
+    height: 21px;
+  }
+  .status {
+    font-size: 9px;
+    padding: 4px 7px;
+    gap: 6px;
+    letter-spacing: 0.02em;
+  }
+  .item .entry {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+  }
+}
+.entry {
+  width: 100%;
+  position: relative;
+  font: 450 var(--row)/1.55 var(--ui);
+  letter-spacing: -0.014em;
+  min-height: 48px;
+  padding: 11px 4px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+.item .check {
+  flex: none;
+}
+.item .task-text {
+  display: inline-block;
+  position: relative;
+  overflow-wrap: anywhere;
+}
+.item:has(:checked) .task-text {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+/* Wipe once on completion, then let native decoration follow wrapped lines. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.just-done, .ledger .item):has(:checked) .task-text {
+    animation: strike var(--fast) step-end;
+  }
+  :is(.just-done, .ledger .item):has(:checked) .task-text:after {
+    content: "";
+    position: absolute;
+    inset: 50% 0 auto;
+    height: 1px;
+    background: currentColor;
+    transform-origin: left;
+    animation: wipe var(--fast) var(--out) forwards;
+  }
+}
+@keyframes strike {
+  from {
+    text-decoration: none;
+  }
+}
+@keyframes wipe {
+  from {
+    transform: scaleX(0);
+  }
+  99% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.entry .due {
+  white-space: nowrap;
+}
+.highlight {
+  position: relative;
+  isolation: isolate;
+  overflow-wrap: anywhere;
+}
+.highlight svg {
+  position: absolute;
+  inset: 0 -2px;
+  width: calc(100% + 4px);
+  height: 100%;
+  z-index: -1;
+  fill: none;
+  stroke: var(--highlight);
+  stroke-width: 18;
+}
+.highlight path {
+  stroke-dasharray: 1;
+  animation: ink-in var(--fast) var(--out) calc(var(--i, 0) * 60ms) both;
+}
+@keyframes ink-in {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (max-width: 767px) {
+  .item .entry .owner {
+    margin-left: 0;
+    justify-self: start;
+  }
+  .item .entry .task-text {
+    grid-column: 1/-1;
+    justify-self: start;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body {
+    animation: enter-page var(--tap) var(--out);
+  }
+  @keyframes enter-page {
+    from {
+      opacity: 0.62;
+    }
+  }
+}

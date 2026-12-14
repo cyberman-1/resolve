@@ -1,98 +1,35 @@
-# Agentic AI Meeting Management System - Documentation
+# Resolve implementation notes
 
-## 1. Introduction
+Private Meeting Decisions & Action Tracker
 
-A local student project that accepts **meeting transcript text** and uses an **agentic AI** (Ollama) to automatically extract structured meeting intelligence.
+## Architecture
 
-**Input:** Plain text transcript (paste or .txt file upload)
-**No audio processing.** No Whisper. No speech recognition.
+FastAPI serves the HTML shell and local assets. Native ES modules handle hash navigation, shared action rows, palette search and theme preferences. SQLite owns meetings, optional subtitle cues, summaries, action items and analysis job state. Startup creates missing tables and adds missing archive columns.
 
-## 2. System Modules
+## API
 
-### Module 1: Upload Transcript
-- Paste transcript text directly
-- Upload a `.txt` file
-- Saves to `meetings` table
+All paths below use the `/api` prefix.
 
-### Module 2: Generate Summary
-- Select a meeting from the list
-- Click "Run AI Agent"
-- Ollama analyzes transcript in one structured pass
-- Saves to `summaries` and `action_items` tables
+| Method | Path | Purpose |
+| --- | --- | --- |
+| POST | /meetings/upload | Save title, transcript and optional meeting_date |
+| POST | /meetings/upload-file | Save a multipart title, file and optional meeting_date |
+| GET | /meetings/history | Filter by title search or status |
+| GET, DELETE | /meetings/{id} | Retrieve or remove a meeting |
+| PATCH | /meetings/actions/{id}/status | Set status using the pending or completed query value. Omitting status toggles it. |
+| GET | /dashboard/stats, /dashboard/actions | Totals and global task rows |
+| GET | /dashboard/search?q= | Grouped meeting, decision and task matches |
+| GET | /ai/status | Model availability and configured destination hosts |
+| POST | /ai/jobs/{id} | Start analysis. Remote servers require allow_remote=true. |
+| GET | /ai/jobs | Read queued, running, failed and complete states |
+| POST | /ai/generate/{id} | Synchronous compatibility route |
+| GET | /meetings/{id}/download?format=md | Export md, csv or txt |
+| POST | /meetings/{id}/webhook | Send report to the operator-configured receiver |
 
-### Module 3: Meeting History
-- Lists all uploaded meetings
-- Shows summary status (Generated / Pending)
-- View full details in modal
+## Processing
 
-### Module 4: Download Summary
-- Downloads a formatted `.txt` report
-- Includes: summary, key decisions, action items with assignees and deadlines
+The Reader identifies speakers and context. The Analyst extracts summaries and decisions. The Tracker extracts owned work. All stages process chunks of up to 3,000 characters, preferring whole lines and then words. Summaries are joined in order. Deduplication normalizes whitespace, case and trailing sentence punctuation. Action identity uses the title and owner. Unmatched prior tasks remain intact.
 
-## 3. Database Schema
+Use one server process. A worker lock serializes local model runs. Progress survives a page reload. Jobs interrupted by server restart are marked failed for manual retry. Results are saved together after successful analysis. Failed analysis leaves the previous report available.
 
-### meetings
-| Column | Type | Description |
-|--------|------|-------------|
-| id | INTEGER | Primary key |
-| title | VARCHAR(200) | Meeting title |
-| transcript | TEXT | Raw transcript text |
-| meeting_date | DATE | Meeting date |
-| created_at | DATETIME | Upload timestamp |
-
-### summaries
-| Column | Type | Description |
-|--------|------|-------------|
-| id | INTEGER | Primary key |
-| meeting_id | INTEGER | FK to meetings (unique) |
-| summary_text | TEXT | AI-generated summary |
-| key_decisions | TEXT | JSON array of decisions |
-| created_at | DATETIME | Generation timestamp |
-
-### action_items
-| Column | Type | Description |
-|--------|------|-------------|
-| id | INTEGER | Primary key |
-| meeting_id | INTEGER | FK to meetings |
-| title | VARCHAR(300) | Task description |
-| assignee | VARCHAR(100) | Assigned person |
-| due_date | DATE | Deadline |
-| created_at | DATETIME | Creation timestamp |
-
-## 4. Agentic AI Flow
-
-The AI service (`backend/services/ai_service.py`) sends one structured prompt to Ollama:
-
-```
-Input:  Meeting title + transcript text
-Output: JSON with summary, key_decisions[], action_items[]
-```
-
-Each action item includes:
-- `title` - task description
-- `assignee` - assigned person
-- `due_date` - deadline (YYYY-MM-DD or null)
-
-## 5. Architecture
-
-```
-Browser (Bootstrap + JS)
-        | HTTP
-        v
-FastAPI Backend
-        | SQL
-        v
-SQLite Database
-        | HTTP
-        v
-Ollama (Local LLM)
-```
-
-## 6. What Is NOT Included
-
-- Audio upload or speech-to-text
-- Calendar integration
-- Email notifications
-- Microsoft Teams / Zoom integration
-- User authentication
-- Cloud deployment
+The UI uses same-origin requests. CORS allows only localhost and IPv4 loopback on port 8000 for cross-origin requests. Production multi-user hosting would require authentication, authorization and operational changes.

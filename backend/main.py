@@ -1,69 +1,78 @@
-"""
-FastAPI Application Entry Point
-Agentic AI Meeting Management System
+"""Resolve local web application."""
 
-Run with: uvicorn backend.main:app --reload
-"""
+from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from backend.config import API_PREFIX, APP_TITLE, APP_VERSION, BASE_DIR
+from backend import config
 from backend.database import init_db
-from backend.routers import meetings, ai, dashboard
+from backend.routers import ai, dashboard, meetings
 
-# Create FastAPI app
+
+@asynccontextmanager
+async def lifespan(app):
+    init_db()
+    ai.recover()
+    yield
+
+
 app = FastAPI(
-    title=APP_TITLE,
-    version=APP_VERSION,
-    description=(
-        "Upload meeting transcripts and use agentic AI (Ollama) to generate "
-        "summaries, key decisions, and action items. Local student project."
-    ),
+    title=config.APP_TITLE,
+    description=config.SUBTITLE,
+    version=config.APP_VERSION,
+    lifespan=lifespan,
+    docs_url=None,
+    redoc_url=None,
 )
-
-# CORS
+origins = ["http://localhost:8000", "http://127.0.0.1:8000"]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=origins,
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_headers=["Content-Type"],
 )
-
-# Register API routers
-app.include_router(meetings.router, prefix=API_PREFIX)
-app.include_router(ai.router, prefix=API_PREFIX)
-app.include_router(dashboard.router, prefix=API_PREFIX)
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
 
 
-@app.on_event("startup")
-def on_startup():
-    """Initialize database tables when the app starts."""
-    init_db()
-    print("[OK] Database initialized at", BASE_DIR / "database" / "agentic_meetings.db")
-    print("[OK] Open http://localhost:8000 in your browser")
+@app.middleware("http")
+async def protect(request: Request, call_next):
+    origin = request.headers.get("origin")
+    if (
+        request.method not in ("GET", "HEAD", "OPTIONS")
+        and origin
+        and origin not in origins + [str(request.base_url).rstrip("/")]
+    ):
+        return JSONResponse({"detail": "Local requests only"}, 403)
+    if int(request.headers.get("content-length", 0)) > 2_100_000:
+        return JSONResponse({"detail": "Upload must be under 2 MB"}, 413)
+    response = await call_next(request)
+    response.headers.update(
+        {
+            "Content-Security-Policy": "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+            "X-Content-Type-Options": "nosniff",
+            "Referrer-Policy": "no-referrer",
+            "Cache-Control": "no-store",
+        }
+    )
+    return response
 
 
-# Serve frontend static files
-FRONTEND_DIR = BASE_DIR / "frontend"
-if FRONTEND_DIR.exists():
-    app.mount("/css", StaticFiles(directory=FRONTEND_DIR / "css"), name="css")
-    app.mount("/js", StaticFiles(directory=FRONTEND_DIR / "js"), name="js")
-
-
-@app.get("/")
-def serve_frontend():
-    """Serve the main HTML page."""
-    index_path = FRONTEND_DIR / "index.html"
-    if index_path.exists():
-        return FileResponse(index_path)
-    return {"message": f"{APP_TITLE} API is running."}
+for router in (meetings.router, ai.router, dashboard.router):
+    app.include_router(router, prefix=config.API_PREFIX)
 
 
 @app.get("/health")
 def health_check():
-    """Simple health check endpoint."""
-    return {"status": "healthy", "app": APP_TITLE, "version": APP_VERSION}
+    return {"status": "healthy", "app": config.APP_TITLE, "version": config.APP_VERSION}
+
+
+@app.api_route("/app", methods=["GET", "HEAD"], include_in_schema=False)
+def workspace():
+    return FileResponse(config.BASE_DIR / "frontend" / "app.html")
+
+
+app.mount("/", StaticFiles(directory=config.BASE_DIR / "frontend", html=True))

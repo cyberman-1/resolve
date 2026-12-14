@@ -1,99 +1,242 @@
-/**
- * Dashboard page
- */
+import { checkbox } from "../assets/js/ledger.js";
+import {
+  $,
+  api,
+  day,
+  today,
+  icon,
+  esc,
+  toast,
+  state,
+  newButton,
+  link,
+} from "./api.js";
+import { segments, picker } from "./filters.js";
 
-async function loadDashboard() {
+const late = (a) =>
+  a.status !== "completed" && a.due_date && a.due_date < today();
+const shortDate = (date) => day(date).split(",")[0];
+
+export function tasks(root, items, changed = () => {}, dashboard = false) {
+  let filter = "All",
+    owner = "";
+  const owners = [
+    ...new Set(items.map((a) => a.assignee || "Unassigned")),
+  ].sort();
+  root.innerHTML = `<div class="bar ${dashboard ? "" : "section-head"}"><h2>${dashboard ? "" : '<span aria-hidden="true">03</span>'}Action items</h2><div id="owners"></div></div><div id="task-tabs"></div><div class="rows"></div>`;
+  picker(
+    $("#owners", root),
+    "Filter by owner",
+    [["", "All owners"], ...owners.map((o) => [o, o])],
+    owner,
+    (v) => {
+      owner = v;
+      render();
+    },
+    "person",
+  );
+  const tabs = $("#task-tabs", root);
+  const select = segments(
+    tabs,
+    "Task status",
+    ["All", "Overdue", "Upcoming", "Done"],
+    filter,
+    set,
+  );
+  function set(value) {
+    if (dashboard)
+      $(".stats button").setAttribute("aria-pressed", value === "Open");
+    filter = value;
+    select(value);
+    render();
+  }
+  async function toggle(a, done) {
+    const before = a.status,
+      next = done ? "completed" : "pending";
+    a.status = next;
     try {
-        const [stats, meetings] = await Promise.all([
-            getDashboardStats(),
-            getMeetingHistory(),
-        ]);
-        renderStats(stats);
-        renderRecentMeetings(meetings.slice(0, 5));
-        renderPendingList(meetings.filter(m => !m.has_summary));
-        renderOverdueList(meetings);
-    } catch (err) {
-        showToast('Error', err.message, 'danger');
+      await api("meetings/actions/" + a.id + "/status?status=" + next, "PATCH");
+      toast(done ? "Action completed" : "Action reopened", () =>
+        toggle(a, !done),
+      );
+    } catch (e) {
+      a.status = before;
+      toast(e.message);
     }
+    if (!root.isConnected) return;
+    render();
+    if (a.status === "completed")
+      $("#a" + a.id, root)?.classList.add("just-done");
+    changed();
+    const nextBox =
+      $("#a" + a.id + " input", root) ||
+      $(".rows input", root) ||
+      $("[aria-pressed=true]", tabs) ||
+      tabs.firstElementChild;
+    nextBox.focus({ preventScroll: true });
+  }
+  function render() {
+    const rows = $(".rows", root);
+    const date = today();
+    const visible = items
+      .filter(
+        (a) =>
+          (!owner || (a.assignee || "Unassigned") === owner) &&
+          {
+            All: true,
+            Open: a.status === "pending",
+            Done: a.status === "completed",
+            Overdue: late(a),
+            Upcoming: a.status === "pending" && a.due_date >= date,
+          }[filter],
+      )
+      .sort(
+        (a, b) =>
+          b.status.localeCompare(a.status) ||
+          (a.due_date || "z").localeCompare(b.due_date || "z"),
+      );
+    let group;
+    rows.innerHTML =
+      visible
+        .map((a) => {
+          const done = a.status === "completed",
+            over = late(a),
+            due = a.due_date;
+          const label = done
+            ? "Done"
+            : over
+              ? "Overdue"
+              : due === date
+                ? "Today"
+                : due
+                  ? "Upcoming"
+                  : "No deadline";
+          const heading =
+            dashboard && group !== label
+              ? `<h3 class="${over ? "danger" : ""}">${label}</h3>`
+              : "";
+          group = label;
+          const title = esc(a.title);
+          return `${heading}<div tabindex="-1" class="task item ${done ? "done" : ""}" id="a${a.id}">
+ ${checkbox(title, done)}<div class="entry">
+ ${dashboard ? `<a class="task-title" href="${link(a.meeting_id)}/a${a.id}"><span class="task-text">${title}</span><span class="source">${icon("Meetings")}${esc(a.meeting_title)}</span></a>` : `<span class="task-title"><span class="task-text">${title}</span></span>`}
+ <span class="owner">${esc(a.assignee || "Unassigned")}</span>
+ <span class="due ${over ? "danger" : ""}" title="${over ? "Overdue, " : ""}${due ? day(due) : "No deadline"}">${due === date ? "Today" : due ? shortDate(due) : "—"}</span></div></div>`;
+        })
+        .join("") ||
+      '<p class="empty">No matching actions. Try another owner or status.</p>';
+    rows.querySelectorAll("input").forEach(
+      (box, i) =>
+        (box.onchange = () => {
+          box.disabled = true;
+          toggle(visible[i], box.checked);
+        }),
+    );
+  }
+  render();
+  return (value) => {
+    set(value);
+    if (value === "Open") $(".stats button").focus();
+    else $("[aria-pressed=true]", tabs).focus();
+  };
 }
 
-function renderStats(s) {
-    const cards = [
-        { label: 'Total Meetings', value: s.total_meetings, cls: '' },
-        { label: 'AI Analyzed', value: s.analyzed_meetings, cls: 'success' },
-        { label: 'Pending Analysis', value: s.pending_analysis, cls: 'warning' },
-        { label: 'Action Items', value: s.total_actions, cls: 'accent' },
-        { label: 'Completed', value: s.completed_actions, cls: 'success' },
-        { label: 'Overdue', value: s.overdue_actions, cls: 'danger' },
-    ];
-    document.getElementById('stats-row').innerHTML = cards.map(c => `
-        <div class="col-6 col-md-4 col-lg-2">
-            <div class="stat-card ${c.cls}">
-                <div class="stat-value">${c.value}</div>
-                <div class="stat-label">${c.label}</div>
-            </div>
-        </div>`).join('');
+function quickUpload() {
+  const bar = $(".quick"),
+    file = $("#quick-file");
+  function open(draft) {
+    state.draft = draft;
+    location.hash = "/upload";
+  }
+  file.onchange = () => {
+    if (file.files.length) open({ file: file.files[0] });
+  };
+  bar.onkeydown = (e) => {
+    if (e.target === bar && ["Enter", " "].includes(e.key)) {
+      e.preventDefault();
+      file.click();
+    }
+  };
+  $("#paste").onclick = () => open({ text: "" });
+  bar.ondragover = (e) => {
+    e.preventDefault();
+    bar.classList.add("dragging");
+  };
+  bar.ondragleave = (e) => {
+    if (!bar.contains(e.relatedTarget)) bar.classList.remove("dragging");
+  };
+  bar.ondrop = (e) => {
+    e.preventDefault();
+    bar.classList.remove("dragging");
+    if (e.dataTransfer.files.length) open({ file: e.dataTransfer.files[0] });
+    else if (e.dataTransfer.getData("text/plain"))
+      open({ text: e.dataTransfer.getData("text/plain") });
+  };
+  bar.onpaste = (e) => {
+    e.preventDefault();
+    open({ text: e.clipboardData.getData("text/plain") });
+  };
 }
 
-function renderRecentMeetings(meetings) {
-    const el = document.getElementById('recent-meetings');
-    if (!meetings.length) {
-        el.innerHTML = '<div class="empty-state"><i class="bi bi-inbox"></i>No meetings yet</div>';
-        return;
+export function dashboard(main, items) {
+  const meetings = state.meetings,
+    pending = meetings.filter((m) => !m.has_summary);
+  const recent = meetings.filter((m) => m.has_summary).slice(0, 5);
+  const feed = (
+    title,
+    list,
+    wait,
+  ) => `<section><div class="bar"><h2>${title}</h2><a href="#/${wait ? "analyze" : "meetings"}">View all ${icon("arrow")}</a></div>
+ ${
+   list
+     .map(
+       (
+         m,
+       ) => `<a class="feed" href="${wait ? "#/analyze/" + m.id : link(m.id)}">
+ ${wait ? icon("wave") : icon("Meetings")}<div class="grow">${esc(m.title)}<small>${wait ? m.word_count + " words" : `<span data-open-count="${m.id}"></span>`}</small></div>
+ ${wait ? `<span class="run">${icon("Analyze")}Analyze</span>` : `<code>${shortDate(m.meeting_date)}</code>`}</a>`,
+     )
+     .join("") ||
+   `<p>${wait ? "All transcripts analyzed." : "Analyzed meetings will appear here."}</p>`
+ }</section>`;
+  main.innerHTML = `<header class="bar home"><div><h1>Dashboard</h1><div class="stats"></div></div>${newButton}</header>
+ <div class="quick" tabindex="0"><label>${icon("wave")}<input id="quick-file" type="file" accept=".vtt,.srt,.txt" aria-label="Choose transcript"><span>Drop a transcript here <small>TXT, VTT or SRT · Up to 2 MB</small></span></label><button id="paste" aria-label="Paste text">${icon("paste")}Paste text</button></div>
+ ${meetings.length ? `<div class="columns"><section id="tasks"></section><div class="stack">${feed("Ready to analyze", pending.slice(0, 4), true)}${feed("Recent meetings", recent, false)}</div></div>` : '<section class="empty"><h2>Start with your first transcript</h2><p>Drop a file above or paste meeting notes to get started.</p><a href="#/upload/sample" class="secondary">Try a sample transcript</a></section>'}`;
+  quickUpload();
+  const set = meetings.length ? tasks($("#tasks"), items, stats, true) : null;
+  function stats() {
+    for (const node of main.querySelectorAll("[data-open-count]")) {
+      const count = items.filter(
+        (a) =>
+          a.meeting_id === Number(node.dataset.openCount) &&
+          a.status === "pending",
+      ).length;
+      node.textContent = count
+        ? count + " open action" + (count === 1 ? "" : "s")
+        : "No open actions";
     }
-    el.innerHTML = meetings.map(m => `
-        <div class="list-row" onclick="openMeetingDetail(${m.id})">
-            <div>
-                <div class="list-row-title">${escapeHtml(m.title)}</div>
-                <div class="list-row-meta">${formatDate(m.meeting_date)} · ${m.word_count} words · ${m.action_count} actions</div>
-            </div>
-            <span class="${m.has_summary ? 'badge-analyzed' : 'badge-pending'}">${m.has_summary ? 'Analyzed' : 'Pending'}</span>
-        </div>`).join('');
-}
-
-function renderPendingList(pending) {
-    const el = document.getElementById('pending-list');
-    if (!pending.length) {
-        el.innerHTML = '<p class="text-muted small mb-0"><i class="bi bi-check-circle text-success"></i> All meetings analyzed!</p>';
-        return;
-    }
-    el.innerHTML = pending.map(m => `
-        <div class="list-row" onclick="selectedMeetingId=${m.id};navigateTo('analyze')">
-            <div>
-                <div class="list-row-title">${escapeHtml(m.title)}</div>
-                <div class="list-row-meta">${formatDate(m.meeting_date)}</div>
-            </div>
-            <button class="btn btn-accent btn-sm" onclick="event.stopPropagation();selectedMeetingId=${m.id};navigateTo('analyze')">
-                <i class="bi bi-robot"></i> Analyze
-            </button>
-        </div>`).join('');
-}
-
-async function renderOverdueList(meetings) {
-    const el = document.getElementById('overdue-list');
-    const today = new Date().toISOString().split('T')[0];
-    let overdue = [];
-
-    for (const m of meetings.filter(x => x.has_summary).slice(0, 5)) {
-        try {
-            const detail = await getMeetingDetail(m.id);
-            detail.action_items.forEach(a => {
-                if (a.due_date && a.due_date < today && a.status !== 'completed') {
-                    overdue.push({ ...a, meetingTitle: m.title });
-                }
-            });
-        } catch { /* skip */ }
-    }
-
-    if (!overdue.length) {
-        el.innerHTML = '<p class="text-muted small mb-0"><i class="bi bi-check-circle text-success"></i> No overdue actions</p>';
-        return;
-    }
-    el.innerHTML = overdue.slice(0, 5).map(a => `
-        <div class="list-row">
-            <div>
-                <div class="list-row-title text-danger">${escapeHtml(a.title)}</div>
-                <div class="list-row-meta">${escapeHtml(a.assignee) || 'Unassigned'} · Due ${formatDate(a.due_date)}</div>
-            </div>
-        </div>`).join('');
+    const isOpen = $(".stats button")?.getAttribute("aria-pressed") === "true";
+    $(".stats").innerHTML = [
+      ["open", items.filter((a) => a.status === "pending").length],
+      ["overdue", items.filter(late).length],
+      ["ready", pending.length],
+      ["meetings", meetings.length],
+    ]
+      .map(
+        ([text, n], i) =>
+          `<button class="${i === 1 && n ? "danger" : ""}"><code>${n}</code> ${text}</button>`,
+      )
+      .join("<span>·</span>");
+    $(".stats button").setAttribute("aria-pressed", isOpen);
+    $(".stats")
+      .querySelectorAll("button")
+      .forEach(
+        (b, i) =>
+          (b.onclick = () =>
+            i < 2
+              ? set?.(i ? "Overdue" : "Open")
+              : (location.hash = i === 2 ? "/analyze" : "/meetings")),
+      );
+  }
+  stats();
 }

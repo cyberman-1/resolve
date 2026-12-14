@@ -1,2 +1,1 @@
-# This folder stores the SQLite database file (meetings.db)
-# The database is created automatically when you run the app.
+# SQLite data stays local. Keep this directory in fresh clones.

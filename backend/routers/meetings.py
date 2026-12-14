@@ -3,27 +3,38 @@ Meetings API routes.
 Upload, history, detail, download, action item status.
 """
 
-import json
-import re
 from datetime import date
-from typing import List, Optional
+from typing import Literal
+from urllib.parse import urlsplit
 
+import httpx
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
 from fastapi.responses import PlainTextResponse
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload, defer
 
+from backend import config
 from backend.database import get_db
-from backend.models import Meeting, Summary, ActionItem
-from backend.schemas import TranscriptUpload, MeetingListItem, MeetingDetailResponse, ActionItemResponse
+from backend.models import ActionItem, Meeting
+from backend.schemas import (
+    ActionItemResponse,
+    MeetingDetailResponse,
+    MeetingListItem,
+    TranscriptUpload,
+)
 from backend.services.ai_service import ai_service
+from backend.services.reports import payload, report
+from backend.services.transcripts import parse_file
 
 router = APIRouter(prefix="/meetings", tags=["Meetings"])
 
 
-def _save_meeting(db, title, transcript, meeting_date):
-    """Helper to create and save a meeting record."""
+def _save_meeting(db, title, transcript, meeting_date, cues=None):
+    title = title.strip()
+    if not 1 <= len(title) <= 200 or len(transcript.strip()) < 10:
+        raise HTTPException(400, "Enter a title and at least 10 characters of speech.")
     meeting = Meeting(
         title=title,
+        cues=cues or [],
         transcript=transcript.strip(),
         meeting_date=meeting_date or date.today(),
         word_count=ai_service.count_words(transcript),
@@ -36,7 +47,7 @@ def _save_meeting(db, title, transcript, meeting_date):
 
 @router.post("/upload", response_model=MeetingDetailResponse, status_code=201)
 def upload_transcript(data: TranscriptUpload, db: Session = Depends(get_db)):
-    """Upload transcript text. Set analyze=true to run AI immediately."""
+    """Upload transcript text."""
     meeting = _save_meeting(db, data.title, data.transcript, data.meeting_date)
     return meeting
 
@@ -44,41 +55,37 @@ def upload_transcript(data: TranscriptUpload, db: Session = Depends(get_db)):
 @router.post("/upload-file", response_model=MeetingDetailResponse, status_code=201)
 async def upload_transcript_file(
     title: str = Form(...),
-    meeting_date: Optional[str] = Form(None),
+    meeting_date: str | None = Form(None),
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
 ):
-    """Upload a .txt transcript file."""
-    if not file.filename.endswith(".txt"):
-        raise HTTPException(status_code=400, detail="Only .txt files supported. No audio.")
-
-    content = await file.read()
     try:
-        transcript = content.decode("utf-8")
+        text, cues = parse_file(file.filename or "", await file.read(2000001))
+        day = date.fromisoformat(meeting_date) if meeting_date else date.today()
     except UnicodeDecodeError:
-        transcript = content.decode("latin-1")
-
-    if len(transcript.strip()) < 10:
-        raise HTTPException(status_code=400, detail="Transcript too short (min 10 characters).")
-
-    parsed_date = date.today()
-    if meeting_date:
-        try:
-            parsed_date = date.fromisoformat(meeting_date)
-        except ValueError:
-            raise HTTPException(status_code=400, detail="Invalid date. Use YYYY-MM-DD.")
-
-    return _save_meeting(db, title, transcript, parsed_date)
+        raise HTTPException(400, "Save the transcript as UTF-8.")
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
+    return _save_meeting(db, title, text, day, cues)
 
 
-@router.get("/history", response_model=List[MeetingListItem])
+@router.get("/history", response_model=list[MeetingListItem])
 def get_meeting_history(
-    search: Optional[str] = Query(None),
-    status: Optional[str] = Query(None, description="analyzed or pending"),
+    search: str | None = Query(None),
+    status: str | None = Query(None, description="analyzed or pending"),
     db: Session = Depends(get_db),
 ):
     """List all meetings with optional search and status filter."""
-    query = db.query(Meeting).order_by(Meeting.created_at.desc())
+    query = (
+        db.query(Meeting)
+        .options(
+            defer(Meeting.transcript),
+            defer(Meeting.cues),
+            selectinload(Meeting.action_items),
+            selectinload(Meeting.summary),
+        )
+        .order_by(Meeting.created_at.desc())
+    )
     meetings = query.all()
 
     result = []
@@ -91,17 +98,19 @@ def get_meeting_history(
         if status == "pending" and has_summary:
             continue
         pending = sum(1 for a in m.action_items if a.status == "pending")
-        result.append(MeetingListItem(
-            id=m.id,
-            title=m.title,
-            meeting_date=m.meeting_date,
-            created_at=m.created_at,
-            word_count=m.word_count or 0,
-            participants=m.participants or "",
-            has_summary=has_summary,
-            action_count=len(m.action_items),
-            pending_actions=pending,
-        ))
+        result.append(
+            MeetingListItem(
+                id=m.id,
+                title=m.title,
+                meeting_date=m.meeting_date,
+                created_at=m.created_at,
+                word_count=m.word_count or 0,
+                participants=m.participants or "",
+                has_summary=has_summary,
+                action_count=len(m.action_items),
+                pending_actions=pending,
+            )
+        )
     return result
 
 
@@ -114,51 +123,38 @@ def get_meeting_detail(meeting_id: int, db: Session = Depends(get_db)):
 
 
 @router.get("/{meeting_id}/download")
-def download_summary(meeting_id: int, db: Session = Depends(get_db)):
-    """Download formatted .txt intelligence report."""
-    meeting = db.query(Meeting).filter(Meeting.id == meeting_id).first()
+def download_summary(
+    meeting_id: int,
+    format: Literal["txt", "md", "csv"] = "txt",
+    db: Session = Depends(get_db),
+):
+    meeting = db.get(Meeting, meeting_id)
     if not meeting:
-        raise HTTPException(status_code=404, detail="Meeting not found")
+        raise HTTPException(404, "Meeting not found")
     if not meeting.summary:
-        raise HTTPException(status_code=400, detail="Run AI analysis first.")
-
-    try:
-        decisions = json.loads(meeting.summary.key_decisions)
-    except (json.JSONDecodeError, TypeError):
-        decisions = []
-
-    actions = [
-        {
-            "title": a.title, "assignee": a.assignee,
-            "due_date": str(a.due_date) if a.due_date else None,
-            "status": a.status,
-        }
-        for a in meeting.action_items
-    ]
-
-    report = ai_service.format_download_report(
-        title=meeting.title,
-        meeting_date=str(meeting.meeting_date),
-        participants=meeting.participants,
-        summary=meeting.summary.summary_text,
-        key_decisions=decisions,
-        action_items=actions,
-    )
-    safe_title = re.sub(r"[^\w\-]", "_", meeting.title[:30])
-    filename = f"meeting_report_{meeting.id}_{safe_title}.txt"
+        raise HTTPException(400, "Analyze this meeting first.")
     return PlainTextResponse(
-        content=report,
-        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        report(meeting, format),
+        media_type={"md": "text/markdown", "csv": "text/csv", "txt": "text/plain"}[
+            format
+        ],
+        headers={
+            "Content-Disposition": f'attachment; filename="resolve-{meeting_id}.{format}"'
+        },
     )
 
 
 @router.patch("/actions/{action_id}/status", response_model=ActionItemResponse)
-def toggle_action_status(action_id: int, db: Session = Depends(get_db)):
+def toggle_action_status(
+    action_id: int,
+    status: Literal["completed", "pending"] | None = None,
+    db: Session = Depends(get_db),
+):
     """Toggle action item between pending and completed."""
     action = db.query(ActionItem).filter(ActionItem.id == action_id).first()
     if not action:
         raise HTTPException(status_code=404, detail="Action item not found")
-    action.status = "completed" if action.status == "pending" else "pending"
+    action.status = status or ("completed" if action.status == "pending" else "pending")
     db.commit()
     db.refresh(action)
     return action
@@ -169,6 +165,29 @@ def delete_meeting(meeting_id: int, db: Session = Depends(get_db)):
     meeting = db.query(Meeting).filter(Meeting.id == meeting_id).first()
     if not meeting:
         raise HTTPException(status_code=404, detail="Meeting not found")
+    if meeting.job and meeting.job.state in ("queued", "running"):
+        raise HTTPException(409, "Wait for analysis to finish.")
     db.delete(meeting)
     db.commit()
     return {"message": "Meeting deleted", "id": meeting_id}
+
+
+@router.post("/{meeting_id}/webhook")
+def deliver(meeting_id: int, db: Session = Depends(get_db)):
+    target = urlsplit(config.WEBHOOK_URL)
+    if not target.hostname or (
+        target.scheme != "https"
+        and not (target.scheme == "http" and target.hostname in config.LOCAL)
+    ):
+        raise HTTPException(400, "Configure an HTTPS webhook or loopback receiver.")
+    meeting = db.get(Meeting, meeting_id)
+    if not meeting or not meeting.summary:
+        raise HTTPException(400, "Select an analyzed meeting.")
+    try:
+        with httpx.Client(
+            timeout=10, trust_env=False, follow_redirects=False
+        ) as client:
+            client.post(config.WEBHOOK_URL, json=payload(meeting)).raise_for_status()
+    except httpx.HTTPError:
+        raise HTTPException(502, "Delivery failed. Check the webhook receiver.")
+    return {"sent": True}

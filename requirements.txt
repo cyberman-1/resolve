@@ -1,4 +1,4 @@
-# MeetMind — Agentic AI Meeting Management System
+# Resolve
 # Python 3.10+ required
 #
 # Install:  pip install -r requirements.txt
@@ -22,4 +22,4 @@ pydantic>=2.6.0           # Request/response schemas
 httpx>=0.26.0             # Calls Ollama API from Python
 
 # --- File Uploads ---
-python-multipart>=0.0.9   # Required for .txt file upload endpoint
+python-multipart>=0.0.9   # Required for transcript upload endpoint

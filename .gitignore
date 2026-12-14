@@ -1,19 +1,30 @@
 # Python
 venv/
+.venv/
 __pycache__/
 *.py[cod]
 *.egg-info/
+.pytest_cache/
+.ruff_cache/
 
-# Database (local data)
-database/*.db
+# Local settings and data
+.env
+!.env.example
+/database/*
+!/database/.gitkeep
+/uploads/*
+!/uploads/.gitkeep
 
-# IDE
+# Browser verification
+node_modules/
+verification/
+test-results/
+playwright-report/
+tmp/**/*.png
+temp/**/*.png
+
+# Editors and OS
 .vscode/
 .idea/
-
-# OS
 .DS_Store
 Thumbs.db
-
-# Environment
-.env

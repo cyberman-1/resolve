@@ -1,28 +1,23 @@
-"""
-Application configuration settings.
-All paths and constants are defined here for easy modification.
-"""
+"""Resolve settings. Keep existing SQLite installations in place."""
 
 import os
 from pathlib import Path
+from urllib.parse import urlsplit
 
-# Base directory (project root)
 BASE_DIR = Path(__file__).resolve().parent.parent
-
-# Database
 DATABASE_DIR = BASE_DIR / "database"
 DATABASE_DIR.mkdir(exist_ok=True)
-DATABASE_URL = f"sqlite:///{DATABASE_DIR / 'agentic_meetings.db'}"
-
-# File uploads folder (stores uploaded .txt transcript files)
-UPLOADS_DIR = BASE_DIR / "uploads"
-UPLOADS_DIR.mkdir(exist_ok=True)
-
-# Ollama AI settings (local LLM)
-OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
+legacy = DATABASE_DIR / "agentic_meetings.db"
+DB_PATH = Path(
+    os.getenv("RESOLVE_DB", legacy if legacy.exists() else DATABASE_DIR / "resolve.db")
+)
+DATABASE_URL = f"sqlite:///{DB_PATH}"
+OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "mistral")
-
-# API settings
+LOCAL = {"localhost", "127.0.0.1", "::1"}
+REMOTE = urlsplit(OLLAMA_BASE_URL).hostname not in LOCAL
+WEBHOOK_URL = os.getenv("WEBHOOK_URL", "")
 API_PREFIX = "/api"
-APP_TITLE = "Agentic AI Meeting Management System"
-APP_VERSION = "2.0.0"
+APP_TITLE = "Resolve"
+SUBTITLE = "Private Meeting Decisions & Action Tracker"
+APP_VERSION = "3.0.0"

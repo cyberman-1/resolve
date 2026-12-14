@@ -1,2 +1,1 @@
-# This folder stores uploaded meeting files (optional feature)
-# Currently reserved for future file attachment support.
+# Reserved for uploads. Resolve stores parsed transcripts in SQLite.

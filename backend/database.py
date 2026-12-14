@@ -3,8 +3,8 @@ Database connection and session management using SQLAlchemy.
 Creates the SQLite engine and provides a dependency for FastAPI routes.
 """
 
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker, declarative_base
+from sqlalchemy import create_engine, inspect, text
+from sqlalchemy.orm import declarative_base, sessionmaker
 
 from backend.config import DATABASE_URL
 
@@ -37,21 +37,22 @@ def get_db():
 def init_db():
     """Create all database tables if they don't exist, then run migrations."""
     from backend import models  # noqa: F401
+
     Base.metadata.create_all(bind=engine)
     _migrate_columns()
 
 
 def _migrate_columns():
-    """Add new columns to existing tables (safe for SQLite student project)."""
+    """Add new columns to existing tables (existing SQLite archives)."""
     migrations = [
+        "ALTER TABLE meetings ADD COLUMN cues JSON DEFAULT '[]'",
         "ALTER TABLE meetings ADD COLUMN participants TEXT DEFAULT ''",
         "ALTER TABLE meetings ADD COLUMN word_count INTEGER DEFAULT 0",
         "ALTER TABLE action_items ADD COLUMN status VARCHAR(20) DEFAULT 'pending'",
     ]
-    with engine.connect() as conn:
+    with engine.begin() as conn:
+        inspector = inspect(conn)
         for sql in migrations:
-            try:
-                conn.execute(__import__("sqlalchemy").text(sql))
-                conn.commit()
-            except Exception:
-                pass  # Column already exists
+            table, column = sql.split()[2], sql.split()[5]
+            if column not in {c["name"] for c in inspector.get_columns(table)}:
+                conn.execute(text(sql))

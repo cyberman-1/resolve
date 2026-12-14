@@ -4,37 +4,35 @@ Pydantic schemas for request/response validation.
 
 import json
 from datetime import date, datetime
-from typing import Optional, List
 
 from pydantic import BaseModel, Field, field_validator
 
-
 # ----- Action Item -----
+
 
 class ActionItemResponse(BaseModel):
     id: int
     meeting_id: int
     title: str
     assignee: str = ""
-    due_date: Optional[date] = None
+    due_date: date | None = None
     status: str = "pending"
     created_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = {"from_attributes": True}
 
 
 # ----- Summary -----
+
 
 class SummaryResponse(BaseModel):
     id: int
     meeting_id: int
     summary_text: str
-    key_decisions: List[str] = []
+    key_decisions: list[str] = []
     created_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = {"from_attributes": True}
 
     @field_validator("key_decisions", mode="before")
     @classmethod
@@ -50,11 +48,11 @@ class SummaryResponse(BaseModel):
 
 # ----- Meeting -----
 
+
 class TranscriptUpload(BaseModel):
     title: str = Field(..., min_length=1, max_length=200)
-    transcript: str = Field(..., min_length=10)
-    meeting_date: Optional[date] = None
-    analyze: bool = False  # If true, run AI immediately after upload
+    transcript: str = Field(..., min_length=10, max_length=2000000)
+    meeting_date: date | None = None
 
 
 class MeetingListItem(BaseModel):
@@ -68,11 +66,11 @@ class MeetingListItem(BaseModel):
     action_count: int = 0
     pending_actions: int = 0
 
-    class Config:
-        from_attributes = True
+    model_config = {"from_attributes": True}
 
 
 class MeetingDetailResponse(BaseModel):
+    cues: list[dict] = Field(default_factory=list)
     id: int
     title: str
     transcript: str
@@ -80,14 +78,14 @@ class MeetingDetailResponse(BaseModel):
     word_count: int = 0
     meeting_date: date
     created_at: datetime
-    summary: Optional[SummaryResponse] = None
-    action_items: List[ActionItemResponse] = []
+    summary: SummaryResponse | None = None
+    action_items: list[ActionItemResponse] = []
 
-    class Config:
-        from_attributes = True
+    model_config = {"from_attributes": True}
 
 
 # ----- AI -----
+
 
 class AgentStep(BaseModel):
     agent: str
@@ -99,13 +97,14 @@ class AgentStep(BaseModel):
 class GenerateSummaryResponse(BaseModel):
     meeting_id: int
     summary: SummaryResponse
-    action_items: List[ActionItemResponse]
+    action_items: list[ActionItemResponse]
     participants: str = ""
-    agent_steps: List[AgentStep] = []
+    agent_steps: list[AgentStep] = []
     message: str = "AI analysis completed successfully"
 
 
 # ----- Dashboard -----
+
 
 class DashboardStats(BaseModel):
     total_meetings: int

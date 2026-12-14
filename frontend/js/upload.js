@@ -1,161 +1,156 @@
-/**
- * Upload page — tabs, file drop, counters
- */
-
-const SAMPLE_TRANSCRIPT = `Alice: Good morning team. Let's review our sprint progress.
-Bob: I completed the API endpoints. All tests are passing.
-Charlie: I found a session timeout bug in the login module.
-Alice: Charlie, please fix that bug by Friday.
-Bob: I'll send the API documentation to the team by Wednesday.
-Alice: We decided to use SQLite for our student project database.
-Charlie: I'll prepare test cases by next Monday.
-Alice: Bob, please submit the project report by March 15th.
-Bob: Confirmed. I'll handle the report submission.
-Alice: Great work everyone. Meeting adjourned.`;
-
-document.addEventListener('DOMContentLoaded', () => {
-    document.getElementById('paste-form').addEventListener('submit', handlePasteUpload);
-    document.getElementById('file-form').addEventListener('submit', handleFileUpload);
-    setupUploadTabs();
-    setupFileInput();
-});
-
-function setupUploadTabs() {
-    document.querySelectorAll('.upload-tab').forEach(tab => {
-        tab.addEventListener('click', () => {
-            const target = tab.dataset.uploadTab;
-            document.querySelectorAll('.upload-tab').forEach(t => t.classList.remove('active'));
-            document.querySelectorAll('.upload-panel').forEach(p => p.classList.remove('active'));
-            tab.classList.add('active');
-            document.getElementById(`upload-panel-${target}`).classList.add('active');
-        });
-    });
-}
-
-function setupFileInput() {
-    const input = document.getElementById('file-input');
-    if (!input) return;
-    input.addEventListener('change', () => {
-        if (input.files[0]) showSelectedFile(input.files[0]);
-    });
-}
-
-function showSelectedFile(file) {
-    document.getElementById('drop-content').classList.add('d-none');
-    const selected = document.getElementById('drop-selected');
-    selected.classList.remove('d-none');
-    document.getElementById('drop-file-name').textContent = file.name;
-    document.getElementById('drop-file-size').textContent = formatFileSize(file.size);
-}
-
-function clearFileSelection() {
-    const input = document.getElementById('file-input');
-    input.value = '';
-    document.getElementById('drop-content').classList.remove('d-none');
-    document.getElementById('drop-selected').classList.add('d-none');
-}
-
-function formatFileSize(bytes) {
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
-function loadSampleTranscript() {
-    document.getElementById('paste-title').value = 'Weekly Team Standup';
-    document.getElementById('paste-transcript').value = SAMPLE_TRANSCRIPT;
-    document.getElementById('paste-transcript').dispatchEvent(new Event('input'));
-    // Switch to paste tab if on file tab
-    document.querySelector('.upload-tab[data-upload-tab="paste"]')?.click();
-}
-
-async function handlePasteUpload(e) {
-    e.preventDefault();
-    const title = document.getElementById('paste-title').value.trim();
-    const transcript = document.getElementById('paste-transcript').value.trim();
-    const date = document.getElementById('paste-date').value;
-    if (!title || transcript.length < 10) {
-        showToast('Validation', 'Title and transcript (min 10 chars) required.', 'warning');
-        return;
+import { $, api, esc, icon, header, today, state, toast, link } from "./api.js";
+import { start } from "./analyze.js";
+export function upload(main, sample) {
+  main.innerHTML =
+    header(
+      "New transcript",
+      "",
+      "Upload a file or paste meeting notes.",
+    ) +
+    `<form class="sheet">
+ <div class="fields"><label>Meeting title<input name="title" placeholder="Weekly project review" maxlength="200" required></label><label>Meeting date<input type="date" name="meeting_date" value="${today()}" required></label></div>
+ <div class="bar"><div class="tabs"><button type="button" aria-pressed="true">Upload file</button><button type="button" aria-pressed="false">Paste text</button></div><button type="button" class="plain" id="sample">Try a sample transcript</button></div>
+ <label id="drop"><input type="file" name="file" accept=".txt,.srt,.vtt" required>${icon("Upload")}<strong>Drop your transcript here</strong><span>Choose a file</span><small>TXT, VTT or SRT · Up to 2 MB</small><code id="file-info"></code></label>
+ <details hidden><summary>Preview transcript</summary><pre></pre></details><textarea aria-label="Transcript" name="transcript" disabled hidden required minlength="10" placeholder="Paste your meeting notes or transcript…"></textarea>
+ <div class="bar"><code id="count"></code><button type="button" class="plain" id="remove" hidden>Remove file</button></div>
+ <p id="error" class="danger" role="alert"></p>
+ <div class="bar"><span class="muted">${icon("shield")} ${state.status.remote ? "Remote analysis on " + esc(state.status.host) : "Saved locally on this device"}</span>
+ <div class="controls"><button>Save only</button><button class="primary">${icon("Analyze")}Save &amp; Analyze</button></div></div>
+ </form>`;
+  const form = $("form"),
+    { title, file, transcript } = form.elements,
+    zone = $("#drop"),
+    tabs = $(".tabs").children,
+    remove = $("#remove"),
+    error = $("#error");
+  function mode(paste) {
+    tabs[0].setAttribute("aria-pressed", !paste);
+    tabs[1].setAttribute("aria-pressed", paste);
+    zone.hidden = file.disabled = paste;
+    transcript.hidden = transcript.disabled = !paste;
+    error.textContent = "";
+    stats();
+  }
+  function count(text) {
+    const n = text.trim() ? text.trim().split(/\s+/).length : 0;
+    $("#count").textContent =
+      `${n} word${n === 1 ? "" : "s"}   ~${Math.ceil(n / 140)} min`;
+  }
+  async function stats() {
+    $("details").hidden = true;
+    remove.hidden = file.disabled || !file.files.length;
+    if (file.disabled) return count(transcript.value);
+    const f = file.files[0];
+    $("#count").textContent = "";
+    $("strong", zone).textContent = f ? f.name : "Drop your transcript here";
+    $("span", zone).textContent = f ? "Replace file" : "Choose a file";
+    $("#file-info").textContent = "";
+    zone.classList.toggle("has-file", !!f);
+    if (!f) return;
+    if (!/\.(txt|vtt|srt)$/i.test(f.name) || f.size > 2000000) {
+      file.value = "";
+      stats();
+      error.textContent = "Choose a TXT, VTT or SRT file under 2 MB.";
+      return;
     }
-    await doUpload(() => uploadTranscript(title, transcript, date), e.target);
-}
-
-async function handleFileUpload(e) {
-    e.preventDefault();
-    const title = document.getElementById('file-title').value.trim();
-    const date = document.getElementById('file-date').value;
-    const file = document.getElementById('file-input').files[0];
-    if (!title || !file) {
-        showToast('Validation', 'Title and .txt file required.', 'warning');
-        return;
+    error.textContent = "";
+    if (!title.value)
+      title.value = f.name.replace(/\.[^.]+$/, "").slice(0, 200);
+    const text = await f.text();
+    if (!form.isConnected || f !== file.files[0] || file.disabled) return;
+    const lines =
+      text.split(/\r\n|\r|\n/).length - Number(/[\n\r]$/.test(text));
+    $("#file-info").textContent =
+      `${f.size < 1024 ? f.size + " B" : (f.size / 1024).toFixed(1) + " KB"} · ${lines} line${lines === 1 ? "" : "s"}`;
+    $("details").hidden = false;
+    $("pre", form).textContent = text.slice(0, 1600);
+    if (/\.txt$/i.test(f.name)) count(text);
+    else {
+      const ends = [...text.matchAll(/-->\s*([\d:]+)[,.]/g)];
+      const seconds = ends
+        .at(-1)?.[1]
+        .split(":")
+        .reduce((a, b) => a * 60 + Number(b), 0);
+      $("#count").textContent = seconds
+        ? `${ends.length} cue${ends.length === 1 ? "" : "s"}   ${Math.ceil(seconds / 60)} min`
+        : "Check subtitle timing";
     }
-    const fd = new FormData();
-    fd.append('title', title);
-    fd.append('meeting_date', date);
-    fd.append('file', file);
-    await doUpload(() => uploadTranscriptFile(fd), e.target);
-}
-
-async function doUpload(uploadFn, form) {
-    const btn = form.querySelector('button[type=submit]');
-    const orig = btn.innerHTML;
-    btn.disabled = true;
-    btn.innerHTML = '<span class="ai-spinner"></span> Uploading...';
+  }
+  zone.ondragover = (e) => {
+    e.preventDefault();
+    zone.classList.add("dragging");
+  };
+  zone.ondragleave = (e) => {
+    if (!zone.contains(e.relatedTarget)) zone.classList.remove("dragging");
+  };
+  zone.ondrop = (e) => {
+    e.preventDefault();
+    zone.classList.remove("dragging");
+    const first = e.dataTransfer.files[0];
+    if (first) choose(first);
+  };
+  function choose(selected) {
+    const transfer = new DataTransfer();
+    transfer.items.add(selected);
+    file.files = transfer.files;
+    stats();
+  }
+  tabs[0].onclick = () => mode(false);
+  tabs[1].onclick = () => mode(true);
+  remove.onclick = () => {
+    file.value = "";
+    stats();
+  };
+  transcript.oninput = file.onchange = stats;
+  $("#sample").onclick = () => {
+    mode(true);
+    title.value = "Weekly project review";
+    transcript.value =
+      "Alice: We agreed to keep the meeting archive in SQLite.\nBob: I'll share the API documentation by Friday.\nCharlie: I'll review the login issue today.";
+    stats();
+  };
+  const draft = state.draft;
+  state.draft = null;
+  if (sample === "sample") $("#sample").click();
+  else if (draft?.file) {
+    choose(draft.file);
+  } else if (draft) {
+    transcript.value = draft.text;
+    mode(true);
+    transcript.focus();
+  }
+  const primary = $(".primary", form);
+  form.onkeydown = (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+      e.preventDefault();
+      form.requestSubmit(primary);
+    }
+  };
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    if (form.inert) return;
+    error.textContent = "";
+    form.inert = true;
     try {
-        const meeting = await uploadFn();
-        showToast('Uploaded', `"${meeting.title}" saved successfully.`, 'success');
-        form.reset();
-        setDefaultDates();
-        clearFileSelection();
-        return meeting;
+      const data = new FormData(form);
+      const meeting = await (file.disabled
+        ? api("meetings/upload", "POST", Object.fromEntries(data))
+        : api("meetings/upload-file", "POST", data));
+      toast("Transcript saved");
+      if (e.submitter === primary) {
+        try {
+          if (await start(meeting.id)) return;
+        } catch (err) {
+          toast(err.message);
+        }
+      }
+      location.hash = link(meeting.id);
     } catch (err) {
-        showToast('Upload Failed', err.message, 'danger');
-        return null;
+      error.innerHTML = `Couldn’t save the transcript. <code>${esc(err.message)}</code> <button type="button">Retry</button>`;
+      $("button", error).onclick = () =>
+        form.requestSubmit(e.submitter || primary);
     } finally {
-        btn.disabled = false;
-        btn.innerHTML = orig;
+      form.inert = false;
     }
-}
-
-async function uploadAndAnalyze(source) {
-    let meeting;
-    if (source === 'paste') {
-        const title = document.getElementById('paste-title').value.trim();
-        const transcript = document.getElementById('paste-transcript').value.trim();
-        const date = document.getElementById('paste-date').value;
-        if (!title || transcript.length < 10) {
-            showToast('Validation', 'Fill in title and transcript first.', 'warning');
-            return;
-        }
-        try {
-            meeting = await uploadTranscript(title, transcript, date);
-        } catch (err) {
-            showToast('Upload Failed', err.message, 'danger');
-            return;
-        }
-    } else {
-        const title = document.getElementById('file-title').value.trim();
-        const date = document.getElementById('file-date').value;
-        const file = document.getElementById('file-input').files[0];
-        if (!title || !file) {
-            showToast('Validation', 'Fill in title and select a file first.', 'warning');
-            return;
-        }
-        const fd = new FormData();
-        fd.append('title', title);
-        fd.append('meeting_date', date);
-        fd.append('file', file);
-        try {
-            meeting = await uploadTranscriptFile(fd);
-        } catch (err) {
-            showToast('Upload Failed', err.message, 'danger');
-            return;
-        }
-    }
-
-    showToast('Uploaded', 'Running AI agents...', 'info');
-    selectedMeetingId = meeting.id;
-    navigateTo('analyze');
-    setTimeout(() => runAnalysis(), 300);
+  };
 }

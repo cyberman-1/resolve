@@ -1,0 +1,74 @@
+@font-face {
+  font-family: Fraunces;
+  src: url(../fonts/fraunces.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Geist;
+  src: url(../fonts/geist.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url(../fonts/geist-mono.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Book;
+  src: local("Georgia");
+  size-adjust: 101%;
+  ascent-override: 97%;
+  descent-override: 25%;
+}
+:root {
+  --ivory: #f3efe6;
+  --black: #12110f;
+  --paper: var(--ivory);
+  --ui: Geist, Arial, sans-serif;
+  --reading: clamp(19px, 1.45vw, 22px);
+  --label: 12px;
+  --row: 15px;
+  --chip: #eeeae0;
+  --ink: var(--black);
+  --signal: #ff4a1c;
+  --rust: #ad2e09;
+  --sage: #7c8a6e;
+  --butter: #f2e3a4;
+  --highlight: var(--butter);
+  --sheet: #fffdf5;
+  --muted: #605e56;
+  --line: #12110f40;
+  --s1: 8px;
+  --s2: 16px;
+  --s3: 24px;
+  --s4: 32px;
+  --s5: 40px;
+  --s6: 48px;
+  --s8: 64px;
+  --s10: 80px;
+  --band: clamp(80px, 14vh, 192px);
+  --display: Fraunces, Book, Georgia, serif;
+  --mono: "Geist Mono", monospace;
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+  --smooth: cubic-bezier(0.65, 0, 0.35, 1);
+  --tap: 150ms;
+  --fast: 300ms;
+  --slow: 600ms;
+  --intro: 1000ms;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: var(--ivory);
+  --paper: var(--black);
+  --sheet: #1e1d19;
+  --chip: #34322a;
+  --line: #f3efe644;
+  --muted: #bcb8ab;
+  --rust: #ff9979;
+  --highlight: color-mix(in srgb, var(--butter) 24%, var(--sheet));
+  color: var(--ink);
+}
