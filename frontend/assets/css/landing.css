@@ -445,9 +445,20 @@ footer {
   align-self: center;
   justify-self: center;
   width: min(100%, 60svh);
+  position: relative;
+  aspect-ratio: 460 / 510;
+  contain: strict;
+  overflow: clip;
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
+}
+.process > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 .process text {
   font: 500 24px var(--ui);
@@ -470,8 +481,25 @@ footer {
 .process .seal {
   stroke: var(--mark);
   stroke-width: 6;
-  transform-box: fill-box;
-  transform-origin: center;
+  /* Center of the 30 × 23 mark relative to the shared 460 × 510 sheet. */
+  transform-origin: calc(100% * var(--x) / 460) calc(100% * var(--y) / 510);
+}
+.read {
+  --x: 397;
+  --y: 78.5;
+}
+.verified {
+  --x: 381;
+  --y: 225.5;
+}
+.form {
+  --x: 93;
+  --y: 424.5;
+}
+.invite {
+  /* Pivot around the point of contact with the thread. */
+  --x: 78;
+  --y: 374;
 }
 .thread-line {
   stroke: var(--mark);
@@ -480,8 +508,7 @@ footer {
 .knot {
   opacity: 0;
   stroke: none;
-  transform-box: fill-box;
-  transform-origin: left center;
+  transform-origin: calc(100% * 55 / 460) calc(100% * 77 / 510);
 }
 @media (max-width: 767px) {
   .story {
@@ -1021,21 +1048,19 @@ dialog::backdrop {
   }
   65% {
     opacity: 0.85;
-    transform: translateX(88px) scale(1.28, 0.42);
+    transform: translateX(19%) scale(1.28, 0.42);
   }
   to {
     opacity: 0;
-    transform: translateX(160px) scale(1, 0.02);
+    transform: translateX(35%) scale(1, 0.02);
   }
 }
 @keyframes ink-in {
   from {
     opacity: 0.74;
-    transform: translateY(5px);
   }
   to {
     opacity: 1;
-    transform: none;
   }
 }
 @keyframes seal {
@@ -1132,8 +1157,7 @@ dialog::backdrop {
     }
     .speech {
       --effect: rule-in;
-      transform-box: fill-box;
-      transform-origin: left center;
+      transform-origin: calc(100% * 78 / 460) center;
       --from: 3%;
       --to: 20%;
     }
@@ -1171,9 +1195,7 @@ dialog::backdrop {
       --to: 76%;
     }
     .process .invite {
-      /* The first stroke starts 13 units down the 23-unit check. */
       --effect: anchored-seal;
-      transform-origin: 0 calc(100% * 13 / 23);
       --from: 82%;
       --to: 87%;
     }

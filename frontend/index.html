@@ -187,27 +187,47 @@
               </p>
             </li>
           </ol>
-          <svg class="process" viewBox="0 0 460 510" aria-hidden="true">
-            <defs>
-              <path
-                id="transcript-rules"
-                d="M78 32H366 M78 56H320 M78 80H366 M78 104H298 M78 128H350"
-              />
-              <g id="ledger-rules">
-                <path pathLength="1" d="M60 348H424" />
-                <path pathLength="1" d="M60 400H424" />
-                <path pathLength="1" d="M60 452H424" />
-                <path pathLength="1" d="M116 348V452" />
-                <path pathLength="1" d="M335 348V452" />
+          <!-- All layers register to one drawing. Transform the outer boxes
+               so moving ink never changes the layout of SVG descendants. -->
+          <div class="process" aria-hidden="true">
+            <svg viewBox="0 0 460 510">
+              <defs>
+                <path
+                  id="transcript-rules"
+                  d="M78 32H366 M78 56H320 M78 80H366 M78 104H298 M78 128H350"
+                />
+                <g id="ledger-rules">
+                  <path pathLength="1" d="M60 348H424" />
+                  <path pathLength="1" d="M60 400H424" />
+                  <path pathLength="1" d="M60 452H424" />
+                  <path pathLength="1" d="M116 348V452" />
+                  <path pathLength="1" d="M335 348V452" />
+                </g>
+                <path id="process-check" d="m0 0 10 10 20-23" />
+              </defs>
+              <!-- Quiet registration lines keep the sheet legible on rewind. -->
+              <g class="guides">
+                <use href="#transcript-rules" />
+                <use href="#ledger-rules" />
               </g>
-              <path id="process-check" d="m0 0 10 10 20-23" />
-            </defs>
-            <!-- Quiet registration lines keep the sheet legible on rewind. -->
-            <g class="guides">
-              <use href="#transcript-rules" />
-              <use href="#ledger-rules" />
-            </g>
-            <g class="knot">
+              <text class="locator" x="78" y="184">03 / Nina</text>
+              <text class="excerpt finding" x="78" y="231">“50 readers”</text>
+              <!-- One stroke from the middle transcript rule through the
+                 evidence underline to the first whole check in the ledger. -->
+              <path
+                class="thread-line"
+                pathLength="1071"
+                d="M78 80 C12 80 12 248 78 248 H382 C453 248 450 316 382 316 H78 C25 316 25 374 78 374"
+              />
+              <use class="table-rules" href="#ledger-rules" />
+              <g class="entries">
+                <text x="132" y="382">Send invites</text>
+                <text x="349" y="382">Sam</text>
+                <text x="132" y="434">Check form</text>
+                <text x="349" y="434">—</text>
+              </g>
+            </svg>
+            <svg class="knot" viewBox="0 0 460 510">
               <use
                 href="/assets/img/proof.svg#thread"
                 x="55"
@@ -215,41 +235,27 @@
                 width="144"
                 height="144"
               />
-            </g>
-            <use class="speech" href="#transcript-rules" />
-            <g class="seal read">
+            </svg>
+            <svg class="speech" viewBox="0 0 460 510">
+              <use href="#transcript-rules" />
+            </svg>
+            <svg class="seal read" viewBox="0 0 460 510">
               <use href="#process-check" x="382" y="80" />
-            </g>
-            <text class="locator" x="78" y="184">03 / Nina</text>
-            <text class="excerpt finding" x="78" y="231">“50 readers”</text>
-            <!-- One stroke from the middle transcript rule through the
-                 evidence underline to the first whole check in the ledger. -->
-            <path
-              class="thread-line"
-              pathLength="1071"
-              d="M78 80 C12 80 12 248 78 248 H382 C453 248 450 316 382 316 H78 C25 316 25 374 78 374"
-            />
-            <g class="seal verified">
+            </svg>
+            <svg class="seal verified" viewBox="0 0 460 510">
               <use href="#process-check" x="366" y="227" />
-            </g>
-            <use class="table-rules" href="#ledger-rules" />
-            <g class="entries">
-              <text x="132" y="382">Send invites</text>
-              <text x="349" y="382">Sam</text>
-              <text x="132" y="434">Check form</text>
-              <text x="349" y="434">—</text>
-            </g>
-            <g class="seal invite">
+            </svg>
+            <svg class="seal invite" viewBox="0 0 460 510">
               <use href="#process-check" x="78" y="374" />
-            </g>
-            <g class="seal form">
+            </svg>
+            <svg class="seal form" viewBox="0 0 460 510">
               <use href="#process-check" x="78" y="426" />
-            </g>
-            <g class="totals">
+            </svg>
+            <svg class="totals" viewBox="0 0 460 510">
               <text x="59" y="495">1 decision</text>
               <text x="255" y="495">2 actions</text>
-            </g>
-          </svg>
+            </svg>
+          </div>
         </div>
       </section>
       <section id="demo" aria-labelledby="sample-title">
