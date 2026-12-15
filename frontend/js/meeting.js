@@ -217,7 +217,23 @@ export function meeting(main, m, target) {
     move(0);
   }
   render();
-  $("#results").onclick = (e) => {
+  // Preview a visible reference without moving focus or opening the transcript.
+  const results = $("#results");
+  function preview() {
+    article.querySelector(".preview")?.classList.remove("preview");
+    const button =
+      results.querySelector("[data-line]:focus-visible") ||
+      results.querySelector("[data-line]:hover");
+    if (button)
+      document
+        .getElementById("line-" + button.dataset.line)
+        ?.classList.add("preview");
+  }
+  for (const event of ["pointerover", "pointerout", "focusin", "focusout"])
+    results.addEventListener(event, (e) => {
+      if (e.target.closest("[data-line]")) preview();
+    });
+  results.onclick = (e) => {
     const button = e.target.closest("button");
     if (!button) return;
     const { line, edit } = button.dataset;

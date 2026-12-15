@@ -40,6 +40,16 @@ assert.match(root, /^http:\/\/127\.0\.0\.1:\d+$/);
         action = m.action_items[1];
       try {
         await p.goto(root + "/app#/meetings/" + id);
+        if (width >= 981) {
+          await p.hover("#d0 [data-line]");
+          await p.waitForSelector("#line-3.preview");
+          await p.mouse.move(0, 0);
+          await p.waitForSelector("#line-3.preview", { state: "detached" });
+          await p.focus("#d0 [data-edit]");
+          await p.keyboard.press("Shift+Tab");
+          await p.waitForSelector("#line-3.preview");
+          assert.equal(await p.locator(".evidence").count(), 0);
+        }
         await p.click("#d0 [data-line]");
         await p.waitForSelector("#line-3.evidence");
         assert.match(await p.innerText("#line-3"), /50 readers/);

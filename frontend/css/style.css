@@ -205,8 +205,8 @@ nav a[aria-current="page"]:after {
   content: "";
   position: absolute;
   inset: auto 0 -1px;
-  height: 3px;
-  background: var(--ink);
+  height: 4px;
+  background: var(--mark);
 }
 nav a svg {
   display: none;
@@ -261,25 +261,138 @@ main header {
 main:has(.workspace) {
   padding-top: 16px;
 }
-.stats {
-  gap: 10px;
+/* Today's index and totals are shortcuts, including in the narrow edition. */
+main:has(.home) {
+  padding-top: 0;
+}
+.home {
+  background: #14191e;
+  color: var(--ivory);
+  box-shadow: 0 0 0 100vmax #14191e;
+  clip-path: inset(0 -100vmax);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 0 26px;
+  margin: 0;
+}
+[data-theme="dark"] .home {
+  background: #080b0e;
+  box-shadow: 0 0 0 100vmax #080b0e;
+}
+.home h1 {
+  font-size: clamp(48px, 6vw, 98px);
+  letter-spacing: -0.055em;
+  font-variation-settings:
+    "opsz" 80,
+    "SOFT" 50;
+}
+.home time {
+  color: #ff9878;
+}
+.home .stats {
+  color: inherit;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
 }
 .stats button {
-  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
   font: inherit;
-  gap: 5px;
-  padding: 0;
+  gap: 6px;
+  padding: 2px clamp(14px, 2.5vw, 48px);
+  border-left: 1px solid #626668;
+}
+.stats button:disabled {
+  background: none;
+  color: #c0c4c5;
 }
 .stats button:hover,
 .stats [aria-pressed="true"] {
-  background: none;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  background: #273139;
+}
+.stats button:focus-visible {
+  outline-color: var(--signal);
+}
+.stats .danger {
+  color: #ff9878;
 }
 .stats code {
-  color: var(--ink);
+  color: inherit;
+  font: 500 clamp(36px, 3.8vw, 64px)/1.03 var(--display);
+  letter-spacing: -0.03em;
 }
-.quick,
+.quick {
+  position: relative;
+  padding: 12px 0;
+  margin-bottom: 24px;
+  border-bottom: 3px double var(--ink);
+}
+.quick label {
+  cursor: pointer;
+}
+.quick label:hover {
+  background: var(--hover);
+}
+.quick small {
+  display: inline;
+  margin-left: 16px;
+}
+.quick.dragging label svg {
+  transform: translateY(3px) scale(0.94);
+}
+.quick label svg {
+  transition: transform var(--tap) var(--out);
+}
+@media (max-width: 980px) {
+  .quick small {
+    display: block;
+    margin: 2px 0 0;
+  }
+}
+@media (max-width: 767px) {
+  .home {
+    display: block;
+    padding: 16px 0;
+  }
+  .home > div:first-child {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .home h1 {
+    font-size: clamp(33px, 10vw, 48px);
+  }
+  .home time {
+    font-size: 11px;
+  }
+  .home .stats {
+    margin-top: 16px;
+  }
+  .stats button {
+    padding: 0 8px;
+    gap: 2px;
+  }
+  .stats button:first-child {
+    border: 0;
+    padding-left: 0;
+  }
+  .home .stats code {
+    font-size: 32px;
+  }
+  .quick {
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .quick .primary {
+    padding: 0;
+    gap: 0;
+    font-size: 0;
+  }
+}
 #drop,
 textarea,
 .skeleton {
@@ -289,15 +402,9 @@ textarea,
     color-mix(in srgb, var(--line) 42%, transparent) 31px 32px
   );
 }
-.quick,
 #drop {
   border: 1px dashed var(--muted);
   position: relative;
-}
-.quick {
-  margin-bottom: var(--s4);
-  padding: 16px 24px;
-  gap: 24px;
 }
 .quick label {
   position: relative;
@@ -336,14 +443,120 @@ textarea,
   gap: clamp(24px, 3vw, 56px);
   align-items: start;
 }
-.stack,
 .split .sheet {
   padding-left: clamp(24px, 3vw, 56px);
   border-left: var(--rule);
 }
 .stack {
   display: grid;
-  gap: var(--s3);
+  gap: 16px;
+}
+@media (min-width: 981px) {
+  .ledger {
+    grid-template-columns: minmax(320px, 1fr) 2.1fr;
+    gap: 28px;
+  }
+  .ledger .stack {
+    grid-row: 1;
+    grid-column: 1;
+    border-right: var(--rule);
+    padding-right: 24px;
+  }
+  .ledger #tasks {
+    grid-row: 1;
+    grid-column: 2;
+  }
+}
+.ledger {
+  --margin: clamp(118px, 12vw, 178px);
+  --owner: 100px;
+  --due: 64px;
+}
+.ledger #task-tabs {
+  margin-top: 0;
+  border-color: var(--ink);
+}
+.ledger #tasks h2 {
+  font-size: clamp(26px, 3vw, 56px);
+}
+.headings,
+.ledger .task .entry {
+  display: grid;
+  grid-template-columns: 1fr var(--owner) var(--due);
+  gap: 10px;
+  align-items: center;
+  padding-inline: 0;
+}
+.headings {
+  padding: 10px 0 10px 36px;
+  grid-template-columns: var(--margin) 1fr var(--owner) var(--due);
+  border-bottom: var(--rule);
+  color: var(--muted);
+}
+.headings span:last-child {
+  text-align: right;
+}
+.ledger .task-title {
+  grid-template-columns: var(--margin) 1fr;
+  gap: 10px;
+}
+.ledger .source {
+  grid-area: 1/1;
+  border-right: 1px solid var(--mark);
+  padding-right: 10px;
+  width: 100%;
+  align-self: stretch;
+}
+.ledger .source svg {
+  display: none;
+}
+.ledger .task-title:is(:hover, :focus-visible) .source {
+  background: var(--highlight);
+  color: var(--ink);
+}
+.ledger .entry .owner {
+  max-width: 100%;
+  margin: 0;
+  justify-self: start;
+  background: none;
+  padding: 0;
+}
+.ledger .task .entry {
+  padding-block: 7px;
+}
+.ledger .task .task-text {
+  font-size: 16px;
+}
+.ledger .rows h3 {
+  padding-block: 6px;
+  border-bottom: var(--rule);
+}
+@media (max-width: 767px) {
+  .ledger {
+    --margin: clamp(82px, 24vw, 132px);
+  }
+  .headings {
+    grid-template-columns: var(--margin) 1fr;
+  }
+  .headings span:nth-child(n + 3) {
+    display: none;
+  }
+  .ledger .task .entry {
+    grid-template-columns: var(--margin) 1fr auto;
+    gap: 4px 10px;
+  }
+  .ledger .task-title {
+    grid-column: 1/-1;
+  }
+  .ledger .task .task-text {
+    grid-column: 2;
+  }
+  .ledger .task .owner {
+    grid-column: 2;
+  }
+  .ledger .task .task-text {
+    font-size: 14px;
+  }
 }
 .stack h2 {
   font-size: clamp(23px, 2vw, 28px);
@@ -707,7 +920,6 @@ pre {
 }
 #steps {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
   margin-top: 14px;
   border-block: 1px solid;
 }
@@ -717,7 +929,17 @@ pre {
   font-weight: 550;
 }
 .step + .step {
-  border-left: var(--rule);
+  border-top: var(--rule);
+}
+.step > div {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.step small {
+  margin: 0;
 }
 .step b {
   display: grid;
@@ -923,11 +1145,6 @@ dialog .line + button {
   .split .sheet {
     padding-left: 14px;
   }
-  .step {
-    flex-direction: column;
-    gap: 4px;
-    text-align: center;
-  }
 }
 @media (max-width: 860px) {
   #pending {
@@ -1007,17 +1224,9 @@ dialog .line + button {
     padding-top: 4px;
   }
   .stats {
-    gap: 6px;
-    font-size: 11px;
+    font-size: 12px;
   }
-  .stats code {
-    font-size: 11px;
-  }
-  .quick {
-    padding: 14px;
-    gap: 10px;
-    margin-bottom: 26px;
-  }
+
   .quick label {
     gap: 10px;
     font-size: 14px;
@@ -1026,11 +1235,9 @@ dialog .line + button {
     width: 24px;
   }
   .quick small {
-    font-size: 11px;
+    font-size: 12px;
   }
-  .quick {
-    padding-inline: 10px;
-  }
+
   #paste {
     font-size: 0;
     gap: 0;
@@ -1301,10 +1508,12 @@ article .number {
   left: 2px;
   top: 15px;
 }
+article .preview,
 article .evidence {
   background: var(--highlight);
   box-shadow: inset 3px 0 var(--signal);
 }
+article .preview .number,
 article .evidence .number {
   left: 7px;
   color: var(--rust);
@@ -1428,7 +1637,11 @@ article p:focus-visible {
   text-align: left;
   border-color: var(--mark);
 }
+.review-tools [data-line]:is(:hover, :focus-visible) {
+  background: var(--highlight);
+}
 .review-tools [data-line] {
+  border-inline-start: 2px solid var(--mark);
   gap: 4px;
 }
 .review-tools button:hover {
@@ -1508,12 +1721,6 @@ article p:focus-visible {
   #connection.muted small {
     font-size: 11px;
   }
-  .quick small {
-    font-size: 11px;
-  }
-  .stats {
-    gap: 5px;
-  }
 }
 .specimens > section + section {
   margin-top: var(--s5);
@@ -1587,20 +1794,21 @@ article p:focus-visible {
   object-fit: contain;
   object-position: left;
 }
-.stats code {
-  display: inline-block;
-}
 .stats .wheel {
   display: inline-block;
   overflow: clip;
 }
+/* Both proportional counts size the clip, even when the new one is narrower. */
 .stats code {
-  position: relative;
+  display: grid;
+}
+.stats code span,
+.stats code[data-old]:before {
+  grid-area: 1/1;
 }
 .stats code[data-old]:before {
   content: attr(data-old) / "";
-  position: absolute;
-  inset-inline-end: 0;
+  position: relative;
   top: var(--previous);
 }
 #dialog:has(#matches) {
