@@ -2,8 +2,8 @@
 
 1. **Research and thesis — complete**
 2. **Design system and UI — complete**
-3. **Animation and motion craft — complete**
-4. Repeat verification after animation — next, in a fresh session
+3. **Revised art direction and motion — audit complete, implementation next**
+4. Repeat verification after revised Phase 3 — pending
 5. Launch film — pending
 
 ## Phase 1 · 2026-12-15
@@ -36,3 +36,7 @@ Completed on `v3-art-direction`. See the [plan](review/phase3-plan.md), [measure
 ## Phase 4 handoff
 
 Run `/new` before Phase 4. Repeat verification, including fast route changes, canceled requests, app first paint and dropped frames. Use the disposable seed. Keep launch film work in Phase 5.
+
+## Phase 3 revision · 2026-12-15
+
+The [difference audit](review/difference-audit.md) scores the previous composition 2/10 against v1. Retire the split hero and side-by-side demo. Build a full-width printed cover and working source gutter, inspect three passes and measure again before Phase 4.
