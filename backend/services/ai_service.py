@@ -15,7 +15,7 @@ import httpx
 
 from backend import config
 from backend.config import OLLAMA_BASE_URL, OLLAMA_MODEL
-from backend.services.evidence import normalize_due
+from backend.services.evidence import normalize_due, supported_owner
 
 
 class AgenticAIService:
@@ -121,6 +121,7 @@ class AgenticAIService:
     def _agent_analyst(self, title: str, transcript: str, context: str) -> dict:
         system = (
             "You are the Analyst Agent. Extract a meeting summary and key decisions. "
+            "Record agreed choices separately from individual tasks. "
             'Return ONLY JSON: {"summary": "3-5 sentence summary", "key_decisions": ["decision1", "decision2"], "questions":["unresolved question"], "risks":["risk or blocker"]}'
         )
         prompt = f"Meeting: {title}\nContext: {context}\n\nTranscript:\n{transcript}\n\nReturn JSON:"
@@ -135,6 +136,10 @@ class AgenticAIService:
     ) -> dict:
         system = (
             "You are the Tracker Agent. Extract action items from the meeting. "
+            "Include unassigned work. Set assignee to null unless someone explicitly "
+            "accepts or is given the task. A question or comment is not acceptance. "
+            "Do not turn a policy decision into a task for its speaker. "
+            "Preserve relative dates exactly as spoken. "
             'Return ONLY JSON: {"action_items": [{"title": "task", "assignee": "name", "due_date": "YYYY-MM-DD, original relative date or null"}]}'
         )
         names = ", ".join(participants) if participants else "unknown"
@@ -182,12 +187,13 @@ class AgenticAIService:
         if not summaries:
             raise ValueError("Missing summary")
         actions = {}
-        for tracker in trackers:
+        for part, tracker in zip(parts, trackers):
             for task in tracker["action_items"]:
                 title = str(task.get("title") or "").strip()[:300]
                 owner = str(task.get("assignee") or "").strip()[:100]
                 if not title:
                     continue
+                owner = supported_owner(owner, title, part)
                 key = identity(title, owner)
                 due = normalize_due(task.get("due_date"), meeting_date)
                 if key not in actions or not actions[key]["due_date"]:

@@ -1,4 +1,35 @@
-from test_api import analyzed, client, model  # noqa: F401
+# Share the v1 fixtures without modifying the original tests.
+pytest_plugins = ["test_api"]
+
+
+def test_only_assign_supported_owners(monkeypatch):
+    from backend.services.ai_service import AgenticAIService
+    from backend.services.sample import launch_review
+
+    service = AgenticAIService()
+    sample = launch_review()
+    monkeypatch.setattr(
+        service, "_agent_reader", lambda *_: {"participants": [], "context": ""}
+    )
+    monkeypatch.setattr(
+        service, "_agent_analyst", lambda *_: {"summary": "Beta", "key_decisions": []}
+    )
+    monkeypatch.setattr(
+        service,
+        "_agent_tracker",
+        lambda *_: {
+            "action_items": [
+                {"title": "Check signup form", "assignee": "Leo"},
+                {"title": "Send invites", "assignee": "Sam"},
+                {"title": "Read policy", "assignee": "Anna"},
+                {"title": "Check form", "assignee": "Nina"},
+            ]
+        },
+    )
+    actions = service.analyze_transcript(sample.title, sample.transcript)[
+        "action_items"
+    ]
+    assert [item["assignee"] for item in actions] == ["", "Sam", "", ""]
 
 
 def test_project_notes(client):

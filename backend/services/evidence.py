@@ -25,6 +25,29 @@ def tokens(text):
     }
 
 
+def supported_owner(owner, title, part):
+    """Drop names absent from the passage or inferred from unanswered questions."""
+    if not owner or owner.casefold() in {
+        "unknown",
+        "unassigned",
+        "tbd",
+        "none",
+        "null",
+    }:
+        return ""
+    named = re.compile(r"(?<!\w)" + re.escape(owner) + r"(?!\w)", re.I)
+    if not named.search(part):
+        return ""
+    terms = tokens(title) - {"the", "and", "for", "who"} - tokens(owner)
+    if terms:
+        matches = [line for line in part.splitlines() if terms & tokens(line)]
+        if matches and not any(
+            named.search(line) and "?" not in line for line in matches
+        ):
+            return ""
+    return owner
+
+
 def suggest(meeting, decisions):
     index = defaultdict(list)
     for n, line in enumerate(lines(meeting), 1):
