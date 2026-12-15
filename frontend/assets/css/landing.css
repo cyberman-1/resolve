@@ -49,42 +49,133 @@ button:not(.command):hover {
   text-decoration: underline;
   text-underline-offset: 5px;
 }
+
+/* The type and the pen share a coordinate system, in hundredths of the page. */
 .hero {
-  display: grid;
-  grid-template-columns: 7fr 5fr;
-  column-gap: var(--gap);
+  container-type: inline-size;
+}
+.poster,
+#privacy {
+  box-shadow: 0 0 0 100vmax var(--field);
+  clip-path: inset(0 -100vmax);
+  background: var(--field);
+}
+.poster {
+  --field: var(--signal);
+  color: var(--black);
+  padding: 20px 0 32px;
+}
+[data-theme="dark"] .poster {
+  --field: #101417;
+  color: var(--ivory);
+}
+[data-theme="dark"] h1 {
+  color: var(--signal);
+}
+.edition,
+.lead,
+.installation,
+.spread h3 {
+  display: flex;
   align-items: center;
-  padding: clamp(40px, 4.7vw, 80px) 0 32px;
+  justify-content: space-between;
+  gap: var(--gap);
+}
+.edition {
+  border-bottom: 1px solid;
+  padding-bottom: 10px;
+}
+.lockup {
+  position: relative;
+  margin: 2cqw 0 3cqw;
 }
 h1 {
-  font-size: var(--cover);
-  line-height: 0.965;
-  letter-spacing: -0.04em;
-  font-weight: 540;
+  font-size: 14cqw;
+  line-height: 1;
+  letter-spacing: -0.042em;
+  word-spacing: 0.065em;
+  font-weight: 550;
   font-variation-settings:
-    "opsz" 96,
-    "SOFT" 35,
+    "opsz" 122,
+    "SOFT" 50,
     "WONK" 1;
-  white-space: nowrap;
-  margin-left: -0.035em;
 }
 h1 span {
-  position: relative;
+  display: block;
+  white-space: nowrap;
 }
-h1 svg {
-  color: var(--signal);
+h1 b {
+  font-weight: inherit;
+}
+h1 span:first-child {
+  text-align: right;
+  margin-bottom: 4.5cqw;
+}
+.lockup svg {
   position: absolute;
-  left: 0;
-  bottom: -0.01em;
-  height: 0.14em;
-  width: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+.thread {
+  width: 21%;
+  left: -1%;
+  top: 0;
+}
+.stroke .turn {
+  display: none;
+}
+.stroke {
+  left: 20%;
+  top: 14.784cqw;
+  width: 80%;
+  height: 10cqw;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+}
+.lockup .proof-mark {
+  width: 13%;
+  height: auto;
+  top: 18.6cqw;
+  right: -1%;
+  color: inherit;
+}
+.lead {
+  border-top: 1px solid;
+  padding-top: 24px;
 }
 .lead p {
-  margin: 32px 0 24px;
-  font-size: clamp(18px, 1.55vw, 23px);
-  max-width: 49ch;
-  line-height: 1.45;
-  letter-spacing: -0.022em;
+  font-size: clamp(17px, 1.72cqw, 23px);
+  max-width: 52ch;
+  line-height: 1.35;
+  font-weight: 500;
+}
+.poster .primary,
+.poster .primary:hover:not(:disabled) {
+  background: var(--black);
+  color: var(--ivory);
+  border-color: var(--black);
+  box-shadow: none;
+}
+[data-theme="dark"] .poster .primary {
+  background: var(--signal);
+  color: var(--black);
+}
+.poster .primary:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.poster :focus-visible {
+  outline-color: currentColor;
+}
+.poster .primary:focus-visible {
+  outline-color: var(--ink);
+}
+.actions {
+  flex: none;
+}
+.installation {
+  padding-block: 28px;
 }
 .actions a {
   font-weight: 600;
@@ -98,7 +189,6 @@ h1 svg {
   gap: 24px;
 }
 .setup {
-  margin-top: 18px;
   gap: 16px;
 }
 .setup a,
@@ -126,86 +216,63 @@ h1 svg {
 .setup a {
   color: var(--muted);
 }
-#proof {
-  grid-column: 2;
-  grid-row: 1/3;
-  align-self: center;
-}
-figcaption {
-  gap: 8px;
-  padding-bottom: 12px;
-  border-bottom: var(--rule);
-}
-figcaption svg {
-  width: 20px;
-  height: 20px;
-}
-figcaption span {
-  margin-left: auto;
-  color: var(--muted);
-}
+
 .gesture {
-  position: relative;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 4cqw;
   align-items: center;
-  aspect-ratio: 1.72;
+  padding: clamp(24px, 4cqw, 64px) 0;
 }
-.thread {
-  width: 57%;
-  margin-left: -3%;
-  overflow: visible;
+.gesture > :is(svg, [data-icon]) {
+  width: 4cqw;
+  height: 4cqw;
 }
-.quote {
-  position: absolute;
-  bottom: 31.96%;
-  left: 49%;
-  right: 0;
-  padding: 0 0 8px;
-  font: 460 clamp(19px, 1.88vw, 30px)/1.18 var(--display);
-  letter-spacing: -0.028em;
-  text-wrap: balance;
+.quote q,
+.ruling .display {
+  font: 470 clamp(24px, 3cqw, 48px)/1.12 var(--display);
+  letter-spacing: -0.04em;
 }
 .quote q {
-  display: block;
-  text-wrap: balance;
+  position: relative;
 }
-.quote .mono {
-  color: var(--rust);
-  margin-bottom: 8px;
-}
-.quote:after {
+.quote q:after {
   content: "";
   position: absolute;
   bottom: 0;
-  left: 9.5%;
-  right: 7%;
-  height: 1.5px;
-  background: var(--ink);
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--mark);
 }
-.gesture .proof-mark {
-  position: absolute;
-  right: -1%;
-  bottom: 25.5%;
-  width: 9%;
-  height: auto;
-  aspect-ratio: 1;
-}
-.ruling {
-  border-block: 1px solid;
-  padding: 4px 0 20px;
+.ruling .mono,
+.quote .mono {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: 8px;
+  color: var(--rust);
 }
 .ruling .mono {
   justify-content: space-between;
-  color: var(--muted);
+}
+.imprint {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  padding: 4px 10px 4px 5px;
+  border: 2px solid var(--mark);
+  font-weight: 650;
+}
+.imprint svg {
+  height: 20px;
+  width: 20px;
 }
 #source,
 .record button {
   font: 500 var(--label)/1.4 var(--mono);
   color: var(--rust);
   white-space: nowrap;
-}
-.ruling .display {
-  font-size: clamp(22px, 2.44vw, 38px);
 }
 #context {
   counter-reset: line 1;
@@ -241,40 +308,34 @@ footer {
 .spread {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: calc(50% - var(--gap) / 2);
+  grid-auto-columns: 100%;
   gap: var(--gap);
   overflow-x: auto;
   scrollbar-width: none;
   overscroll-behavior-x: contain;
   padding-block: 4px;
 }
-.folio {
-  display: grid;
-  /* Anchor the illustration independently of the neighboring action rows. */
-  place-content: start center;
-  padding-block-start: clamp(64px, 6vw, 96px);
-  justify-items: center;
-  gap: 24px;
-}
-.folio svg {
-  width: clamp(100px, 16vw, 230px);
-  height: clamp(100px, 16vw, 230px);
-}
-.folio:last-child svg {
-  color: var(--signal);
-}
 .spread section:focus-visible {
   outline-offset: -4px;
 }
+
 .spread section {
+  padding: 16px max(12px, 8%) 24px;
   background: var(--sheet);
-  padding: clamp(16px, 2vw, 36px);
-  border: var(--rule);
 }
 .spread h3 {
-  border-bottom: 1px solid;
+  border-bottom: 2px solid;
   padding-bottom: 16px;
-  font-size: var(--section);
+  font-size: clamp(23px, 3.2vw, 52px);
+}
+.spread small {
+  color: var(--muted);
+}
+#demo .bar {
+  padding-block: 22px;
+}
+#demo h2 {
+  font-size: clamp(26px, 4vw, 60px);
 }
 #lines p,
 #context p {
@@ -333,32 +394,85 @@ footer {
   letter-spacing: -0.048em;
   line-height: 1.03;
 }
-.band ol,
+
 .split {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: 5fr 7fr;
   gap: var(--gap);
 }
-.band ol,
-table {
-  margin-top: 40px;
+.story {
+  position: relative;
+}
+.spine {
+  position: absolute;
+  inset: 0 auto 0 0;
+  height: 100%;
+  width: 9%;
+  stroke: var(--mark);
+  stroke-width: 2;
+  fill: none;
+}
+.band ol {
+  list-style: none;
+  margin: 0 0 0 12%;
   padding: 0;
 }
 .band li {
-  list-style: none;
-  border-top: var(--rule);
-  padding-top: 20px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 5%;
+  align-items: center;
+  min-height: clamp(208px, 21vw, 336px);
+  border-bottom: var(--rule);
+}
+.band li:last-child {
+  border: 0;
 }
 .band h3 {
-  font-size: var(--title);
-  margin-bottom: 12px;
+  align-self: end;
+  font-size: clamp(48px, 6.5vw, 108px);
+  line-height: 1;
+  letter-spacing: -0.055em;
 }
-.band li + li h3:before {
-  content: "→ ";
+.band h3 span {
+  vertical-align: top;
+  display: inline-block;
+  color: var(--rust);
+  padding-top: 10px;
+}
+.band li p {
+  align-self: start;
+  margin-top: 16px;
+}
+.plate {
+  grid-area: 1/2/3;
+}
+table {
+  margin-top: 40px;
+}
+#privacy {
+  --field: #14191e;
+  --rust: #ff9878;
+  --mark: var(--signal);
+  --edge: #899198;
+  color: var(--ivory);
+  border: 0;
+  align-items: center;
+}
+[data-theme="dark"] #privacy {
+  --field: #080b0e;
+  border-block: 1px solid var(--signal);
+}
+#privacy h2 {
+  font-size: clamp(46px, 6.8vw, 116px);
+  line-height: 0.96;
+}
+#privacy a {
   color: var(--rust);
 }
-.split {
-  grid-template-columns: 5fr 7fr;
+.machine figcaption {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--edge);
 }
 .split .summary {
   padding-top: 0;
@@ -416,15 +530,6 @@ dialog::backdrop {
   .mast .logo {
     font-size: 30px;
   }
-  .gesture {
-    aspect-ratio: 1.43;
-  }
-  .quote {
-    bottom: 35%;
-  }
-  .gesture .proof-mark {
-    bottom: 28%;
-  }
   .setup {
     gap: 8px;
   }
@@ -474,25 +579,81 @@ dialog::backdrop {
   .enter :is([data-icon], svg) {
     display: none;
   }
-  .hero {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    padding: 24px 0 6px;
-    gap: 16px;
+
+  .poster {
+    padding-block: 14px 24px;
+  }
+  .edition {
+    font-size: clamp(10px, 2.95cqw, 13px);
+    gap: 4px;
+  }
+  .lockup {
+    margin: 5cqw 0;
   }
   h1 {
-    font-variation-settings:
-      "opsz" 48,
-      "SOFT" 35,
-      "WONK" 1;
-    line-height: 1.038;
-    letter-spacing: -0.039em;
+    font-size: 21.5cqw;
+    line-height: 0.91;
+  }
+  h1 b {
+    display: block;
+  }
+  h1 span:first-child {
+    margin-bottom: 6cqw;
+  }
+  h1 span:first-child b {
+    text-align: right;
+  }
+  .thread {
+    width: 36%;
+    left: 0;
+    top: 12cqw;
+  }
+  .stroke {
+    top: 36.96cqw;
+    left: 36%;
+    width: 62%;
+    height: 36.2cqw;
+  }
+  .stroke .long {
+    display: none;
+  }
+  .stroke .turn {
+    display: block;
+    stroke-width: 2;
+  }
+  .lockup .proof-mark {
+    width: 32%;
+    top: 58cqw;
+    right: 6%;
+  }
+  .lead,
+  .installation {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .lead {
+    padding-top: 18px;
   }
   .lead p {
     font-size: 16px;
-    line-height: 1.45;
-    margin: 20px 0 16px;
+    max-width: none;
+  }
+  .gesture {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .gesture > :is(svg, [data-icon]) {
+    display: none;
+  }
+  .quote .mono,
+  .ruling .mono {
+    min-height: 24px;
+    margin: 0 0 4px;
+  }
+  .quote q,
+  .ruling .display {
+    font-size: clamp(22px, 6.2cqw, 34px);
   }
   .actions {
     gap: 20px;
@@ -508,43 +669,7 @@ dialog::backdrop {
     min-height: 48px;
     padding-inline: 16px;
   }
-  #proof {
-    width: 100%;
-  }
-  figcaption {
-    padding-bottom: 6px;
-  }
-  .gesture {
-    aspect-ratio: 2.65;
-  }
-  .thread {
-    width: 37%;
-    margin-left: -1%;
-  }
-  .quote {
-    left: 36%;
-    bottom: 32%;
-    padding-bottom: 8px;
-    font-size: clamp(18px, 4.5vw, 26px);
-  }
-  .quote .mono {
-    margin-bottom: 4px;
-  }
-  .quote:after {
-    left: 0;
-  }
-  .gesture .proof-mark {
-    bottom: 24%;
-    width: 8%;
-  }
-  .ruling {
-    padding: 0 0 8px;
-  }
-  .ruling .display {
-    font-size: clamp(23px, 5.6vw, 32px);
-  }
   .setup {
-    margin-top: -16px;
     justify-content: space-between;
   }
   .command {
@@ -577,25 +702,29 @@ dialog::backdrop {
   #reveal {
     flex: 1;
   }
-  .spread {
-    grid-auto-columns: 100%;
-  }
-  .folio {
-    display: none;
-  }
-  .split,
-  .band ol {
+
+  .split {
     grid-template-columns: 1fr;
   }
-  .spread .original {
-    border-top: 2px solid var(--ink);
+  .spread small {
+    font-size: 11px;
+    max-width: 14ch;
+    text-align: right;
   }
-  .spread .brief {
-    border-top: 2px solid var(--mark);
+  .band li {
+    grid-template-columns: 1fr;
+    padding: 24px 0;
+    gap: 12px;
   }
-  .spread h3 {
-    font-size: 23px;
-    padding-bottom: 12px;
+  .band li p {
+    margin: 0;
+  }
+  .plate {
+    grid-area: auto;
+    max-width: 260px;
+  }
+  .spine {
+    width: 9%;
   }
   #lines p,
   #context p {
@@ -604,13 +733,6 @@ dialog::backdrop {
   }
   .band {
     padding: 36px 0;
-  }
-  .band ol,
-  table {
-    margin-top: 22px;
-  }
-  .band li {
-    padding: 16px 0;
   }
   footer .logo {
     width: 100%;
@@ -625,7 +747,8 @@ dialog::backdrop {
   text-wrap: balance;
 }
 #proof:has(.ruling :is(:hover, :focus-visible), [aria-pressed="true"]) q,
-.quote:hover q {
+.quote:hover q,
+.record:has(button:is(:hover, :focus-visible)) {
   background: var(--highlight);
 }
 #proof:has(.ruling :is(:hover, :focus-visible)) .quote:after {
@@ -673,7 +796,7 @@ dialog::backdrop {
 }
 .plate {
   display: block;
-  margin-bottom: 22px;
+
   width: 100%;
   fill: none;
   stroke: currentColor;
@@ -687,7 +810,7 @@ dialog::backdrop {
   stroke-width: 3;
 }
 .pen,
-.gesture .proof-mark path,
+.lockup .proof-mark path,
 .thread use {
   stroke-dasharray: 1;
 }
@@ -738,43 +861,66 @@ dialog::backdrop {
     d: path("M3 17 Q9 10 14 17 Q24 24 33 17");
   }
 }
+
 @keyframes impression {
   0% {
-    transform: translateY(0);
+    opacity: 0;
+    transform: translateY(-3px) scale(1.12);
   }
-  25% {
-    transform: translateY(-4px);
+  24% {
+    opacity: 1;
+    transform: translateY(-8px) scale(1.18);
   }
-  54% {
-    transform: translateY(1px) scaleY(0.965);
+  50% {
+    transform: translateY(2px) scale(1.04, 0.88);
+  }
+  75% {
+    transform: translateY(-1px) scale(0.99, 1.02);
   }
   100% {
     transform: none;
   }
 }
+@keyframes press-type {
+  from {
+    font-variation-settings:
+      "opsz" 122,
+      "SOFT" 0,
+      "WONK" 0;
+  }
+}
 @media screen and (prefers-reduced-motion: no-preference) {
+  h1 {
+    animation: press-type var(--underline) var(--out) backwards;
+  }
   .thread use {
     animation: write calc(2 * var(--underline)) var(--out) both;
+  }
+  .stroke path {
+    animation: write var(--underline) var(--out) var(--underline) backwards;
   }
   .quote:after {
     transform-origin: left;
     animation: rule-in var(--underline) var(--out) var(--underline) backwards;
   }
-  .gesture .proof-mark {
+  .lockup .proof-mark {
     animation: settle var(--underline) var(--settle)
       calc(var(--underline) + var(--fast)) backwards;
   }
-  .gesture .proof-mark path {
+  .lockup .proof-mark path {
     animation:
       write var(--fast) var(--out) calc(var(--underline) + var(--fast))
         backwards,
       resolve-check var(--fast) var(--out) calc(var(--underline) + var(--fast))
         backwards;
   }
-  .ruling .display {
+  .imprint {
     transform-origin: left bottom;
-    animation: impression var(--underline) var(--out) calc(2 * var(--underline))
-      backwards;
+    animation: impression var(--underline) ease-in-out
+      calc(2 * var(--underline)) backwards;
+  }
+  .machine.offline figcaption:after {
+    animation: impression var(--underline) var(--out);
   }
   .machine.offline .pen {
     animation: local-transfer var(--underline) var(--out) backwards;
@@ -783,19 +929,23 @@ dialog::backdrop {
     animation-delay: var(--fast);
   }
   @supports (animation-timeline: view()) {
-    #how ol {
+    .story {
       view-timeline: --process block;
     }
+    .spine .pen,
     .plate .pen {
       animation: write linear both;
       animation-timeline: --process;
-      animation-range: entry 10% cover 30%;
+      animation-range: cover 18% cover 78%;
+    }
+    .plate .pen {
+      animation-range: cover 15% cover 34%;
     }
     li:nth-child(2) .plate .pen {
-      animation-range: cover 26% cover 46%;
+      animation-range: cover 34% cover 52%;
     }
     li:nth-child(3) .plate .pen {
-      animation-range: cover 42% cover 62%;
+      animation-range: cover 52% cover 70%;
     }
     .machine:not(.offline) .pen {
       animation: write linear both;

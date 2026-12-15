@@ -57,8 +57,6 @@ addEventListener("online", network);
 addEventListener("offline", network);
 const slider = $("#reveal");
 const spread = $(".spread");
-const phone = matchMedia("(max-width: 767px)");
-if (phone.matches) slider.value = 0;
 function draw(move = true) {
   const v = Number(slider.value);
   if (move)
@@ -89,10 +87,6 @@ spread.addEventListener("scroll", () => {
   draw(false);
 });
 new ResizeObserver(() => draw()).observe(spread);
-phone.addEventListener("change", () => {
-  slider.value = phone.matches ? 0 : 50;
-  draw();
-});
 $("#before").onclick = () => {
   slider.value = 0;
   draw();

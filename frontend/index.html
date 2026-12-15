@@ -80,39 +80,37 @@
       ></a>
     </header>
     <main id="main" class="wrap">
-      <section class="hero">
-        <div class="lead">
-          <h1>
-            Meetings end.<br /><span
-              >Decisions<svg aria-hidden="true">
-                <use href="/assets/img/proof.svg#underline" /></svg
-            ></span>
-            stay.
-          </h1>
-          <p>
-            Turn your team’s transcripts into decisions, owners and deadlines.
-            Resolve runs on your machine, with local AI and no cloud.
-          </p>
-          <div class="actions">
-            <a class="primary" href="/app"
-              >Open Resolve <span data-icon="forward"></span></a
-            ><a href="#demo">Try the demo <span data-icon="down"></span></a>
+      <section class="hero" id="proof">
+        <div class="poster">
+          <div class="edition mono">
+            <span>Private meeting records</span>
+            <span>Launch review &nbsp; / &nbsp; Sample</span>
           </div>
-        </div>
-        <figure id="proof">
-          <figcaption class="mono">
-            <svg aria-hidden="true">
-              <use href="/assets/img/proof.svg#register" /></svg
-            >Launch review <span>Sample</span>
-          </figcaption>
-          <div class="gesture">
+          <div class="lockup">
+            <h1>
+              <span>Meetings <b>end.</b></span>
+              <span>Decisions <b>stay.</b></span>
+            </h1>
             <svg class="thread" viewBox="0 0 250 260" aria-hidden="true">
               <use href="/assets/img/proof.svg#thread" />
             </svg>
-            <div class="quote">
-              <div class="mono">03 &nbsp; Nina</div>
-              <q>Let’s cap the beta at 50 readers.</q>
-            </div>
+            <svg
+              class="stroke"
+              viewBox="0 0 800 100"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path
+                class="pen turn"
+                pathLength="1"
+                d="M0 0C90 0 32 12 168 12H630Q797 12 768 42T495 73Q336 86 371 100"
+              />
+              <path
+                class="pen long"
+                pathLength="1"
+                d="M0 1C50 1 15 33 106 34 S450 31 655 34Q781 36 741 81T703 99"
+              />
+            </svg>
             <svg class="proof-mark" viewBox="0 0 36 36" aria-hidden="true">
               <path
                 pathLength="1"
@@ -123,9 +121,33 @@
               />
             </svg>
           </div>
+          <div class="lead">
+            <p>
+              Turn transcripts into decisions, owners and deadlines. Resolve
+              runs on your machine, with local AI and no cloud.
+            </p>
+            <div class="actions">
+              <a class="primary" href="/app"
+                >Open Resolve <span data-icon="forward"></span
+              ></a>
+              <a href="#demo">Try the demo <span data-icon="down"></span></a>
+            </div>
+          </div>
+        </div>
+        <div class="gesture">
+          <div class="quote">
+            <div class="mono">03 &nbsp; / &nbsp; Nina</div>
+            <q>Let’s cap the beta at 50 readers.</q>
+          </div>
+          <span data-icon="forward"></span>
           <div class="ruling">
             <div class="mono">
-              Decision
+              <span class="imprint"
+                ><svg class="stamp" aria-hidden="true">
+                  <use href="/assets/img/proof.svg#entry" />
+                </svg>
+                Decided</span
+              >
               <button id="source" aria-pressed="false" aria-controls="context">
                 Show line 03
               </button>
@@ -136,13 +158,85 @@
               </button>
             </p>
           </div>
-          <div id="context" hidden></div>
-        </figure>
-        <div class="setup">
-          <button class="command">
-            <code>docker compose up -d --build</code
-            ><span aria-live="polite">Copy</span></button
-          ><a href="/source">Setup guide</a>
+        </div>
+        <div id="context" hidden></div>
+      </section>
+      <section id="how" class="band">
+        <h2>How it works</h2>
+        <div class="story">
+          <svg
+            class="spine"
+            viewBox="0 0 100 600"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path
+              class="pen"
+              pathLength="1"
+              d="M50 0V62 C50 90 6 88 23 118S94 39 45 81 59 143 71 96 10 65 27 109 50 89 50 145V260 Q50 280 30 280H14V320H86V280H50V477L20 497 42 521 84 468 M50 512V600"
+            />
+          </svg>
+          <ol>
+            <li>
+              <svg class="plate" viewBox="0 0 300 100" aria-hidden="true">
+                <use
+                  href="/assets/img/proof.svg#thread"
+                  width="96"
+                  height="96"
+                />
+                <path
+                  class="pen"
+                  pathLength="1"
+                  d="M92 65 C130 65 102 21 136 21 H294 M122 40 H251 M122 59 H283 M122 78 H219"
+                />
+              </svg>
+              <h3><span class="mono">01</span> Reader</h3>
+              <p>
+                Paste notes or drop a transcript. A local model identifies
+                speakers and the context for their conversation.
+              </p>
+            </li>
+            <li>
+              <svg class="plate" viewBox="0 0 300 100" aria-hidden="true">
+                <path d="M6 21H251 M6 40H272 M6 59H284 M6 78H199" />
+                <path
+                  class="accent pen"
+                  pathLength="1"
+                  d="M5 46H274 M278 37l6 6 11-14"
+                />
+                <path
+                  class="pen"
+                  pathLength="1"
+                  d="M6 12v76M105 12v76M218 12v76"
+                />
+              </svg>
+              <h3><span class="mono">02</span> Analyst</h3>
+              <p>
+                Read the summary and proposed decisions. Follow a suggested line
+                back to the speaker before you verify it.
+              </p>
+            </li>
+            <li>
+              <svg class="plate" viewBox="0 0 300 100" aria-hidden="true">
+                <path d="M5 12H295 M5 50H295 M5 88H295 M185 12V88 M246 12V88" />
+                <path
+                  class="pen"
+                  pathLength="1"
+                  d="M40 31H160 M196 31H233 M259 31H284 M40 69H112 M196 69H219 M259 69H284"
+                />
+                <path
+                  class="accent pen"
+                  pathLength="1"
+                  d="M11 30l6 6 12-15 M11 68l6 6 12-15"
+                />
+              </svg>
+              <h3><span class="mono">03</span> Tracker</h3>
+              <p>
+                Check owners and deadlines, fill in missing details and tick off
+                actions as your team finishes them.
+              </p>
+            </li>
+          </ol>
         </div>
       </section>
       <section id="demo" aria-labelledby="sample-title">
@@ -155,23 +249,21 @@
               type="range"
               min="0"
               max="100"
-              value="50"
+              value="0"
               id="reveal"
               aria-label="Compare transcript and ledger"
             /><button id="run">Show brief</button>
           </div>
         </div>
         <div class="spread">
-          <aside class="folio" aria-hidden="true">
-            <svg><use href="/assets/img/proof.svg#thread" /></svg>
-            <span class="mono">06 lines · 03 speakers</span>
-          </aside>
           <section
             class="original"
             aria-label="Launch review transcript"
             tabindex="0"
           >
-            <h3>Raw transcript</h3>
+            <h3>
+              Raw transcript <small class="mono">06 lines · 03 speakers</small>
+            </h3>
             <div id="lines">
               <p><strong>Sam</strong>How many readers can we invite?</p>
               <p><strong>Leo</strong>We have space for fifty.</p>
@@ -185,7 +277,10 @@
             </div>
           </section>
           <section class="brief">
-            <h3>Meeting ledger</h3>
+            <h3>
+              Meeting ledger
+              <small class="mono">01 decision · 02 actions</small>
+            </h3>
             <p class="summary">
               The team agreed on a small beta. Invitations go out this week.
             </p>
@@ -209,78 +304,14 @@
               <span data-icon="download"></span> Save Markdown
             </button>
           </section>
-          <aside class="folio" aria-hidden="true">
-            <svg><use href="/assets/img/proof.svg#entry" /></svg>
-            <span class="mono">01 decision · 02 actions</span>
-          </aside>
         </div>
         <p class="mono" id="stage" role="status"></p>
       </section>
-      <section id="how" class="band">
-        <h2>How it works</h2>
-        <ol>
-          <li>
-            <svg class="plate" viewBox="0 0 300 100" aria-hidden="true">
-              <use href="/assets/img/proof.svg#thread" width="96" height="96" />
-              <path
-                class="pen"
-                pathLength="1"
-                d="M92 65 C130 65 102 21 136 21 H294 M122 40 H251 M122 59 H283 M122 78 H219"
-              />
-            </svg>
-            <h3>Reader</h3>
-            <p>
-              Paste notes or drop a transcript. A local model identifies
-              speakers and the context for their conversation.
-            </p>
-          </li>
-          <li>
-            <svg class="plate" viewBox="0 0 300 100" aria-hidden="true">
-              <path d="M6 21H251 M6 40H272 M6 59H284 M6 78H199" />
-              <path
-                class="accent pen"
-                pathLength="1"
-                d="M5 46H274 M278 37l6 6 11-14"
-              />
-              <path
-                class="pen"
-                pathLength="1"
-                d="M6 12v76M105 12v76M218 12v76"
-              />
-            </svg>
-            <h3>Analyst</h3>
-            <p>
-              Read the summary and proposed decisions. Follow a suggested line
-              back to the speaker before you verify it.
-            </p>
-          </li>
-          <li>
-            <svg class="plate" viewBox="0 0 300 100" aria-hidden="true">
-              <path d="M5 12H295 M5 50H295 M5 88H295 M185 12V88 M246 12V88" />
-              <path
-                class="pen"
-                pathLength="1"
-                d="M40 31H160 M196 31H233 M259 31H284 M40 69H112 M196 69H219 M259 69H284"
-              />
-              <path
-                class="accent pen"
-                pathLength="1"
-                d="M11 30l6 6 12-15 M11 68l6 6 12-15"
-              />
-            </svg>
-            <h3>Tracker</h3>
-            <p>
-              Check owners and deadlines, fill in missing details and tick off
-              actions as your team finishes them.
-            </p>
-          </li>
-        </ol>
-      </section>
       <section id="privacy" class="band split">
         <div>
-          <h2 id="local">Where your words stay</h2>
+          <h2 id="local">On your machine.</h2>
           <figure class="machine">
-            <figcaption class="mono">On this machine</figcaption>
+            <figcaption class="mono">Local analysis</figcaption>
             <svg
               viewBox="0 0 340 96"
               role="img"
@@ -322,6 +353,15 @@
           <a href="/app#/settings"
             >Inspect local settings <span data-icon="forward"></span
           ></a>
+        </div>
+      </section>
+      <section class="installation">
+        <h2>Run Resolve locally</h2>
+        <div class="setup">
+          <button class="command">
+            <code>docker compose up -d --build</code
+            ><span aria-live="polite">Copy</span></button
+          ><a href="/source">Setup guide</a>
         </div>
       </section>
       <section class="band">

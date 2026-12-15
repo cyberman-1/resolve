@@ -24,7 +24,7 @@ const url = process.argv[2] || "http://127.0.0.1:8000";
       await p.evaluate(() => document.fonts.ready);
       await p.click("#source");
       assert.equal(await p.getAttribute("#source", "aria-pressed"), "true");
-      await p.click(".hero .command");
+      await p.click(".installation .command");
       assert.equal(
         await p.evaluate(() => navigator.clipboard.readText()),
         "docker compose up -d --build",
