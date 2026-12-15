@@ -52,3 +52,5 @@ Run `/new` before Phase 4. Use the disposable seed and repeat verification with 
 ## How it works correction
 
 [Baseline audit](review/howitworks-pass-1.md) reproduced the disconnected margin, simultaneous subpath draws and unchanging knot in both themes at 1440 and 390. The 4× trace showed some dropped frames but did not explain the recording's repeat rate. Next, connect all three stages and check scroll boundaries, reversal and the finished fallback.
+
+[Second review](review/howitworks-pass-2.md) inspected four new sheets. The common drawing and separate native ranges work in both directions. Refine waiting text, the ledger rules and the first stamp anchor, then test both fallbacks and trace the rebuilt service.

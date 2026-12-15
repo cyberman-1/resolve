@@ -148,3 +148,17 @@ function finishProof() {
 }
 addEventListener("pointerdown", finishProof);
 addEventListener("keydown", finishProof);
+
+// Unsupported timelines and reduced motion keep the completed drawing.
+// A brief change in ink density is the only entrance. No scroll handler.
+const processPlate = $(".process");
+if ("IntersectionObserver" in window) {
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    if (!getComputedStyle(processPlate).getPropertyValue("--scrub")) {
+      processPlate.animate?.([{ opacity: 0.75 }, { opacity: 1 }], 120);
+    }
+  });
+  observer.observe(processPlate);
+}

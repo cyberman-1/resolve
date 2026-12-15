@@ -161,82 +161,94 @@
         </div>
         <div id="context" hidden></div>
       </section>
-      <section id="how" class="band">
-        <h2>How it works</h2>
+      <section id="how" class="band" aria-labelledby="how-title">
         <div class="story">
-          <svg
-            class="spine"
-            viewBox="0 0 100 600"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <path
-              class="pen"
-              pathLength="1"
-              d="M50 0V62 C50 90 6 88 23 118S94 39 45 81 59 143 71 96 10 65 27 109 50 89 50 145V260 Q50 280 30 280H14V320H86V280H50V477L20 497 42 521 84 468 50 512V600"
-            />
-          </svg>
+          <h2 id="how-title">How it works</h2>
           <ol>
             <li>
-              <svg class="plate" viewBox="0 0 300 100" aria-hidden="true">
-                <use
-                  href="/assets/img/proof.svg#thread"
-                  width="96"
-                  height="96"
-                />
-                <path
-                  class="pen"
-                  pathLength="1"
-                  d="M92 65 C130 65 102 21 136 21 H294 M122 40 H251 M122 59 H283 M122 78 H219"
-                />
-              </svg>
               <h3><span class="mono">01</span> Reader</h3>
               <p>
-                Paste notes or drop a transcript. A local model identifies
-                speakers and the context for their conversation.
+                Paste a transcript. Resolve sorts the conversation into numbered
+                lines by speaker.
               </p>
             </li>
             <li>
-              <svg class="plate" viewBox="0 0 300 100" aria-hidden="true">
-                <path d="M6 21H251 M6 40H272 M6 59H284 M6 78H199" />
-                <path
-                  class="accent pen"
-                  pathLength="1"
-                  d="M5 46H274 M278 37l6 6 11-14"
-                />
-                <path
-                  class="pen"
-                  pathLength="1"
-                  d="M6 12v76M105 12v76M218 12v76"
-                />
-              </svg>
               <h3><span class="mono">02</span> Analyst</h3>
               <p>
-                Read the summary and proposed decisions. Follow a suggested line
-                back to the speaker before you verify it.
+                Trace a proposed decision to the line that supports it. You
+                verify the source.
               </p>
             </li>
             <li>
-              <svg class="plate" viewBox="0 0 300 100" aria-hidden="true">
-                <path d="M5 12H295 M5 50H295 M5 88H295 M185 12V88 M246 12V88" />
-                <path
-                  class="pen"
-                  pathLength="1"
-                  d="M40 31H160 M196 31H233 M259 31H284 M40 69H112 M196 69H219 M259 69H284"
-                />
-                <path
-                  class="accent pen"
-                  pathLength="1"
-                  d="M11 30l6 6 12-15 M11 68l6 6 12-15"
-                />
-              </svg>
               <h3><span class="mono">03</span> Tracker</h3>
               <p>
-                Check owners and deadlines, fill in missing details and tick off
-                actions as your team finishes them.
+                Review owners and deadlines. Tick off each action as your team
+                finishes it.
               </p>
             </li>
           </ol>
+          <svg class="process" viewBox="0 0 460 510" aria-hidden="true">
+            <defs>
+              <path
+                id="transcript-rules"
+                d="M78 32H366 M78 56H320 M78 80H366 M78 104H298 M78 128H350"
+              />
+              <path
+                id="ledger-rules"
+                d="M60 348H424 M60 400H424 M60 452H424 M116 348V452 M335 348V452"
+              />
+              <path id="process-check" d="m0 0 10 10 20-23" />
+            </defs>
+            <!-- Quiet registration lines keep the sheet legible on rewind. -->
+            <g class="guides">
+              <use href="#transcript-rules" />
+              <use href="#ledger-rules" />
+            </g>
+            <g class="knot">
+              <use
+                href="/assets/img/proof.svg#thread"
+                x="55"
+                y="5"
+                width="144"
+                height="144"
+              />
+            </g>
+            <use class="speech" href="#transcript-rules" />
+            <g class="seal read">
+              <use href="#process-check" x="382" y="80" />
+            </g>
+            <g class="excerpt">
+              <text class="locator" x="78" y="184">03 / Nina</text>
+              <text class="finding" x="78" y="231">“50 readers”</text>
+            </g>
+            <!-- One stroke from the middle transcript rule through the
+                 evidence underline to the first whole check in the ledger. -->
+            <path
+              class="thread-line"
+              pathLength="1071"
+              d="M78 80 C12 80 12 248 78 248 H382 C453 248 450 316 382 316 H78 C25 316 25 374 78 374"
+            />
+            <g class="seal verified">
+              <use href="#process-check" x="366" y="227" />
+            </g>
+            <use class="table-rules" href="#ledger-rules" />
+            <g class="entries">
+              <text x="132" y="382">Send invites</text>
+              <text x="349" y="382">Sam</text>
+              <text x="132" y="434">Check form</text>
+              <text x="349" y="434">—</text>
+            </g>
+            <g class="seal invite">
+              <use href="#process-check" x="78" y="374" />
+            </g>
+            <g class="seal form">
+              <use href="#process-check" x="78" y="426" />
+            </g>
+            <g class="totals">
+              <text x="59" y="495">1 decision</text>
+              <text x="255" y="495">2 actions</text>
+            </g>
+          </svg>
         </div>
       </section>
       <section id="demo" aria-labelledby="sample-title">

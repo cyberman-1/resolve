@@ -403,55 +403,110 @@ footer {
   grid-template-columns: 5fr 7fr;
   gap: var(--gap);
 }
+/* One printed plate. All ink, rules and seals share its coordinate system. */
 .story {
-  position: relative;
-}
-.spine {
-  position: absolute;
-  inset: 0 auto 0 0;
-  height: 100%;
-  width: 9%;
-  stroke: var(--mark);
-  stroke-width: 2;
-  fill: none;
-}
-.spine path {
-  vector-effect: non-scaling-stroke;
-}
-.band ol {
-  list-style: none;
-  margin: 0 0 0 12%;
-  padding: 0;
-}
-.band li {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  column-gap: 5%;
-  align-items: center;
-  min-height: clamp(208px, 21vw, 336px);
-  border-bottom: var(--rule);
+  column-gap: 6%;
+  align-content: center;
 }
-.band li:last-child {
-  border: 0;
+.story h2 {
+  grid-column: 1/-1;
+  margin-bottom: clamp(14px, 3svh, 36px);
 }
-.band h3 {
-  align-self: end;
-  font-size: clamp(48px, 6.5vw, 108px);
+.story ol {
+  list-style: none;
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+  padding: 0;
+}
+.story li {
+  border-top: var(--rule);
+  display: grid;
+  align-content: center;
+  gap: 12px;
+  padding-block: 16px;
+}
+.story h3 {
+  font-size: clamp(40px, min(6vw, 9svh), 100px);
   line-height: 1;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.05em;
 }
-.band h3 span {
+.story h3 span {
+  color: var(--rust);
   vertical-align: top;
   display: inline-block;
-  color: var(--rust);
-  padding-top: 10px;
+  padding-top: 8px;
 }
-.band li p {
-  align-self: start;
-  margin-top: 16px;
+.story p {
+  max-width: 47ch;
 }
-.plate {
-  grid-area: 1/2/3;
+.process {
+  align-self: center;
+  justify-self: center;
+  width: min(100%, 60svh);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.process text {
+  font: 500 24px var(--ui);
+  fill: currentColor;
+  stroke: none;
+}
+.process .finding {
+  font: 510 46px var(--display);
+  letter-spacing: -0.04em;
+}
+.process .locator,
+.process .totals text {
+  font: 500 22px var(--mono);
+  fill: var(--rust);
+}
+.process .guides {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.process .seal {
+  stroke: var(--mark);
+  stroke-width: 6;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.thread-line {
+  stroke: var(--mark);
+  stroke-width: 3;
+}
+.knot {
+  opacity: 0;
+  stroke: none;
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+@media (max-width: 767px) {
+  .story {
+    grid-template-columns: 1fr;
+  }
+  .process {
+    grid-row: 2;
+    width: min(100%, 39svh);
+    margin-bottom: 16px;
+  }
+  .story li {
+    padding-block: 10px;
+    gap: 4px;
+  }
+  .story h3 {
+    font-size: clamp(26px, 4svh, 36px);
+  }
+  .story h3 span {
+    padding-top: 2px;
+  }
+  .story p {
+    font-size: 15px;
+    line-height: 1.38;
+    max-width: none;
+  }
 }
 table {
   margin-top: 40px;
@@ -719,21 +774,6 @@ dialog::backdrop {
     max-width: 14ch;
     text-align: right;
   }
-  .band li {
-    grid-template-columns: 1fr;
-    padding: 24px 0;
-    gap: 12px;
-  }
-  .band li p {
-    margin: 0;
-  }
-  .plate {
-    grid-area: auto;
-    max-width: 260px;
-  }
-  .spine {
-    width: 9%;
-  }
   #lines p,
   #context p {
     gap: 5px;
@@ -801,16 +841,6 @@ dialog::backdrop {
   content: "Network off";
   margin-left: auto;
   color: var(--rust);
-}
-.plate {
-  display: block;
-  width: 100%;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.4;
-}
-.plate use {
-  stroke: none;
 }
 .accent {
   stroke: var(--mark);
@@ -938,24 +968,6 @@ dialog::backdrop {
     animation-delay: var(--fast);
   }
   @supports (animation-timeline: view()) {
-    .story {
-      view-timeline: --process block;
-    }
-    .spine .pen,
-    .plate .pen {
-      animation: write linear both;
-      animation-timeline: --process;
-      animation-range: cover 18% cover 78%;
-    }
-    .plate .pen {
-      animation-range: cover 15% cover 34%;
-    }
-    li:nth-child(2) .plate .pen {
-      animation-range: cover 34% cover 52%;
-    }
-    li:nth-child(3) .plate .pen {
-      animation-range: cover 52% cover 70%;
-    }
     .machine:not(.offline) .pen {
       animation: write linear both;
       animation-timeline: view();
@@ -978,4 +990,177 @@ dialog::backdrop {
 #privacy .summary,
 .brief .summary {
   white-space: normal;
+}
+/* Only the solid thread is trimmed. Distances along it are 215 to the
+   quote, 519 through the underline, 961 to the ledger and 1071 to row one. */
+@keyframes carry {
+  0%,
+  27% {
+    stroke-dashoffset: 1071;
+  }
+  36% {
+    stroke-dashoffset: 856;
+  }
+  50%,
+  60% {
+    stroke-dashoffset: 552;
+  }
+  70%,
+  76% {
+    stroke-dashoffset: 110;
+  }
+  81%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes unwind {
+  from {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+  65% {
+    opacity: 0.85;
+    transform: translateX(88px) scale(1.28, 0.42);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(160px) scale(1, 0.02);
+  }
+}
+@keyframes ink-in {
+  from {
+    opacity: 0.22;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes seal {
+  0% {
+    opacity: 0;
+    transform: translateY(-3px) scale(0.94);
+  }
+  32% {
+    opacity: 0.85;
+    transform: translateY(-6px) scale(1.12);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(1px) scale(1.05, 0.88);
+  }
+  80% {
+    opacity: 1;
+    transform: translateY(-0.5px) scale(0.99, 1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes count-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* Real scrolling only. With insufficient vertical space, use the unpinned
+   print, as for reduced motion or browsers without named view ranges. */
+@supports (animation-timeline: view()) and
+  (animation-range: contain 0% contain 100%) {
+  @media screen and (prefers-reduced-motion: no-preference) and (min-height: 720px) and (min-width: 360px) {
+    #how {
+      view-timeline: --process block;
+      padding: 0;
+      height: 280svh;
+    }
+    .story {
+      position: sticky;
+      top: 0;
+      min-height: 100svh;
+    }
+    .process {
+      --scrub: 1;
+    }
+    .process
+      :is(
+        .knot,
+        .speech,
+        .thread-line,
+        .excerpt,
+        .seal,
+        .entries,
+        .table-rules,
+        .totals
+      ) {
+      animation: var(--effect) auto linear both;
+      animation-timeline: --process;
+      animation-range: contain var(--from) contain var(--to);
+    }
+    .knot {
+      --effect: unwind;
+      --from: 2%;
+      --to: 20%;
+    }
+    .speech,
+    .table-rules {
+      --effect: rule-in;
+      transform-box: fill-box;
+      transform-origin: left center;
+    }
+    .speech {
+      --from: 3%;
+      --to: 20%;
+    }
+    .thread-line {
+      --effect: carry;
+      --from: 0%;
+      --to: 100%;
+      stroke-dasharray: 1071;
+    }
+    .excerpt {
+      --effect: ink-in;
+      --from: 30%;
+      --to: 36%;
+    }
+    .seal {
+      --effect: seal;
+    }
+    .read {
+      --from: 21%;
+      --to: 27%;
+    }
+    .verified {
+      --from: 51%;
+      --to: 57%;
+    }
+    .table-rules {
+      --from: 61%;
+      --to: 75%;
+    }
+    .entries {
+      --effect: ink-in;
+      --from: 70%;
+      --to: 76%;
+    }
+    .invite {
+      --from: 82%;
+      --to: 87%;
+    }
+    .form {
+      --from: 87%;
+      --to: 92%;
+    }
+    .totals {
+      --effect: count-in;
+      --from: 93%;
+      --to: 98%;
+    }
+  }
 }
