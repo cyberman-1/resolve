@@ -108,6 +108,9 @@ async function checks(b, reduce) {
   await p.waitForSelector(".meeting-head");
   await p.click(".meeting-head a");
   await p.waitForSelector(".history");
+  await p.locator(".history .grow").nth(1).click();
+  await p.waitForSelector(".meeting-head");
+  assert.equal(await p.locator(".shared-title").count(), 1);
   await p.keyboard.press("Meta+k");
   await p.fill("dialog input", "launch");
   await p.waitForSelector("#matches mark");
@@ -203,14 +206,14 @@ async function checks(b, reduce) {
     await p.waitForFunction(() =>
       document.getAnimations().some((a) => a.animationName === "ink-wipe"),
     );
-    console.log(
-      "During wipe",
+    assert.ok(
       await p.locator("#search").evaluate((el) => {
         const r = el.getBoundingClientRect();
-        return document
-          .elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
-          .outerHTML.slice(0, 80);
+        return el.contains(
+          document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2),
+        );
       }),
+      "Search must be clickable through the wipe",
     );
     await capture(
       p,

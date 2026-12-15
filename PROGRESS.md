@@ -31,3 +31,5 @@ Run `/new` before animation. Read the thesis and preserve the static final state
 ## Phase 3 · 2026-12-15
 
 Implemented native motion on the landing page and in the workspace. First deterministic capture and 4× CPU checks completed. The workspace suite caught hover intercepting a check input. The decorative SVG now ignores pointer events and the desktop and phone rerun passed. Next, refine the archive sort and offline drawing, inspect two more sheets and measure instrumented runs.
+
+Three refinement passes and two follow-up sheets inspected. The isolated Compose service built on 8713 and its container-local sample is available for inspection. A fifth trace caught 5 px of movement in the spread illustration. The top alignment is fixed and a final measurement is pending.

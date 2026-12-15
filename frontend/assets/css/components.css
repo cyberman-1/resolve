@@ -258,10 +258,10 @@ th:first-child {
 }
 @keyframes ink-wipe {
   from {
-    clip-path: polygon(100% 0, 100% 0, 100% 100%, 115% 100%);
+    clip-path: polygon(0 0, 100% 0, 115% 100%, 0 100%);
   }
   to {
-    clip-path: polygon(-15% 0, 100% 0, 100% 100%, 0 100%);
+    clip-path: polygon(0 0, -15% 0, 0 100%, 0 100%);
   }
 }
 ::view-transition,
@@ -275,12 +275,11 @@ th:first-child {
   animation-duration: var(--fast);
   animation-timing-function: var(--out);
 }
-[data-turn="ink"]::view-transition-old(root),
-[data-turn="ink"]::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
+:root[data-live] {
+  view-transition-name: none;
 }
-[data-turn="ink"]::view-transition-new(root) {
+[data-turn="ink"]::view-transition-old(root) {
+  mix-blend-mode: normal;
   animation: ink-wipe var(--underline) var(--out) both;
 }
 [data-turn="ink"] * {

@@ -71,12 +71,13 @@ function draw(move = true) {
         ? "Meeting ledger"
         : v + "% toward ledger",
   );
-  $("#stage").textContent =
+  const message =
     v === 100
       ? "Sample complete. Check the source or mark an action done."
       : v === 0
         ? "Original transcript · Launch review"
         : "Reviewed sample · No model required";
+  if ($("#stage").textContent !== message) $("#stage").textContent = message;
 }
 slider.oninput = () => draw();
 spread.addEventListener("scroll", () => {
@@ -100,7 +101,9 @@ $("#run").onclick = () => {
   slider.value = 100;
   draw();
 };
-draw();
+// ResizeObserver positions the spread after the first layout. Reading its
+// width while the sample is being assembled would force a synchronous layout.
+draw(false);
 $('[aria-controls="citation"]').onclick = (e) => {
   $("#citation").hidden = !$("#citation").hidden;
   e.currentTarget.setAttribute("aria-expanded", !$("#citation").hidden);

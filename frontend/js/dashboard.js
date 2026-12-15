@@ -274,7 +274,7 @@ export function dashboard(main, items) {
     ]
       .map(
         ([text, n], i) =>
-          `<button ${i < 2 && !meetings.length ? "disabled" : ""} class="${i === 1 && n ? "danger" : ""}"><code>${n}</code> ${text}</button>`,
+          `<button ${i < 2 && !meetings.length ? "disabled" : ""} class="${i === 1 && n ? "danger" : ""}"><span class="wheel"><code>${n}</code></span> ${text}</button>`,
       )
       .join("<span>·</span>");
     $(".stats button").setAttribute("aria-pressed", isOpen);
@@ -282,8 +282,10 @@ export function dashboard(main, items) {
       const old = counters[i]?.textContent;
       if (old == null || old === number.textContent) return;
       const direction = Number(old) < Number(number.textContent) ? 1 : -1;
+      number.dataset.old = old;
+      number.style.setProperty("--previous", -100 * direction + "%");
       feedback(number, [
-        { transform: `translateY(${direction * 90}%)`, opacity: 0.2 },
+        { transform: `translateY(${direction * 100}%)` },
         { transform: "none", opacity: 1 },
       ]);
     });

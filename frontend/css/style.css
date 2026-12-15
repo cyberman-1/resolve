@@ -1590,8 +1590,18 @@ article p:focus-visible {
 .stats code {
   display: inline-block;
 }
-.stats button {
+.stats .wheel {
+  display: inline-block;
   overflow: clip;
+}
+.stats code {
+  position: relative;
+}
+.stats code[data-old]:before {
+  content: attr(data-old) / "";
+  position: absolute;
+  inset-inline-end: 0;
+  top: var(--previous);
 }
 #dialog:has(#matches) {
   margin-block: min(10dvh, 80px) auto;
@@ -1659,24 +1669,31 @@ article p:focus-visible {
   );
 }
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-keys]) :is(.empty, .step.selected, #toast):before,
-  html:not([data-keys]) :is(.confirmed, .skeleton):after {
+  /* Keep animation names stable across input modes. Reattaching them
+     would redraw a saved check on the next unrelated pointer event. */
+  [data-keys] :is(main, #toast) {
+    --underline: 0ms;
+    --fast: 0ms;
+    --check-delay: 0ms;
+  }
+  :is(.empty, .step.selected, #toast):before,
+  :is(.confirmed, .skeleton):after {
     animation: rule-in var(--underline) var(--out);
   }
   #dialog[open]:has(#matches):before {
     animation: rule-in var(--underline) var(--settle);
   }
-  html:not([data-keys]) .confirmed .proof-mark {
+  .confirmed .proof-mark {
     stroke-dasharray: 1;
     animation:
       write var(--fast) var(--out) var(--check-delay) backwards,
       settle var(--underline) var(--settle) var(--check-delay) backwards;
   }
-  html:not([data-keys]) .written svg {
+  .written svg {
     animation: settle var(--underline) var(--settle) var(--check-delay)
       backwards;
   }
-  html:not([data-keys]) .written path {
+  .written path {
     animation: write var(--fast) var(--out);
   }
 }
@@ -1699,21 +1716,6 @@ article p:focus-visible {
 }
 [data-turn="route"]::view-transition-old(root) {
   animation: lift-print var(--tap) var(--out) both;
-}
-[data-turn="route"]::view-transition-new(root) {
-  animation: set-print var(--fast) var(--out) both;
-}
-
-@keyframes set-print {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-[data-turn="route"] #sidebar {
-  view-transition-name: toolbar;
 }
 .review-tools [data-line].confirmed {
   text-decoration: none;

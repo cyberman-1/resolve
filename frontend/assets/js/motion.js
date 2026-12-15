@@ -45,16 +45,23 @@ export function changeView(kind, update) {
     return;
   }
   transition?.skipTransition();
+  delete root.dataset.live;
   root.dataset.turn = kind;
-  const next = document.startViewTransition(update);
+  const next = document.startViewTransition(() => {
+    // Retire only the old paper. A captured new root would swallow clicks.
+    if (transition === next) root.dataset.live = "";
+    update();
+  });
   transition = next;
   next.ready.catch(() => {}); // Input may skip the snapshot.
-  next.finished.finally(() => {
+  const cleanup = () => {
     if (next === transition) {
       transition = null;
       delete root.dataset.turn;
+      delete root.dataset.live;
     }
-  });
+  };
+  next.finished.then(cleanup, cleanup);
   return next.updateCallbackDone;
 }
 export function switchTheme(value, after) {

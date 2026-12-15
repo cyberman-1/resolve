@@ -250,7 +250,9 @@ footer {
 }
 .folio {
   display: grid;
-  place-content: center;
+  /* Anchor the illustration independently of the neighboring action rows. */
+  place-content: start center;
+  padding-block-start: clamp(64px, 6vw, 96px);
   justify-items: center;
   gap: 24px;
 }

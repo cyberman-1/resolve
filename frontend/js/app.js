@@ -183,6 +183,8 @@ async function route() {
       oldTitle &&
       oldTitle.getBoundingClientRect().bottom > 0 &&
       oldTitle.getBoundingClientRect().top < innerHeight;
+    // A previously returned list can still contain its last shared title.
+    main.querySelector(".shared-title")?.classList.remove("shared-title");
     if (shared) oldTitle.classList.add("shared-title");
     const paint = () => {
       if (current !== version) return;

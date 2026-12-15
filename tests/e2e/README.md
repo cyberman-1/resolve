@@ -29,3 +29,14 @@ sh tests/e2e/lh.sh local
 The landing suite cuts browser networking after load. Review uses the actual API and intercepts clipboard text in memory. Workspace uses fixtures to test processing, delivery confirmation, downloads, focus and the failure path. Its deliberate HTTP 502 is expected once per device. None of these tests needs model inference or a webhook receiver.
 
 The audit writes screenshots and Lighthouse JSON to review/local. It injects axe with CSP bypass in its own contexts only. The other suites use the real policy. It covers both themes, four viewport widths, reduced motion, download availability, search and empty/error cases. Axe runs at 360 and 1280. The Lighthouse script takes CHROME_PATH if set. Scores are for a local mobile simulation. Stop the test server before removing its temporary database.
+
+## Phase 3 motion
+
+With the same seed and NODE_PATH as above, install ffmpeg and ImageMagick on the test host. Run each command separately while the machine is idle.
+
+```sh
+node tests/e2e/motion.cjs 4
+node tests/e2e/motion-trace.cjs
+```
+
+The first script pauses playback and seeks Web Animations at 1000/60 ms intervals. For input-driven shots it advances scroll position or range value once per frame. ffmpeg samples four frames per sequence and ImageMagick assembles one sheet. The script creates a disposable sample to exercise save and completion, then removes it. It also runs live 4× CPU checks in both motion modes. The second script records real unpaused CDP traces and browser performance entries without taking screenshots. Both require port 8712 and the disposable database. All output under review/motion stays ignored.
