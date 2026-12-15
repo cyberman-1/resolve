@@ -14,17 +14,20 @@ All paths below use the `/api` prefix.
 | --- | --- | --- |
 | POST | /meetings/upload | Save title, transcript and optional meeting_date |
 | POST | /meetings/upload-file | Save a multipart title, file and optional meeting_date |
+| POST | /meetings/sample | Create a reviewed example |
+| PATCH | /meetings/{id}/review/{kind}/{item} | Edit a decision by zero-based index (d) or task by ID (a) and verify the source line |
 | GET | /meetings/history | Filter by title search or status |
 | GET, DELETE | /meetings/{id} | Retrieve or remove a meeting |
 | PATCH | /meetings/actions/{id}/status | Set status using the pending or completed query value. Omitting status toggles it. |
 | GET | /dashboard/stats, /dashboard/actions | Totals and global task rows |
-| GET | /dashboard/search?q= | Grouped meeting, decision and task matches |
+| GET | /dashboard/search?q= | Grouped meeting, decision, speech and task matches |
 | GET | /ai/status | Model availability and configured destination hosts |
-| POST | /ai/jobs/{id} | Start analysis. Remote servers require allow_remote=true. |
+| POST | /ai/jobs/{id} | Start analysis. Optional model query must select an installed local tag. |
 | GET | /ai/jobs | Read queued, running, failed and complete states |
 | POST | /ai/generate/{id} | Synchronous compatibility route |
-| GET | /meetings/{id}/download?format=md | Export md, csv or txt |
-| POST | /meetings/{id}/webhook | Send report to the operator-configured receiver |
+| GET | /meetings/{id}/download?format=md | Export md, csv, txt, json or ics |
+| POST | /meetings/{id}/webhook | Send report to the configured loopback receiver |
+| POST | /meetings/webhook/test | Send a synthetic event to the same receiver |
 
 ## Processing
 
