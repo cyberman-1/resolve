@@ -28,3 +28,10 @@ temp/**/*.png
 .idea/
 .DS_Store
 Thumbs.db
+
+# Keep review prose and production source, never browser or render outputs.
+/out/
+/review/*/
+film/public/
+film/.remotion/
+*.mp4

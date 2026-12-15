@@ -17,3 +17,7 @@ uploads
 **/*.db
 **/*.db-*
 **/*.sqlite*
+
+out
+review
+film
