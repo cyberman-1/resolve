@@ -53,6 +53,7 @@
     <link rel="stylesheet" href="/assets/css/base.css" />
     <link rel="stylesheet" href="/assets/css/components.css" />
     <link rel="stylesheet" href="/assets/css/landing.css" />
+    <link rel="modulepreload" href="/assets/js/motion.js" />
     <link rel="modulepreload" href="/assets/js/icons.js" />
     <link rel="modulepreload" href="/assets/js/ledger.js" />
     <script type="module" src="/assets/js/main.js"></script>
@@ -112,8 +113,14 @@
               <div class="mono">03 &nbsp; Nina</div>
               <q>Let’s cap the beta at 50 readers.</q>
             </div>
-            <svg class="proof-mark" aria-hidden="true">
-              <use href="/assets/img/proof.svg#verified" />
+            <svg class="proof-mark" viewBox="0 0 36 36" aria-hidden="true">
+              <path
+                pathLength="1"
+                d="M3 17 Q9 23 14 28 Q24 17 33 6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="4"
+              />
             </svg>
           </div>
           <div class="ruling">
@@ -123,7 +130,11 @@
                 Show line 03
               </button>
             </div>
-            <p class="display">Limit the beta to 50 readers.</p>
+            <p class="display">
+              <button id="phrase" aria-controls="context" aria-expanded="false">
+                Limit the beta to 50 readers.
+              </button>
+            </p>
           </div>
           <div id="context" hidden></div>
         </figure>
@@ -151,6 +162,10 @@
           </div>
         </div>
         <div class="spread">
+          <aside class="folio" aria-hidden="true">
+            <svg><use href="/assets/img/proof.svg#thread" /></svg>
+            <span class="mono">06 lines · 03 speakers</span>
+          </aside>
           <section
             class="original"
             aria-label="Launch review transcript"
@@ -194,6 +209,10 @@
               <span data-icon="download"></span> Save Markdown
             </button>
           </section>
+          <aside class="folio" aria-hidden="true">
+            <svg><use href="/assets/img/proof.svg#entry" /></svg>
+            <span class="mono">01 decision · 02 actions</span>
+          </aside>
         </div>
         <p class="mono" id="stage" role="status"></p>
       </section>
@@ -201,6 +220,14 @@
         <h2>How it works</h2>
         <ol>
           <li>
+            <svg class="plate" viewBox="0 0 300 100" aria-hidden="true">
+              <use href="/assets/img/proof.svg#thread" width="96" height="96" />
+              <path
+                class="pen"
+                pathLength="1"
+                d="M92 65 C130 65 102 21 136 21 H294 M122 40 H251 M122 59 H283 M122 78 H219"
+              />
+            </svg>
             <h3>Reader</h3>
             <p>
               Paste notes or drop a transcript. A local model identifies
@@ -208,6 +235,19 @@
             </p>
           </li>
           <li>
+            <svg class="plate" viewBox="0 0 300 100" aria-hidden="true">
+              <path d="M6 21H251 M6 40H272 M6 59H284 M6 78H199" />
+              <path
+                class="accent pen"
+                pathLength="1"
+                d="M5 46H274 M278 37l6 6 11-14"
+              />
+              <path
+                class="pen"
+                pathLength="1"
+                d="M6 12v76M105 12v76M218 12v76"
+              />
+            </svg>
             <h3>Analyst</h3>
             <p>
               Read the summary and proposed decisions. Follow a suggested line
@@ -215,6 +255,19 @@
             </p>
           </li>
           <li>
+            <svg class="plate" viewBox="0 0 300 100" aria-hidden="true">
+              <path d="M5 12H295 M5 50H295 M5 88H295 M185 12V88 M246 12V88" />
+              <path
+                class="pen"
+                pathLength="1"
+                d="M40 31H160 M196 31H233 M259 31H284 M40 69H112 M196 69H219 M259 69H284"
+              />
+              <path
+                class="accent pen"
+                pathLength="1"
+                d="M11 30l6 6 12-15 M11 68l6 6 12-15"
+              />
+            </svg>
             <h3>Tracker</h3>
             <p>
               Check owners and deadlines, fill in missing details and tick off
@@ -224,7 +277,29 @@
         </ol>
       </section>
       <section id="privacy" class="band split">
-        <h2 id="local">Where your words stay</h2>
+        <div>
+          <h2 id="local">Where your words stay</h2>
+          <figure class="machine">
+            <figcaption class="mono">On this machine</figcaption>
+            <svg
+              viewBox="0 0 340 96"
+              role="img"
+              aria-label="Transcript to local Ollama to SQLite on this machine"
+            >
+              <path
+                d="M22 15h26l9 9v34H22z M48 15v10h9 M29 34h20 M29 42h16 M29 50h11 M147 15h46v44h-46z M155 37h5l4-11 7 22 5-11h9 M279 22v30a21 7 0 0 0 42 0V22 M279 22a21 7 0 1 0 42 0a21 7 0 1 0-42 0 M279 36a21 7 0 0 0 42 0"
+              />
+              <path
+                class="accent pen"
+                pathLength="1"
+                d="M67 37h68m-7-7 7 7-7 7 M203 37h65m-7-7 7 7-7 7"
+              />
+              <text x="40" y="84">Text</text>
+              <text x="170" y="84">Ollama</text>
+              <text x="300" y="84">SQLite</text>
+            </svg>
+          </figure>
+        </div>
         <div>
           <p class="summary">
             Your meetings live in a SQLite file on your machine. You can see its
@@ -235,6 +310,10 @@
             analytics. Downloads stay in your hands. Optional webhooks send a
             report to a configured local receiver after you confirm.
           </p>
+          <p id="offline-note">
+            Disconnect from the network and try the bundled sample.
+          </p>
+          <a href="#demo">Try the sample <span data-icon="arrow"></span></a>
           <a href="/app#/settings"
             >Inspect local settings <span data-icon="forward"></span
           ></a>

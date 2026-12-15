@@ -230,3 +230,77 @@ th:first-child {
     font-size: 14px;
   }
 }
+
+@keyframes write {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes rule-in {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes settle {
+  from {
+    transform: scale(var(--check-from));
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes ink-wipe {
+  from {
+    clip-path: polygon(100% 0, 100% 0, 100% 100%, 115% 100%);
+  }
+  to {
+    clip-path: polygon(-15% 0, 100% 0, 100% 100%, 0 100%);
+  }
+}
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(*) {
+  animation-duration: var(--fast);
+  animation-timing-function: var(--out);
+}
+[data-turn="ink"]::view-transition-old(root),
+[data-turn="ink"]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+[data-turn="ink"]::view-transition-new(root) {
+  animation: ink-wipe var(--underline) var(--out) both;
+}
+[data-turn="ink"] * {
+  transition: none !important;
+}
+[data-keys] .check path {
+  transition: none;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .primary svg,
+  .enter svg,
+  .check svg {
+    transition:
+      translate var(--fast) var(--out),
+      scale var(--tap) var(--out);
+  }
+  .actions .primary:hover svg,
+  .enter:hover svg {
+    translate: 2px -2px;
+  }
+  .check:hover svg {
+    scale: 1.06;
+  }
+  .check:active svg,
+  .primary:active svg {
+    scale: 0.94;
+  }
+}

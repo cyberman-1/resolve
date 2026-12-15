@@ -2,7 +2,7 @@
 
 1. **Research and thesis — complete**
 2. **Design system and UI — complete**
-3. Animation — next, in a fresh session
+3. **Animation — in progress** · [plan and QA inventory](review/phase3-plan.md)
 4. Repeat verification after animation — pending
 5. Launch film — pending
 

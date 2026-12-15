@@ -239,21 +239,35 @@ footer {
   cursor: ew-resize;
 }
 .spread {
-  --share: 50%;
   display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc(50% - var(--gap) / 2);
   gap: var(--gap);
-  grid-template-columns: 1fr calc(var(--share) - var(--gap) / 2);
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  padding-block: 4px;
+}
+.folio {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 24px;
+}
+.folio svg {
+  width: clamp(100px, 16vw, 230px);
+  height: clamp(100px, 16vw, 230px);
+}
+.folio:last-child svg {
+  color: var(--signal);
+}
+.spread section:focus-visible {
+  outline-offset: -4px;
 }
 .spread section {
   background: var(--sheet);
   padding: clamp(16px, 2vw, 36px);
   border: var(--rule);
-}
-.spread:has([hidden].original) {
-  grid-template-columns: 1fr;
-}
-.spread.before .original {
-  border-color: var(--ink);
 }
 .spread h3 {
   border-bottom: 1px solid;
@@ -561,15 +575,18 @@ dialog::backdrop {
   #reveal {
     flex: 1;
   }
-  .spread,
+  .spread {
+    grid-auto-columns: 100%;
+  }
+  .folio {
+    display: none;
+  }
   .split,
   .band ol {
     grid-template-columns: 1fr;
   }
   .spread .original {
     border-top: 2px solid var(--ink);
-    max-height: var(--excerpt, none);
-    overflow: auto;
   }
   .spread .brief {
     border-top: 2px solid var(--mark);
@@ -595,5 +612,190 @@ dialog::backdrop {
   }
   footer .logo {
     width: 100%;
+  }
+}
+
+/* The final illustration is the default, including before JS and in print. */
+#phrase {
+  font: inherit;
+  min-height: 0;
+  text-align: left;
+  text-wrap: balance;
+}
+#proof:has(.ruling :is(:hover, :focus-visible), [aria-pressed="true"]) q,
+.quote:hover q {
+  background: var(--highlight);
+}
+#proof:has(.ruling :is(:hover, :focus-visible)) .quote:after {
+  background: var(--mark);
+}
+#stage {
+  min-height: 7em;
+}
+#offline-note {
+  margin-top: 16px;
+  min-height: 3em;
+}
+#privacy a {
+  margin-right: 14px;
+}
+.machine {
+  border: 1px solid var(--edge);
+  margin-top: 24px;
+  padding: 14px;
+  max-width: 420px;
+}
+.machine figcaption {
+  padding-bottom: 10px;
+}
+.machine svg {
+  display: block;
+  margin-top: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.machine text {
+  font: 14px var(--mono);
+  fill: currentColor;
+  stroke: none;
+  text-anchor: middle;
+}
+.machine.offline {
+  border-color: var(--mark);
+}
+.machine.offline figcaption:after {
+  content: "Network off";
+  margin-left: auto;
+  color: var(--rust);
+}
+.plate {
+  display: block;
+  margin-bottom: 22px;
+  width: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+}
+.plate use {
+  stroke: none;
+}
+.accent {
+  stroke: var(--mark);
+  stroke-width: 3;
+}
+.pen,
+.gesture .proof-mark path,
+.thread use {
+  stroke-dasharray: 1;
+}
+
+@property --grip {
+  syntax: "<number>";
+  initial-value: 1;
+  inherits: true;
+}
+#reveal {
+  appearance: none;
+  width: 144px;
+  margin: 0;
+  background: linear-gradient(var(--edge), var(--edge)) center / 100% 2px
+    no-repeat;
+  transition: --grip var(--underline) var(--settle);
+}
+#reveal:active {
+  --grip: 1.22;
+}
+#reveal::-webkit-slider-thumb {
+  appearance: none;
+  width: 24px;
+  height: 32px;
+  border: 1px solid var(--black);
+  background: linear-gradient(var(--black), var(--black)) center / 2px 14px
+    no-repeat var(--signal);
+  transform: scale(var(--grip));
+}
+#reveal::-moz-range-thumb {
+  width: 24px;
+  height: 32px;
+  border: 1px solid var(--black);
+  border-radius: 0;
+  background: var(--signal);
+  transform: scale(var(--grip));
+}
+@media (forced-colors: active) {
+  #reveal {
+    appearance: auto;
+  }
+  #reveal::-webkit-slider-thumb {
+    appearance: auto;
+  }
+}
+@keyframes resolve-check {
+  from {
+    d: path("M3 17 Q9 10 14 17 Q24 24 33 17");
+  }
+}
+@keyframes impression {
+  0% {
+    transform: translateY(0);
+  }
+  25% {
+    transform: translateY(-4px);
+  }
+  54% {
+    transform: translateY(1px) scaleY(0.965);
+  }
+  100% {
+    transform: none;
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .thread use {
+    animation: write calc(2 * var(--underline)) var(--out) both;
+  }
+  .quote:after {
+    transform-origin: left;
+    animation: rule-in var(--underline) var(--out) var(--underline) backwards;
+  }
+  .gesture .proof-mark {
+    animation: settle var(--underline) var(--settle)
+      calc(var(--underline) + var(--fast)) backwards;
+  }
+  .gesture .proof-mark path {
+    animation:
+      write var(--fast) var(--out) calc(var(--underline) + var(--fast))
+        backwards,
+      resolve-check var(--fast) var(--out) calc(var(--underline) + var(--fast))
+        backwards;
+  }
+  .ruling .display {
+    transform-origin: left bottom;
+    animation: impression var(--underline) var(--out) calc(2 * var(--underline))
+      backwards;
+  }
+  .machine.offline .pen {
+    animation: write var(--underline) var(--out);
+  }
+  @supports (animation-timeline: view()) {
+    #how ol {
+      view-timeline: --process block;
+    }
+    .plate .pen {
+      animation: write linear both;
+      animation-timeline: --process;
+      animation-range: entry 10% cover 30%;
+    }
+    li:nth-child(2) .plate .pen {
+      animation-range: cover 26% cover 46%;
+    }
+    li:nth-child(3) .plate .pen {
+      animation-range: cover 42% cover 62%;
+    }
+    .machine:not(.offline) .pen {
+      animation: write linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 40%;
+    }
   }
 }

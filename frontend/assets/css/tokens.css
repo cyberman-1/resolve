@@ -110,3 +110,35 @@
     --check-delay: 0ms;
   }
 }
+
+/* Displacement response for m=1, k=500, c=40 over 320ms. */
+:root {
+  --settle: var(--out);
+}
+@supports (animation-timing-function: linear(0, 1)) {
+  :root {
+    --settle: linear(
+      0,
+      0.0517,
+      0.1677,
+      0.3068,
+      0.4449,
+      0.5697,
+      0.6757,
+      0.762,
+      0.8297,
+      0.8814,
+      0.9197,
+      0.9474,
+      0.967,
+      0.9804,
+      0.9893,
+      0.995,
+      0.9984,
+      1.0004,
+      1.0014,
+      1.0018,
+      1
+    );
+  }
+}

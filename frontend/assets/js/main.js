@@ -1,3 +1,4 @@
+import { switchTheme } from "./motion.js";
 import { icon } from "./icons.js";
 import { checkbox } from "./ledger.js";
 const $ = (s) => document.querySelector(s);
@@ -13,8 +14,7 @@ $("#theme").innerHTML = icon("moon") + icon("sun");
 $("#theme").onclick = () => {
   const next =
     document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-  window.preference("appearance", next);
-  window.applyTheme(next);
+  switchTheme(next);
 };
 const command = $(".command");
 let reset;
@@ -36,13 +36,18 @@ $("#context").append(
     .slice(1, 4)
     .map((p) => p.cloneNode(true)),
 );
-$("#source").onclick = (e) => {
+$("#phrase").onclick = $("#source").onclick = () => {
   const open = $("#context").hidden;
   $("#context").hidden = !open;
-  e.currentTarget.setAttribute("aria-pressed", open);
-  e.currentTarget.textContent = open ? "Hide source" : "Show line 03";
+  $("#phrase").setAttribute("aria-expanded", open);
+  $("#source").setAttribute("aria-pressed", open);
+  $("#source").textContent = open ? "Hide source" : "Show line 03";
 };
 function network() {
+  $(".machine").classList.toggle("offline", !navigator.onLine);
+  $("#offline-note").textContent = navigator.onLine
+    ? "Disconnect from the network and try the bundled sample."
+    : "Network off. Check the source and save the sample offline.";
   $("#network").textContent = navigator.onLine
     ? "Offline-ready sample"
     : "Network off · Sample ready";
@@ -51,19 +56,13 @@ network();
 addEventListener("online", network);
 addEventListener("offline", network);
 const slider = $("#reveal");
-function draw() {
+const spread = $(".spread");
+const phone = matchMedia("(max-width: 767px)");
+if (phone.matches) slider.value = 0;
+function draw(move = true) {
   const v = Number(slider.value);
-  $(".spread").style.setProperty("--share", 35 + 0.3 * v + "%");
-  // On phones the spread is stacked. Let the reader shorten the excerpt
-  // to bring the ledger into view while keeping all lines scrollable.
-  const original = $(".original");
-  original.hidden = v === 100;
-  original.style.setProperty(
-    "--excerpt",
-    v <= 50 ? "none" : 100 + (100 - v) * 7 + "px",
-  );
-  if (v === 0) original.scrollTop = 0;
-  $(".spread").classList.toggle("before", v === 0);
+  if (move)
+    spread.scrollLeft = ((spread.scrollWidth - spread.clientWidth) * v) / 100;
   slider.setAttribute(
     "aria-valuetext",
     v === 0
@@ -76,10 +75,23 @@ function draw() {
     v === 100
       ? "Sample complete. Check the source or mark an action done."
       : v === 0
-        ? "Original transcript alongside the reviewed sample."
+        ? "Original transcript · Launch review"
         : "Reviewed sample · No model required";
 }
-slider.oninput = draw;
+slider.oninput = () => draw();
+spread.addEventListener("scroll", () => {
+  const range = spread.scrollWidth - spread.clientWidth;
+  if (!range) return;
+  const value = Math.round((100 * spread.scrollLeft) / range);
+  if (value === Number(slider.value)) return;
+  slider.value = value;
+  draw(false);
+});
+new ResizeObserver(() => draw()).observe(spread);
+phone.addEventListener("change", () => {
+  slider.value = phone.matches ? 0 : 50;
+  draw();
+});
 $("#before").onclick = () => {
   slider.value = 0;
   draw();
@@ -129,3 +141,13 @@ $("#keys").onclick = () => $("dialog").showModal();
 document.onkeydown = (e) => {
   if (e.key === "?" && !$("dialog").open) $("#keys").click();
 };
+
+// Input finishes the opening stroke once. It never restarts on focus changes.
+function finishProof() {
+  for (const animation of $("#proof").getAnimations({ subtree: true }))
+    animation.finish();
+  removeEventListener("pointerdown", finishProof);
+  removeEventListener("keydown", finishProof);
+}
+addEventListener("pointerdown", finishProof);
+addEventListener("keydown", finishProof);
