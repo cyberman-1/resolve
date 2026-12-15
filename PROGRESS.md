@@ -1,9 +1,9 @@
 # Resolve v3
 
 1. **Research and thesis — complete**
-2. Design system and UI — in progress, see review/phase2-plan.md
-3. Animation — pending
-4. Tests, Docker and Lighthouse verification — pending
+2. **Design system and UI — complete**
+3. Animation — next, in a fresh session
+4. Repeat verification after animation — pending
 5. Launch film — pending
 
 ## Phase 1 · 2026-12-15
@@ -15,10 +15,15 @@ Started clean from `v2-polish` at `57d0596` on `v3-art-direction`. The compariso
 - Selected [The Proof Mark](review/design-thesis.md). Restore v1’s big headline, visible local promise, direct workspace entry and early demo. Keep v2’s real evidence, complete dark theme, review tools and all capabilities. A check confirms a cited source only when a valid line and verification are both present. A decision may still be proposed or reversed.
 - Documentation only. No UI edits, new dependencies, production data access, film work or pushes. Phase 4 verification remains separate.
 
-## Phase 2 handoff
+## Phase 2 · 2026-12-15
 
-Read the rules and thesis first. Start with static typography, spacing, ink and the labeled Launch review example. Preserve the dashboard list and the queue shortcut alongside the decision log. Test both widths and themes, including wrapped quotes, missing owners and missing sources. Record bundled asset licenses in `THIRD_PARTY.md` when implementing. Leave motion implementation to Phase 3.
+Completed the static rebuild on `v3-art-direction`. See the [plan](review/phase2-plan.md), [pass one](review/ui-pass-1.md), [pass two and v1 comparison](review/ui-pass-2.md), [contrast](review/contrast.md), [asset licenses](THIRD_PARTY.md) and [measured results](review/phase2-metrics.md).
 
-## Phase 2 · first pass
+- Local type, paper grain and pen artwork carry Nina’s line 03 into the ledger. The hero leads with Open Resolve and Try the demo. The manual spread uses the reviewed Launch review sample. The Docker command is secondary. The existing bundled social PNG remains in use.
+- The dashboard keeps the owner filter, action rows, queue shortcut and two visible decisions. Show all expands older decisions. Verification requires an in-range nonblank source and explicit confirmation. Review flags, decision status and task completion remain independent. Docker setup help names host.docker.internal.
+- Run with `RESOLVE_DEV=1` for /design. The production build excludes the reference. Two sheets, JSON reports and browser output stay ignored. The original Docker service on 8000 remains unchanged. Verification used the disposable seed on 8712 and an isolated container on 8713. Both temporary services stopped.
+- 34 pytest passes, Playwright flows green, 44 axe scans with zero violations. Lighthouse performance 99 and 98, all other categories 100, CLS 0 on both pages. TestClient still emits its dependency warning. No live inference or webhook delivery. The phone demo begins 36px later than v1, with source and command already visible. The first recent desktop meeting remains above the fold.
 
-Shared static system, proof of line 03, manual demo, queue above the log, validated references and an opt-in component reference are in place. Run the development server with `RESOLVE_DEV=1` for /design. See [first pass](review/ui-pass-1.md). Next, refine phone typography and the proof, recheck flows, measure contrast and verify an isolated Docker build.
+## Phase 3 handoff
+
+Run `/new` before animation. Read the thesis and preserve the static final state. The thread, underline, verified check and entry live in `frontend/assets/img/proof.svg`. The timing and spring tokens are reserved for Phase 3. Keep focus and keyboard feedback immediate, honor reduced motion and recheck the layout and interaction suites after motion work. The launch film stays in Phase 5.
