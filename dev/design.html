@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Resolve — Design reference</title>
+    <meta
+      name="description"
+      content="Manage your local meeting archive, check decisions against the transcript and follow up on open work."
+    />
+    <link rel="icon" href="/assets/img/mark.svg" />
+    <script src="/js/theme.js"></script>
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      href="/assets/fonts/fraunces.woff2"
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      href="/assets/fonts/geist.woff2"
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      href="/assets/fonts/geist-mono.woff2"
+    />
+    <link rel="stylesheet" href="/assets/css/tokens.css" />
+    <link rel="stylesheet" href="/assets/css/base.css" />
+    <link rel="stylesheet" href="/assets/css/components.css" />
+    <link rel="stylesheet" href="/css/style.css" />
+
+    <meta name="robots" content="noindex" />
+    <script type="module" src="/design.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <header id="sidebar">
+      <div class="wrap">
+        <a class="brand logo" href="/"
+          ><img
+            src="/assets/img/mark.svg"
+            width="30"
+            height="30"
+            alt=""
+          />Resolve</a
+        >
+        <nav aria-label="Workspace"></nav>
+        <button id="search">Search <kbd>⌘K</kbd></button>
+        <button id="theme" aria-label="Toggle appearance"></button>
+      </div>
+    </header>
+    <main id="content">
+      <header class="bar">
+        <div>
+          <h1>The Proof Mark</h1>
+          <p>Component reference · Development only</p>
+        </div>
+        <div id="mode"></div>
+      </header>
+      <div class="columns">
+        <div>
+          <section>
+            <h2>Controls</h2>
+            <p>Use Tab to inspect focus and Space to activate a control.</p>
+            <div class="controls">
+              <button class="primary" id="notify">Show toast</button
+              ><button class="secondary" id="open">Open dialog</button
+              ><button id="commands">Commands</button
+              ><button disabled>Disabled</button>
+            </div>
+            <p></p>
+            <div class="fields">
+              <label>Meeting<input placeholder="Untitled meeting" /></label>
+              <label>Owner<input value="Nina" readonly /></label>
+            </div>
+            <label
+              >Required wording<input
+                required
+                aria-invalid="true"
+                aria-describedby="required"
+            /></label>
+            <p class="danger" id="required">Enter a decision before saving.</p>
+            <div id="tabs"></div>
+            <div id="tasks" class="rows"></div>
+          </section>
+          <section>
+            <h2>Evidence and review</h2>
+            <p>Check the cited line separately from the decision status.</p>
+            <div id="proofs"></div>
+            <article id="transcript" aria-label="Source example">
+              <p tabindex="-1" class="evidence" id="line-3">
+                <code class="number">03</code>Nina said, “Let’s cap the beta at
+                50 readers.”
+              </p>
+            </article>
+          </section>
+          <section>
+            <h2>Registry</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>Role</th>
+                  <th>Family</th>
+                  <th>Size</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th>Section</th>
+                  <td class="display">Fraunces</td>
+                  <td>28</td>
+                </tr>
+                <tr>
+                  <th>Body</th>
+                  <td>Geist</td>
+                  <td>16</td>
+                </tr>
+                <tr>
+                  <th>Metadata</th>
+                  <td class="mono">Geist Mono</td>
+                  <td>13</td>
+                </tr>
+              </tbody>
+            </table>
+            <p id="icons" class="controls"></p>
+          </section>
+        </div>
+        <div class="stack">
+          <section>
+            <div class="bar"><h2>Source marks</h2></div>
+            <svg width="180" height="170" aria-hidden="true">
+              <use href="/assets/img/proof.svg#thread" />
+            </svg>
+            <svg class="proof-mark" aria-hidden="true">
+              <use href="/assets/img/proof.svg#verified" />
+            </svg>
+            <svg class="stamp" aria-hidden="true">
+              <use href="/assets/img/proof.svg#entry" />
+            </svg>
+            <p class="mono">Thread, verified line and ledger stamp</p>
+          </section>
+          <section>
+            <div class="bar"><h2>Loading</h2></div>
+            <div
+              class="skeleton"
+              role="img"
+              aria-label="Loading skeleton"
+            ></div>
+          </section>
+          <section>
+            <div class="bar"><h2>Empty archive</h2></div>
+            <p>Start with your first transcript.</p>
+            <a class="secondary" href="/app#/upload/sample"
+              >Try a sample transcript</a
+            >
+          </section>
+          <section>
+            <div class="bar"><h2>Connection states</h2></div>
+            <p class="status mono">Local AI ready</p>
+            <div id="offline"></div>
+            <div id="missing"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+    <dialog aria-label="Resolve"></dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

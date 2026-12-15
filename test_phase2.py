@@ -20,3 +20,13 @@ def test_printed_example(client):
     assert command in Path("README.md").read_text() and command in html
     for name in ("proof", "paper", "mark"):
         assert client.get(f"/assets/img/{name}.svg").status_code == 200
+
+
+def test_design_reference_is_opt_in(client, monkeypatch):
+    for path in ["/design", "/design.js"]:
+        monkeypatch.delenv("RESOLVE_DEV", raising=False)
+        assert client.get(path).status_code == 404
+        monkeypatch.setenv("RESOLVE_DEV", "1")
+        assert client.get(path).status_code == 200
+    assert client.get("/design.html").status_code == 404
+    assert "The Proof Mark" in client.get("/design").text

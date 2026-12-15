@@ -1,10 +1,11 @@
 """Resolve local web application."""
 
+import os
 import re
 import secrets
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
@@ -75,6 +76,14 @@ def health_check():
     return {"status": "healthy", "app": config.APP_TITLE, "version": config.APP_VERSION}
 
 
+@app.get("/design.js", include_in_schema=False)
+def design_script():
+    if os.getenv("RESOLVE_DEV") != "1":
+        raise HTTPException(404)
+    return FileResponse(config.BASE_DIR / "dev/design.js", media_type="text/javascript")
+
+
+@app.api_route("/design", methods=["GET", "HEAD"], include_in_schema=False)
 @app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
 @app.api_route("/app", methods=["GET", "HEAD"], include_in_schema=False)
 def page(request: Request):
@@ -85,7 +94,12 @@ def page(request: Request):
     root = config.BASE_DIR / "frontend"
     nonce = request.state.nonce
     template = "index.html" if request.url.path == "/" else "app.html"
-    html = (root / template).read_text(encoding="utf8")
+    path = root / template
+    if request.url.path == "/design":
+        if os.getenv("RESOLVE_DEV") != "1":
+            raise HTTPException(404)
+        path = config.BASE_DIR / "dev/design.html"
+    html = path.read_text(encoding="utf8")
 
     def style(match):
         css = (root / match[1]).read_text(encoding="utf8")
