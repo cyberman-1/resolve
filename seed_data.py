@@ -338,12 +338,22 @@ def seed(force: bool = False):
                 db.add(action)
                 total_actions += 1
 
+    from backend.services.sample import add_example
+    from backend.services.evidence import suggest
+
+    db.flush()
+    for m in db.query(Meeting).all():
+        if m.summary:
+            m.notes = {"refs": suggest(m, json.loads(m.summary.key_decisions))}
+    add_example(db)
+    total_actions += 2
+    total_summaries += 1
     db.commit()
     db.close()
 
-    pending = len(SAMPLE_MEETINGS) - total_summaries
+    pending = len(SAMPLE_MEETINGS) + 1 - total_summaries
     print("[OK] Seed complete!")
-    print(f"     Meetings:  {len(SAMPLE_MEETINGS)}")
+    print(f"     Meetings:  {len(SAMPLE_MEETINGS) + 1}")
     print(f"     Summaries: {total_summaries}")
     print(f"     Actions:   {total_actions}")
     print(f"     Awaiting analysis: {pending} meeting(s) without summary")

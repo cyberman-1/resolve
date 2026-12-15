@@ -46,7 +46,7 @@ def docx_text(data):
     """Read only paragraph text in the main document. Never unpack files."""
     from io import BytesIO
     from xml.etree import ElementTree as ET
-    from zipfile import ZipFile, BadZipFile, ZIP_STORED, ZIP_DEFLATED
+    from zipfile import ZIP_DEFLATED, ZIP_STORED, BadZipFile, ZipFile
     from zlib import error as CompressionError
 
     try:

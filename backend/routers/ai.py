@@ -8,11 +8,12 @@ from urllib.parse import urlsplit
 from fastapi import APIRouter, BackgroundTasks, HTTPException
 
 from backend import config
-from backend.services import delivery
 from backend.database import SessionLocal
 from backend.models import ActionItem, AnalysisJob, Meeting, Summary
-from backend.schemas import GenerateSummaryResponse
-from backend.services.ai_service import ai_service, identity
+from backend.schemas import GenerateSummaryResponse, SummaryResponse
+from backend.services import delivery
+from backend.services.ai_service import AgenticAIService, ai_service, identity
+from backend.services.evidence import suggest
 
 router = APIRouter(prefix="/ai", tags=["Analysis"])
 lock = Lock()
@@ -61,6 +62,9 @@ def reserve(mid, allow_remote):
 
 
 def save(db, m, result):
+    previous = (
+        SummaryResponse.model_validate(m.summary).key_decisions if m.summary else []
+    )
     if not m.summary:
         m.summary = Summary()
     m.summary.summary_text = result["summary"]
@@ -80,6 +84,23 @@ def save(db, m, result):
         )
         m.action_items.append(action)
         existing[key] = action
+    db.flush()
+    decisions = result["key_decisions"]
+    refs = suggest(m, decisions)
+    for key, ref in (m.notes or {}).get("refs", {}).items():
+        if not ref.get("verified"):
+            continue
+        if key.startswith("d"):
+            old = previous[int(key[1:])]
+            if old not in decisions:
+                continue
+            key = f"d{decisions.index(old)}"
+        refs[key] = ref
+    m.notes = {
+        "refs": refs,
+        "questions": result.get("questions", []),
+        "risks": result.get("risks", []),
+    }
     m.job.state = "complete"
     db.commit()
     return GenerateSummaryResponse(
@@ -92,7 +113,7 @@ def save(db, m, result):
     )
 
 
-def execute(mid):
+def execute(mid, model=None):
     def progress(stage, part):
         with SessionLocal() as db:
             job = db.get(AnalysisJob, mid)
@@ -103,8 +124,12 @@ def execute(mid):
         try:
             with SessionLocal() as db:
                 m = db.get(Meeting, mid)
-                title, text = m.title, m.transcript
-            result = ai_service.analyze_transcript(title, text, progress)
+                title, text, day = m.title, m.transcript, m.meeting_date
+            service = ai_service
+            if model:
+                service = AgenticAIService()
+                service.model = model
+            result = service.analyze_transcript(title, text, progress, day)
             with SessionLocal() as db:
                 return save(db, db.get(Meeting, mid), result)
         except Exception as exc:
@@ -118,17 +143,27 @@ def execute(mid):
             ) from exc
 
 
-def background(mid):
+def background(mid, model):
     try:
-        execute(mid)
+        execute(mid, model)
     except HTTPException:
         pass  # Failure is persisted for the polling client.
 
 
 @router.post("/jobs/{mid}", status_code=202)
-def start(mid: int, tasks: BackgroundTasks, allow_remote: bool = False):
+def start(
+    mid: int,
+    tasks: BackgroundTasks,
+    allow_remote: bool = False,
+    model: str | None = None,
+):
+    if model and (
+        len(model) > 140
+        or model not in ai_service.check_ollama_status().get("available_models", [])
+    ):
+        raise HTTPException(400, "Choose an installed local model.")
     reserve(mid, allow_remote)
-    tasks.add_task(background, mid)
+    tasks.add_task(background, mid, model)
     return {"state": "queued"}
 
 

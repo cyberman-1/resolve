@@ -62,6 +62,7 @@ class MeetingListItem(BaseModel):
     created_at: datetime
     word_count: int = 0
     participants: str = ""
+    decisions: list[str] = Field(default_factory=list)
     has_summary: bool = False
     action_count: int = 0
     pending_actions: int = 0
@@ -70,6 +71,7 @@ class MeetingListItem(BaseModel):
 
 
 class MeetingDetailResponse(BaseModel):
+    notes: dict = Field(default_factory=dict)
     cues: list[dict] = Field(default_factory=list)
     id: int
     title: str

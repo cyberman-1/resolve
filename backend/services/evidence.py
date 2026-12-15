@@ -1,0 +1,66 @@
+"""Suggest, never certify, sources for an inference."""
+
+import re
+from collections import Counter, defaultdict
+from datetime import date, timedelta
+
+STOP = set(
+    "this that they with from will have were should their about make then when into there need".split()
+)
+
+
+def lines(meeting):
+    return (
+        [c["text"] for c in meeting.cues]
+        if meeting.cues
+        else [line for line in meeting.transcript.split("\n") if line.strip()]
+    )
+
+
+def tokens(text):
+    return {
+        w
+        for w in re.findall(r"\w+", text.casefold())
+        if (len(w) > 2 or w.isnumeric()) and w not in STOP
+    }
+
+
+def suggest(meeting, decisions):
+    index = defaultdict(list)
+    for n, line in enumerate(lines(meeting), 1):
+        for word in tokens(line):
+            index[word].append(n)
+    refs = {}
+    records = [(f"d{i}", d) for i, d in enumerate(decisions)] + [
+        (f"a{a.id}", a.title) for a in meeting.action_items
+    ]
+    for key, title in records:
+        scores = Counter(n for word in tokens(title) for n in index[word])
+        winners = scores.most_common(2)
+        if winners and (len(winners) == 1 or winners[0][1] > winners[1][1]):
+            refs[key] = {"line": winners[0][0], "verified": False}
+    return refs
+
+
+def normalize_due(raw, meeting_date):
+    text = str(raw or "").strip().lower().removeprefix("by ")
+    try:
+        return date.fromisoformat(text).isoformat()
+    except ValueError:
+        pass
+    if not meeting_date:
+        return None
+    weekdays = "monday tuesday wednesday thursday friday saturday sunday".split()
+    day = text.removeprefix("next ").removeprefix("this ")
+    if day in weekdays:
+        offset = (weekdays.index(day) - meeting_date.weekday()) % 7
+        if text.startswith("next ") and not offset:
+            offset = 7
+    elif text in ("today", "tomorrow"):
+        offset = int(text == "tomorrow")
+    else:
+        return None
+    try:
+        return (meeting_date + timedelta(days=offset)).isoformat()
+    except OverflowError:
+        return None

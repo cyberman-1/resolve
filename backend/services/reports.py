@@ -1,6 +1,6 @@
-import json
 import csv
 import io
+import json
 
 from backend.config import APP_TITLE, SUBTITLE
 from backend.schemas import MeetingDetailResponse
@@ -10,7 +10,14 @@ def payload(meeting):
     data = MeetingDetailResponse.model_validate(meeting).model_dump(mode="json")
     return {
         key: data[key]
-        for key in ("title", "meeting_date", "participants", "summary", "action_items")
+        for key in (
+            "title",
+            "meeting_date",
+            "participants",
+            "summary",
+            "action_items",
+            "notes",
+        )
     }
 
 
@@ -64,7 +71,13 @@ def report(m, fmt):
         h + "Key decisions",
         "",
     ]
-    lines.extend("- " + d for d in data["summary"]["key_decisions"])
+    for i, decision in enumerate(data["summary"]["key_decisions"]):
+        ref = data["notes"].get("refs", {}).get(f"d{i}", {})
+        lines.append("- " + decision + " (" + ref.get("status", "proposed") + ")")
+    for label in ["questions", "risks"]:
+        items = data["notes"].get(label)
+        if items:
+            lines.extend(["", h + label.capitalize(), *["- " + item for item in items]])
     lines.extend(["", h + "Action items", ""])
     for a in m.action_items:
         mark = "x" if a.status == "completed" else " "

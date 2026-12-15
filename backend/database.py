@@ -45,6 +45,7 @@ def init_db():
 def _migrate_columns():
     """Add new columns to existing tables (existing SQLite archives)."""
     migrations = [
+        "ALTER TABLE meetings ADD COLUMN notes JSON DEFAULT '{}'",
         "ALTER TABLE meetings ADD COLUMN cues JSON DEFAULT '[]'",
         "ALTER TABLE meetings ADD COLUMN participants TEXT DEFAULT ''",
         "ALTER TABLE meetings ADD COLUMN word_count INTEGER DEFAULT 0",
@@ -56,3 +57,33 @@ def _migrate_columns():
             table, column = sql.split()[2], sql.split()[5]
             if column not in {c["name"] for c in inspector.get_columns(table)}:
                 conn.execute(text(sql))
+        # SQLite builds without FTS5 can still search using the fallback query.
+        columns = {c["name"] for c in inspector.get_columns("meetings")}
+        if (
+            "transcript" in columns
+            and conn.exec_driver_sql(
+                "SELECT sqlite_compileoption_used('ENABLE_FTS5')"
+            ).scalar()
+        ):
+            if not inspector.has_table("speech"):
+                conn.exec_driver_sql(
+                    "CREATE VIRTUAL TABLE speech USING fts5(transcript,content='meetings',content_rowid='id')"
+                )
+                conn.exec_driver_sql("INSERT INTO speech(speech) VALUES ('rebuild')")
+            for event, sql in [
+                (
+                    "insert",
+                    "INSERT INTO speech(rowid,transcript) VALUES(new.id,new.transcript);",
+                ),
+                (
+                    "delete",
+                    "INSERT INTO speech(speech,rowid,transcript) VALUES('delete',old.id,old.transcript);",
+                ),
+                (
+                    "update of transcript",
+                    "INSERT INTO speech(speech,rowid,transcript) VALUES('delete',old.id,old.transcript); INSERT INTO speech(rowid,transcript) VALUES(new.id,new.transcript);",
+                ),
+            ]:
+                conn.exec_driver_sql(
+                    f"CREATE TRIGGER IF NOT EXISTS speech_{event.split()[0]} AFTER {event} ON meetings BEGIN {sql} END"
+                )

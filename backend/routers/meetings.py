@@ -3,15 +3,14 @@ Meetings API routes.
 Upload, history, detail, download, action item status.
 """
 
+import json
 from datetime import date
 from typing import Literal
 
-
-from backend.services import delivery
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
 from fastapi.responses import PlainTextResponse
-from sqlalchemy.orm import Session, selectinload, defer
-
+from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session, defer, selectinload
 
 from backend.database import get_db
 from backend.models import ActionItem, Meeting
@@ -19,10 +18,14 @@ from backend.schemas import (
     ActionItemResponse,
     MeetingDetailResponse,
     MeetingListItem,
+    SummaryResponse,
     TranscriptUpload,
 )
+from backend.services import delivery
 from backend.services.ai_service import ai_service
+from backend.services.evidence import lines
 from backend.services.reports import payload, report
+from backend.services.sample import add_example
 from backend.services.transcripts import parse_file
 
 router = APIRouter(prefix="/meetings", tags=["Meetings"])
@@ -83,6 +86,7 @@ def get_meeting_history(
         .options(
             defer(Meeting.transcript),
             defer(Meeting.cues),
+            defer(Meeting.notes),
             selectinload(Meeting.action_items),
             selectinload(Meeting.summary),
         )
@@ -109,11 +113,21 @@ def get_meeting_history(
                 word_count=m.word_count or 0,
                 participants=m.participants or "",
                 has_summary=has_summary,
+                decisions=SummaryResponse.model_validate(m.summary).key_decisions
+                if has_summary
+                else [],
                 action_count=len(m.action_items),
                 pending_actions=pending,
             )
         )
     return result
+
+
+@router.post("/sample", response_model=MeetingDetailResponse, status_code=201)
+def sample(db: Session = Depends(get_db)):
+    m = add_example(db)
+    db.commit()
+    return m
 
 
 @router.get("/{meeting_id}", response_model=MeetingDetailResponse)
@@ -189,3 +203,49 @@ def deliver(meeting_id: int, db: Session = Depends(get_db)):
 @router.post("/webhook/test")
 def test_delivery():
     return delivery.send({"event": "resolve.test"})
+
+
+class Review(BaseModel):
+    title: str = Field(min_length=1, max_length=300)
+    line: int | None = Field(default=None, ge=1)
+    assignee: str = Field(default="", max_length=100)
+    due_date: date | None = None
+    status: Literal["proposed", "decided", "reversed"] = "decided"
+
+
+@router.patch(
+    "/{meeting_id}/review/{kind}/{item}", response_model=MeetingDetailResponse
+)
+def review(
+    meeting_id: int,
+    kind: Literal["d", "a"],
+    item: int,
+    change: Review,
+    db: Session = Depends(get_db),
+):
+    m = db.get(Meeting, meeting_id)
+    if not m or not m.summary or item < 0:
+        raise HTTPException(404, "No such record.")
+    if m.job and m.job.state in ("queued", "running"):
+        raise HTTPException(409, "Wait for analysis to finish.")
+    if not change.title.strip() or (change.line and change.line > len(lines(m))):
+        raise HTTPException(400, "Check the title and transcript line.")
+    ref = {"line": change.line, "verified": True}
+    if kind == "d":
+        choices = SummaryResponse.model_validate(m.summary).key_decisions
+        if item >= len(choices):
+            raise HTTPException(404, "No such decision.")
+        choices[item] = change.title.strip()
+        m.summary.key_decisions = json.dumps(choices)
+        ref["status"] = change.status
+    else:
+        action = next((a for a in m.action_items if a.id == item), None)
+        if not action:
+            raise HTTPException(404, "No such action.")
+        action.title = change.title.strip()
+        action.assignee = change.assignee.strip()
+        action.due_date = change.due_date
+    notes = m.notes or {}
+    m.notes = {**notes, "refs": {**notes.get("refs", {}), f"{kind}{item}": ref}}
+    db.commit()
+    return m

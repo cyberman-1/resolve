@@ -10,12 +10,12 @@ No Whisper. No speech recognition. Text transcripts only.
 """
 
 import json
-from datetime import date
 
 import httpx
 
 from backend import config
 from backend.config import OLLAMA_BASE_URL, OLLAMA_MODEL
+from backend.services.evidence import normalize_due
 
 
 class AgenticAIService:
@@ -121,7 +121,7 @@ class AgenticAIService:
     def _agent_analyst(self, title: str, transcript: str, context: str) -> dict:
         system = (
             "You are the Analyst Agent. Extract a meeting summary and key decisions. "
-            'Return ONLY JSON: {"summary": "3-5 sentence summary", "key_decisions": ["decision1", "decision2"]}'
+            'Return ONLY JSON: {"summary": "3-5 sentence summary", "key_decisions": ["decision1", "decision2"], "questions":["unresolved question"], "risks":["risk or blocker"]}'
         )
         prompt = f"Meeting: {title}\nContext: {context}\n\nTranscript:\n{transcript}\n\nReturn JSON:"
         raw = self._call_ollama(prompt, system)
@@ -135,7 +135,7 @@ class AgenticAIService:
     ) -> dict:
         system = (
             "You are the Tracker Agent. Extract action items from the meeting. "
-            'Return ONLY JSON: {"action_items": [{"title": "task", "assignee": "name", "due_date": "YYYY-MM-DD or null"}]}'
+            'Return ONLY JSON: {"action_items": [{"title": "task", "assignee": "name", "due_date": "YYYY-MM-DD, original relative date or null"}]}'
         )
         names = ", ".join(participants) if participants else "unknown"
         prompt = (
@@ -154,7 +154,7 @@ class AgenticAIService:
             raise ValueError("Incomplete model response")
         return obj
 
-    def analyze_transcript(self, title, transcript, progress=None):
+    def analyze_transcript(self, title, transcript, progress=None, meeting_date=None):
         parts = list(chunks(transcript))
         if not parts:
             raise ValueError("Empty transcript")
@@ -189,16 +189,25 @@ class AgenticAIService:
                 if not title:
                     continue
                 key = identity(title, owner)
-                try:
-                    due = date.fromisoformat(str(task.get("due_date"))).isoformat()
-                except ValueError:
-                    due = None
+                due = normalize_due(task.get("due_date"), meeting_date)
                 if key not in actions or not actions[key]["due_date"]:
                     actions[key] = dict(title=title, assignee=owner, due_date=due)
         return dict(
             participants=", ".join(names),
             summary="\n\n".join(summaries),
             key_decisions=decisions,
+            questions=unique(
+                q
+                for a in analysts
+                for q in (a.get("questions") or [])
+                if isinstance(q, str)
+            ),
+            risks=unique(
+                q
+                for a in analysts
+                for q in (a.get("risks") or [])
+                if isinstance(q, str)
+            ),
             action_items=list(actions.values()),
             agent_steps=[
                 dict(

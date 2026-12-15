@@ -1,4 +1,4 @@
-from test_api import client, model, analyzed  # noqa: F401
+from test_api import analyzed, client, model  # noqa: F401
 
 
 def test_project_notes(client):
@@ -46,9 +46,10 @@ def test_docx_and_markdown(client):
 
 
 def test_local_policy(client, monkeypatch):
+    import pytest
+
     from backend import config
     from backend.services.ai_service import AgenticAIService
-    import pytest
 
     service = AgenticAIService()
     service.base_url = "https://example.org"
@@ -61,10 +62,12 @@ def test_local_policy(client, monkeypatch):
 
 
 def test_signed_delivery(client, monkeypatch):
+    import hmac
+
+    import httpx
+
     from backend import config
     from backend.services import delivery
-    import hmac
-    import httpx
 
     monkeypatch.setattr(config, "WEBHOOK_URL", "http://127.0.0.1/test")
     monkeypatch.setattr(config, "WEBHOOK_SECRET", "test")
@@ -95,3 +98,100 @@ def test_report_portability(client, analyzed):
     )
     client.patch("/api/meetings/actions/1/status?status=completed")
     assert b"VEVENT" not in client.get(prefix + "ics").content
+
+
+def test_sample_review_and_index(client):
+    m = client.post("/api/meetings/sample").json()
+    assert m["notes"]["refs"]["d0"]["line"] == 3
+    assert (
+        client.get("/api/dashboard/search?q=pair").json()["Transcript"][0]["id"]
+        == m["id"]
+    )
+    assert client.get("/api/meetings/history").json()[0]["decisions"] == [
+        "Limit the beta to 50 readers."
+    ]
+    url = "/api/meetings/1/review/"
+    assert (
+        client.patch(url + "a/2", json={"title": "Check", "line": 7}).status_code == 400
+    )
+    assert (
+        client.patch(
+            url + "d/0", json={"title": "Cap at fifty", "status": "proposed", "line": 3}
+        ).json()["notes"]["refs"]["d0"]["status"]
+        == "proposed"
+    )
+    change = {
+        "assignee": "Leo",
+        "title": "Check form",
+        "line": 5,
+        "due_date": "2026-04-22",
+    }
+    assert client.patch(url + "a/2", json=change).status_code == 200
+    assert client.get("/api/meetings/1").json()["action_items"][1]["assignee"] == "Leo"
+    assert client.patch(url + "a/999", json=change).status_code == 404
+    client.delete("/api/meetings/1")
+    assert client.get("/api/dashboard/search?q=pair").json()["Transcript"] == []
+
+
+def test_relative_dates_and_candidates(client, analyzed):
+    from datetime import date
+
+    from backend.services.evidence import normalize_due
+
+    day = date(2026, 12, 15)
+    assert normalize_due("by Friday", day) == "2026-12-18"
+    assert normalize_due("tomorrow", day) == "2026-12-16"
+    assert normalize_due("later", day) is None
+    m = client.get("/api/meetings/1").json()
+    assert m["notes"]["refs"]["d0"] == {"line": 1, "verified": False}
+    assert "a1" not in m["notes"]["refs"]
+
+
+def test_long_search(client):
+    text = "Ana: Long agenda here.\n" * 10800 + "Nina: FINALCONCLUSION"
+    assert (
+        client.post(
+            "/api/meetings/upload", json={"title": "Three hours", "transcript": text}
+        ).status_code
+        == 201
+    )
+    for q in ["finalconclusion", '"""', "*"]:
+        r = client.get("/api/dashboard/search", params={"q": q})
+        assert r.status_code == 200
+        if q == "finalconclusion":
+            assert len(r.json()["Transcript"]) == 1
+
+
+def test_local_model_preference(client, model, monkeypatch):
+    from backend.services.ai_service import ai_service
+
+    monkeypatch.setattr(
+        ai_service,
+        "check_ollama_status",
+        lambda: {"available_models": ["small:latest"]},
+    )
+    client.post("/api/meetings/sample")
+    assert client.post("/api/ai/jobs/1?model=other").status_code == 400
+    assert client.post("/api/ai/jobs/1?model=small:latest").status_code == 202
+    assert (
+        len(model) == 3 and client.get("/api/ai/jobs").json()[0]["state"] == "complete"
+    )
+
+
+def test_cloud_stub_refused(monkeypatch):
+    import httpx
+    import pytest
+
+    from backend.services.ai_service import AgenticAIService
+
+    def post(self, url, json):
+        assert url.endswith("/api/show") and "prompt" not in json
+        return httpx.Response(
+            200,
+            json={"remote_host": "example.org", "model_info": {"n": 20}},
+            request=httpx.Request("POST", url),
+        )
+
+    monkeypatch.setattr(httpx.Client, "post", post)
+    with pytest.raises(ValueError):
+        AgenticAIService()._call_ollama("must not leave")

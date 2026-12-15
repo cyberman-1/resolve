@@ -18,6 +18,7 @@ class Meeting(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     title = Column(String(200), nullable=False)
+    notes = Column(JSON, default=dict)
     cues = Column(JSON, default=list)
     job = relationship("AnalysisJob", cascade="all, delete-orphan", uselist=False)
     transcript = Column(Text, nullable=False)

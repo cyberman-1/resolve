@@ -5,6 +5,7 @@ Dashboard API - overview statistics for the home page.
 from datetime import date
 
 from fastapi import APIRouter, Depends
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from backend.database import get_db
@@ -60,7 +61,7 @@ def search(q: str = "", db: Session = Depends(get_db)):
     from backend.models import Summary
     from backend.schemas import SummaryResponse
 
-    query = q.casefold()
+    query = q.strip()[:128].casefold()
     results = {"Meetings": [], "Decisions": [], "Action items": []}
     for mid, title, summary in (
         db.query(Meeting.id, Meeting.title, Summary)
@@ -88,4 +89,29 @@ def search(q: str = "", db: Session = Depends(get_db)):
                         target=f"a{a['id']}",
                     )
                 )
+    if query:
+        exists = db.scalar(text("SELECT 1 FROM sqlite_master WHERE name='speech'"))
+        if exists and any(c.isalnum() for c in query):
+            phrase = '"' + query.replace('"', '""') + '"*'
+            rows = db.execute(
+                text("""SELECT m.id,m.title,snippet(speech,0,'','','…',12)
+                FROM speech JOIN meetings m ON m.id=speech.rowid
+                WHERE speech MATCH :phrase ORDER BY rank LIMIT 8"""),
+                {"phrase": phrase},
+            )
+        else:
+            rows = (
+                db.query(Meeting.id, Meeting.title, Meeting.transcript)
+                .filter(Meeting.transcript.icontains(query, autoescape=True))
+                .limit(8)
+            )
+        results["Transcript"] = [
+            dict(
+                id=i,
+                title=excerpt[:250],
+                meeting=title,
+                target="t" + query.encode().hex(),
+            )
+            for i, title, excerpt in rows
+        ]
     return {k: v[:8] for k, v in results.items()}
