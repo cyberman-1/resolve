@@ -49,8 +49,10 @@ Rebuilt the isolated Compose project, seeded it and verified the served UI. It r
 
 Run `/new` before Phase 4. Use the disposable seed and repeat verification with attention to first paint, frame drops, rapid route changes and canceled asset requests. The launch film remains in Phase 5.
 
-## How it works correction
+## How it works correction · complete
 
-[Baseline audit](review/howitworks-pass-1.md) reproduced the disconnected margin, simultaneous subpath draws and unchanging knot in both themes at 1440 and 390. The 4× trace showed some dropped frames but did not explain the recording's repeat rate. Next, connect all three stages and check scroll boundaries, reversal and the finished fallback.
+[Baseline audit](review/howitworks-pass-1.md) reproduced the disconnected margin, simultaneous subpath draws and unchanging knot in both themes at 1440 and 390. [Pass two](review/howitworks-pass-2.md) caught faint text, sliding dividers and a drifting stamp. [Pass three](review/howitworks-pass-3.md) confirmed the anchor and identified repeated SVG layout.
 
-[Second review](review/howitworks-pass-2.md) inspected four new sheets. The common drawing and separate native ranges work in both directions. Refine waiting text, the ledger rules and the first stamp anchor, then test both fallbacks and trace the rebuilt service.
+[Final review](review/howitworks-pass-4.md) covers UI commit `5382e05` and the smaller response in `9f0d56b`. Native sticky scrolling now unwinds the transcript, carries one line under the source and stamps solid checks after the rules finish. Aligned outer layers removed the recurring layout work. Reduced motion, unsupported timelines and short screens get the completed drawing. The four final sheets and both traces stay untracked.
+
+All 100 pairs matched within the section. The 4× traces had zero CLS, no long scrolling tasks, 96/80ms lab keyboard INP at 1440/390 and 26 partial frame updates. The reported duplicate rate remains unconfirmed. 34 pytest tests and Playwright passed. All 56 axe checks found zero violations. Lighthouse scored 99/100/100/100 on the homepage, with a median 912ms FCP and 2112ms LCP. The isolated container serves the fixed build at [127.0.0.1 port 8713](http://127.0.0.1:8713/). Phase 4 remains separate.
