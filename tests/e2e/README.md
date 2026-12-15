@@ -44,3 +44,17 @@ The first script pauses playback and seeks Web Animations at 1000/60 ms interval
 ## Revised Phase 3 comparison
 
 From the root, with the same isolated server, test dependencies and browser path as above, run `sh tests/e2e/edition.sh 3`. Change the number for each pass. The runner uses the project virtual environment for pytest. It combines static stills from edition.cjs and motion.cjs in `review/edition-3/sheet.jpg`, then runs state, landing, review, workspace, axe and Lighthouse checks. Standalone motion runs now need a matching static set first. Keep all output directories untracked. Workspace intercepts API calls and can overlap the accessibility scans. Performance runs wait for both. Inspect the actual numbers, since a successful Lighthouse invocation only means it produced reports.
+
+## How it works
+
+Use a freshly built disposable service on 127.0.0.1 port 8713 with the same seed. Check that the served section matches the checkout. Keep other tests idle during tracing. Pick a new label in place of `after` to retain earlier runs.
+
+```sh
+node tests/e2e/howitworks-sheets.cjs after
+node tests/e2e/howitworks-trace.cjs after
+node tests/e2e/howitworks.cjs http://127.0.0.1:8713
+```
+
+The sheets use ImageMagick. Each frame advances the viewport center by 5% of section height. Read across then down, 25 frames from −10% to 110% and 25 returning. Inspect all four `review/howitworks-after-*.png` files. Stills, timing samples and Chrome traces stay in the ignored `review/howitworks/` folder.
+
+The trace uses 4× CPU and unpaused synthetic wheel input. Frame counts come from Chrome trace events within the marked gestures. Repeats compare consecutive scroll positions during motion, excluding stationary endpoints. Event Timing covers opening and dismissing keyboard help separately. The boundary test checks computed styles and geometry on both passes, emulates reduced motion, and simulates a missing timeline feature by excluding its CSS enhancement.
