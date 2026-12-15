@@ -1030,7 +1030,7 @@ dialog::backdrop {
 }
 @keyframes ink-in {
   from {
-    opacity: 0.22;
+    opacity: 0.74;
     transform: translateY(5px);
   }
   to {
@@ -1054,6 +1054,28 @@ dialog::backdrop {
   80% {
     opacity: 1;
     transform: translateY(-0.5px) scale(0.99, 1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes anchored-seal {
+  0% {
+    opacity: 0;
+    transform: rotate(-5deg) scale(0.94);
+  }
+  32% {
+    opacity: 0.85;
+    transform: rotate(-10deg) scale(1.12);
+  }
+  60% {
+    opacity: 1;
+    transform: rotate(3deg) scale(1.05, 0.88);
+  }
+  80% {
+    opacity: 1;
+    transform: rotate(-1deg) scale(0.99, 1.02);
   }
   100% {
     opacity: 1;
@@ -1108,13 +1130,10 @@ dialog::backdrop {
       --from: 2%;
       --to: 20%;
     }
-    .speech,
-    .table-rules {
+    .speech {
       --effect: rule-in;
       transform-box: fill-box;
       transform-origin: left center;
-    }
-    .speech {
       --from: 3%;
       --to: 20%;
     }
@@ -1141,6 +1160,8 @@ dialog::backdrop {
       --to: 57%;
     }
     .table-rules {
+      --effect: write;
+      stroke-dasharray: 1;
       --from: 61%;
       --to: 75%;
     }
@@ -1149,7 +1170,10 @@ dialog::backdrop {
       --from: 70%;
       --to: 76%;
     }
-    .invite {
+    .process .invite {
+      /* The first stroke starts 13 units down the 23-unit check. */
+      --effect: anchored-seal;
+      transform-origin: 0 calc(100% * 13 / 23);
       --from: 82%;
       --to: 87%;
     }

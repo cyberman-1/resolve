@@ -193,10 +193,13 @@
                 id="transcript-rules"
                 d="M78 32H366 M78 56H320 M78 80H366 M78 104H298 M78 128H350"
               />
-              <path
-                id="ledger-rules"
-                d="M60 348H424 M60 400H424 M60 452H424 M116 348V452 M335 348V452"
-              />
+              <g id="ledger-rules">
+                <path pathLength="1" d="M60 348H424" />
+                <path pathLength="1" d="M60 400H424" />
+                <path pathLength="1" d="M60 452H424" />
+                <path pathLength="1" d="M116 348V452" />
+                <path pathLength="1" d="M335 348V452" />
+              </g>
               <path id="process-check" d="m0 0 10 10 20-23" />
             </defs>
             <!-- Quiet registration lines keep the sheet legible on rewind. -->
@@ -217,10 +220,8 @@
             <g class="seal read">
               <use href="#process-check" x="382" y="80" />
             </g>
-            <g class="excerpt">
-              <text class="locator" x="78" y="184">03 / Nina</text>
-              <text class="finding" x="78" y="231">“50 readers”</text>
-            </g>
+            <text class="locator" x="78" y="184">03 / Nina</text>
+            <text class="excerpt finding" x="78" y="231">“50 readers”</text>
             <!-- One stroke from the middle transcript rule through the
                  evidence underline to the first whole check in the ledger. -->
             <path
