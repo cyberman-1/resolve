@@ -2,8 +2,8 @@
 
 1. **Research and thesis — complete**
 2. **Design system and UI — complete**
-3. **Revised art direction and motion — audit complete, implementation next**
-4. Repeat verification after revised Phase 3 — pending
+3. **Revised art direction and motion — complete**
+4. Repeat verification after revised Phase 3 — next in a fresh session
 5. Launch film — pending
 
 ## Phase 1 · 2026-12-15
@@ -24,7 +24,7 @@ Completed the static rebuild on `v3-art-direction`. See the [plan](review/phase2
 - Run with `RESOLVE_DEV=1` for /design. The production build excludes the reference. Two sheets, JSON reports and browser output stay ignored. The original Docker service on 8000 remains unchanged. Verification used the disposable seed on 8712 and an isolated container on 8713. Both temporary services stopped.
 - 34 pytest passes, Playwright flows green, 44 axe scans with zero violations. Lighthouse performance 99 and 98, all other categories 100, CLS 0 on both pages. TestClient still emits its dependency warning. No live inference or webhook delivery. The phone demo begins 36px later than v1, with source and command already visible. The first recent desktop meeting remains above the fold.
 
-## Phase 3 · 2026-12-15
+## Original Phase 3 · 2026-12-15
 
 Completed on `v3-art-direction`. See the [plan](review/phase3-plan.md), [measurements](review/phase3-metrics.md), [first](review/motion-pass-1.md), [second](review/motion-pass-2.md) and [third](review/motion-pass-3.md) motion reviews and [two](review/motion-pass-4.md) [follow-ups](review/motion-pass-5.md). All five inspected sheets, raw captures, traces and reports remain ignored.
 
@@ -33,14 +33,18 @@ Completed on `v3-art-direction`. See the [plan](review/phase3-plan.md), [measure
 - 34 pytest passes at every commit. Playwright flows passed. Zero violations across 44 axe scans. Lighthouse performance 99 and 98, all other categories 100. CLS 0 on both routes at both CPU settings. Normal lab INP 40 and 48 ms. The final app first paint was slower than Phase 2. Some frames dropped and throttled traces contained long tasks. No physical-device guarantee, live inference or webhook delivery.
 - The development server stopped. Its console included unattributed ASGI errors. Six settled container routes and the container log were clean. The healthy isolated Compose service remains at [localhost port 8713](http://127.0.0.1:8713/) with container-local seeded data. The original service on 8000 was left alone.
 
-## Phase 4 handoff
-
-Run `/new` before Phase 4. Repeat verification, including fast route changes, canceled requests, app first paint and dropped frames. Use the disposable seed. Keep launch film work in Phase 5.
-
 ## Phase 3 revision · 2026-12-15
 
-The [difference audit](review/difference-audit.md) scores the previous composition 2/10 against v1. Retire the split hero and side-by-side demo. Build a full-width printed cover and working source gutter, inspect three passes and measure again before Phase 4.
+The [difference audit](review/difference-audit.md) scored the previous composition 2/10 against v1 and the revised build 8.5/10. The [final sheet](review/difference/gate.jpg) includes blurred silhouettes, both themes and both routes at 390 and 1280. The score is my visual assessment.
 
-The printed cover, single-record reveal, scroll spine, ink privacy band and dated ledger are implemented. [Review one](review/pass-1.md) found a clipped counter, tight phone lettering and a disconnected draw-on path. Next, check the corrections and the moment of stamp impact.
+The printed cover, single-record reveal, scroll spine, ink privacy band and dated ledger are implemented. [Review one](review/pass-1.md) found a clipped counter, tight phone lettering and a disconnected draw-on path. The next pass checked these corrections and the stamp impact.
 
-[Pass two](review/pass-2.md) improved mobile type and the rolling counter. [Pass three](review/pass-3.md) isolated a one-frame blank during sorting and a throttled headline shift. The archive now moves opaque rows from their measured positions, and only the final word varies its Fraunces axes. Recheck both in pass four.
+[Pass two](review/pass-2.md) improved mobile type and the rolling counter. [Pass three](review/pass-3.md) isolated a one-frame blank during sorting and a throttled headline shift. The archive now moves opaque rows from their measured positions, and only the final word varies its Fraunces axes. [Pass four](review/pass-4.md) verified both fixes.
+
+[Final measurements](review/phase3-metrics.md) at fe0c453. Four visual passes. 34 tests passed, Playwright flows passed, 176 axe scans with zero violations. Lighthouse 99 home and 98 app, other scores 100. CLS zero on the final normal and 4× traces. Raw app first paint was slower than Phase 2. Dropped frames remain. An isolated Lighthouse probe reproduced the server warning on canceled mark.svg requests. No live inference or webhook delivery.
+
+Rebuilt the isolated Compose project, seeded it and verified the served UI. It remains healthy at [127.0.0.1 port 8713](http://127.0.0.1:8713/). The original service on 8000 was untouched. Local test servers stopped. No pushes, added dependencies or tracked captures.
+
+## Phase 4 handoff
+
+Run `/new` before Phase 4. Use the disposable seed and repeat verification with attention to first paint, frame drops, rapid route changes and canceled asset requests. The launch film remains in Phase 5.
