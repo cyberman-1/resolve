@@ -1,3 +1,4 @@
+import { controls } from "./review.js";
 import { checkbox } from "../assets/js/ledger.js";
 import {
   $,
@@ -17,7 +18,13 @@ const late = (a) =>
   a.status !== "completed" && a.due_date && a.due_date < today();
 const shortDate = (date) => day(date).split(",")[0];
 
-export function tasks(root, items, changed = () => {}, dashboard = false) {
+export function tasks(
+  root,
+  items,
+  changed = () => {},
+  dashboard = false,
+  meeting = null,
+) {
   let filter = "All",
     owner = "";
   const owners = [
@@ -121,7 +128,7 @@ export function tasks(root, items, changed = () => {}, dashboard = false) {
  ${checkbox(title, done)}<div class="entry">
  ${dashboard ? `<a class="task-title" href="${link(a.meeting_id)}/a${a.id}"><span class="task-text">${title}</span><span class="source">${icon("Meetings")}${esc(a.meeting_title)}</span></a>` : `<span class="task-title"><span class="task-text">${title}</span></span>`}
  <span class="owner">${esc(a.assignee || "Unassigned")}</span>
- <span class="due ${over ? "danger" : ""}" title="${over ? "Overdue, " : ""}${due ? day(due) : "No deadline"}">${due === date ? "Today" : due ? shortDate(due) : "—"}</span></div></div>`;
+ <span class="due ${over ? "danger" : ""}" title="${over ? "Overdue, " : ""}${due ? day(due) : "No deadline"}">${due === date ? "Today" : due ? shortDate(due) : "—"}</span></div>${meeting ? controls(meeting, "a" + a.id, a) : ""}</div>`;
         })
         .join("") ||
       '<p class="empty">No matching actions. Try another owner or status.</p>';
@@ -199,10 +206,26 @@ export function dashboard(main, items) {
      .join("") ||
    `<p>${wait ? "All transcripts analyzed." : "Analyzed meetings will appear here."}</p>`
  }</section>`;
+  const decisions = meetings.flatMap((m) =>
+    (m.decisions || []).map((text, i) => ({ m, text, i })),
+  );
+  const log = decisions.length
+    ? `<section class="timeline"><div class="bar"><h2>Decision log</h2><code>${decisions.length} entries</code></div>${decisions.map(({ m, text, i }) => `<a class="feed" href="${link(m.id)}/d${i}"><code>${shortDate(m.meeting_date)}</code><div class="grow">${esc(text)}<small>${esc(m.title)}</small></div></a>`).join("")}</section>`
+    : "";
   main.innerHTML = `<header class="bar home"><div><h1>Dashboard</h1><div class="stats"></div></div>${newButton}</header>
- <div class="quick" tabindex="0"><label>${icon("wave")}<input id="quick-file" type="file" accept=".vtt,.srt,.txt" aria-label="Choose transcript"><span>Drop a transcript here <small>TXT, VTT or SRT · Up to 2 MB</small></span></label><button id="paste" aria-label="Paste text">${icon("paste")}Paste text</button></div>
- ${meetings.length ? `<div class="columns"><section id="tasks"></section><div class="stack">${feed("Ready to analyze", pending.slice(0, 4), true)}${feed("Recent meetings", recent, false)}</div></div>` : '<section class="empty"><h2>Start with your first transcript</h2><p>Drop a file above or paste meeting notes to get started.</p><a href="#/upload/sample" class="secondary">Try a sample transcript</a></section>'}`;
+ <div class="quick" tabindex="0"><label>${icon("wave")}<input id="quick-file" type="file" accept=".vtt,.srt,.txt,.md,.docx" aria-label="Choose transcript"><span>Drop a transcript here <small>TXT, MD, DOCX, VTT or SRT · Up to 2 MB</small></span></label><button id="paste" aria-label="Paste text">${icon("paste")}Paste text</button></div>
+ ${meetings.length ? `<div class="columns"><section id="tasks"></section><div class="stack">${log}${feed("Ready to analyze", pending.slice(0, 4), true)}${feed("Recent meetings", recent, false)}</div></div>` : '<section class="empty"><h2>Start with your first transcript</h2><p>Drop a file above or paste meeting notes to get started.</p><button id="example" class="primary">Open sample meeting</button><a href="#/upload/sample" class="secondary">Try a sample transcript</a></section>'}`;
   quickUpload();
+  if ($("#example"))
+    $("#example").onclick = async (e) => {
+      e.currentTarget.disabled = true;
+      try {
+        location.hash = link((await api("meetings/sample", "POST")).id);
+      } catch (err) {
+        toast(err.message);
+        if ($("#example")) $("#example").disabled = false;
+      }
+    };
   const set = meetings.length ? tasks($("#tasks"), items, stats, true) : null;
   function stats() {
     for (const node of main.querySelectorAll("[data-open-count]")) {

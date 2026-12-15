@@ -34,12 +34,14 @@ function tick() {
 setInterval(tick, 1000);
 export async function start(id) {
   const s = state.status;
-  if (
-    s.remote &&
-    !confirm("Send this transcript to " + s.host + " for analysis?")
-  )
-    return false;
-  await api("ai/jobs/" + id + (s.remote ? "?allow_remote=true" : ""), "POST");
+  if (s.remote)
+    throw Error("Set a local provider in the server configuration.");
+  await api(
+    "ai/jobs/" +
+      id +
+      (s.selected ? "?model=" + encodeURIComponent(s.selected) : ""),
+    "POST",
+  );
   started.set(id, Date.now());
   state.started = id;
   location.hash = "/analyze/" + id;

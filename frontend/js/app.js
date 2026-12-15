@@ -56,11 +56,34 @@ function settings() {
     `<section class="sheet">
  <div class="bar"><h2>Appearance</h2><div id="mode"></div></div>
  <hr><h2>Analysis provider</h2><p><code>${esc(s.label)} · ${esc(s.host)} · ${esc(s.model)}</code></p>${providerHelp()}
- <p>${s.remote ? "Resolve asks before sending transcripts to this remote Ollama server." : "Transcripts stay in local SQLite storage. Analysis uses the local Ollama server."}</p>
+ <p>${s.remote ? "Remote analysis is blocked. Use local Ollama." : "Transcripts stay in local SQLite storage. Analysis uses the local Ollama server."}</p>
+ ${s.available_models?.length ? `<label>Model for new runs <select id="model"><option value="">Server default</option>${s.available_models.map((name) => `<option ${window.preference("model") === name ? "selected" : ""}>${esc(name)}</option>`).join("")}</select></label>` : ""}
  <button id="refresh">Check connection</button>
  <hr><h2>Webhook</h2><p>${s.webhook ? "Send reports manually to " + esc(s.webhook) + " from Export." : "Disabled. Set WEBHOOK_URL on the server to enable manual report delivery."}</p>
+ ${s.webhook ? `<button id="fire">Test local webhook</button><p>${s.signed ? "HMAC signing enabled" : "Signing disabled"}</p><ol>${(s.deliveries || []).map((x) => `<li>${esc(x.time)} · Attempt ${x.attempt} · HTTP ${x.status || "unavailable"}</li>`).join("")}</ol>` : ""}
+ <hr><h2>Storage</h2><p><code>${esc(s.database || "Check server settings")}</code></p>
  <hr><h2>Keyboard shortcuts</h2><p>Search <kbd>⌘ / Ctrl K</kbd> &nbsp; Save &amp; Analyze <kbd>⌘ / Ctrl Enter</kbd> &nbsp; Close <kbd>Esc</kbd></p></section>`;
   appearance();
+  if ($("#model"))
+    $("#model").onchange = (e) => {
+      window.preference("model", e.target.value);
+      connection().then(() => {
+        if ($("#model")) settings();
+      });
+      toast("Model preference saved");
+    };
+  if ($("#fire"))
+    $("#fire").onclick = async (e) => {
+      e.target.disabled = true;
+      try {
+        await api("meetings/webhook/test", "POST");
+        toast("Test delivered");
+      } catch (err) {
+        toast(err.message);
+      }
+      await connection();
+      if ($("#fire")) settings();
+    };
   $("#refresh").onclick = async () => {
     await connection();
     if ($("#refresh")) settings();
@@ -75,6 +98,12 @@ async function connection() {
   }
   const s = state.status,
     el = $("#connection");
+  const selected = window.preference("model");
+  if (selected && s.available_models?.includes(selected)) {
+    s.model = selected;
+    s.model_available = true;
+    s.selected = selected;
+  }
   el.className = s.model_available ? "success" : "muted";
   s.label =
     (s.remote ? "Remote" : "Local") +
@@ -124,7 +153,7 @@ async function route() {
         : page === "meetings" && id
           ? api("meetings/" + Number(id))
           : null,
-      initial,
+      page === "dashboard" || (page === "meetings" && !id) ? null : initial,
     ]);
     if (current !== version) return;
     state.meetings = list.sort((a, b) =>
@@ -154,7 +183,7 @@ async function route() {
     }
   } catch (e) {
     if (current !== version) return;
-    main.innerHTML = `<section class="empty"><h1>Couldn’t load this view</h1><p role="alert"><code>${esc(e.message)}</code></p><button class="primary">Retry</button></section>`;
+    main.innerHTML = `<section class="empty"><h1>Couldn’t load this view</h1><p role="alert"><code>${esc(e.message)}</code></p><button class="primary">Retry</button><a href="#/meetings">Meeting archive</a></section>`;
     $("button", main).onclick = route;
   }
 }
@@ -215,7 +244,19 @@ function palette() {
             "</mark>" +
             esc(text.slice(i + q.length));
     }
+    const commands = [
+      ["New meeting", () => (location.hash = "/upload")],
+      ["Toggle theme", () => $("#theme").click()],
+      ["Keyboard shortcuts", help],
+      ...Array.from(document.querySelectorAll(".exports a[download]"), (a) => [
+        "Export " + a.textContent.trim(),
+        () => a.click(),
+      ]),
+    ].filter(([name]) => name.toLowerCase().includes(q.toLowerCase()));
     matches.innerHTML =
+      commands
+        .map(([name], i) => `<button data-command="${i}">${esc(name)}</button>`)
+        .join("") +
       pages
         .filter((p) => p.toLowerCase().includes(q.toLowerCase()))
         .map((p) => `<a href="#/${p.toLowerCase()}">${icon(p)}${p}</a>`)
@@ -233,7 +274,14 @@ function palette() {
             : "",
         )
         .join("");
-    links = matches.querySelectorAll("a");
+    matches.querySelectorAll("button").forEach(
+      (b, i) =>
+        (b.onclick = () => {
+          d.close();
+          commands[i][1]();
+        }),
+    );
+    links = matches.querySelectorAll("a,button");
     index = 0;
     if (!links.length) matches.textContent = "No matches. Try another phrase.";
     else links[0].classList.add("selected");
@@ -261,8 +309,33 @@ function palette() {
   input.oninput();
 }
 $("#search").onclick = palette;
+function help() {
+  dialog(
+    "Keyboard shortcuts",
+    "<p>⌘ / Ctrl K &nbsp; Search and commands</p><p>↑ ↓ Enter &nbsp; Pick a result</p><p>⌘ / Ctrl Enter &nbsp; Save and analyze</p><p>? &nbsp; Shortcuts</p><p>Esc &nbsp; Close</p>",
+  );
+}
+document.addEventListener("dragover", (e) => {
+  if (e.dataTransfer.types.includes("Files")) e.preventDefault();
+});
+document.addEventListener("drop", (e) => {
+  if (!e.dataTransfer.files.length || e.defaultPrevented) return;
+  e.preventDefault();
+  if ($("dialog").open) return;
+  if ($("#drop")) {
+    const input = $("#drop input");
+    $(".tabs button").click();
+    input.files = e.dataTransfer.files;
+    input.dispatchEvent(new Event("change"));
+  } else {
+    state.draft = { file: e.dataTransfer.files[0] };
+    location.hash = "/upload";
+  }
+});
 document.onkeydown = (e) => {
   if ($("dialog").open) return;
+  if (e.key === "?" && !e.target.matches("input,textarea,select"))
+    return help();
   if (
     ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") ||
     (e.key === "/" && !e.target.matches("input,textarea,select"))

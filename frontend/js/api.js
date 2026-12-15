@@ -46,7 +46,7 @@ const paths = {
   paste: "M9 5H5v16h14V5h-4M9 3h6v4H9zM9 12h6m-6 4h4",
   Dashboard: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
   Upload: "M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6",
-  Analyze: "M10 4Q10 12 2 13Q10 14 10 22Q11 14 19 13Q11 12 10 4ZM19 2v6m-3-3h6",
+  Analyze: "M3 5h18M3 11h12M3 17h7m3 0 3 3 6-8",
   Meetings: "M5 3h10l4 4v14H5zM14 3v5h5M9 12h6M9 16h5",
   Settings:
     "M4 6h7m4 0h5M4 18h3m4 0h9M13 4a2 2 0 1 0 .01 0M9 16a2 2 0 1 0 .01 0",

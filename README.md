@@ -13,7 +13,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python seed_data.py   # optional, only seeds an empty database
-uvicorn backend.main:app
+uvicorn backend.main:app --no-access-log
 ```
 
 On Windows use `py -m venv .venv` and `.venv\Scripts\Activate.ps1` in PowerShell. Open [Resolve](http://127.0.0.1:8000) or go straight to the [workspace](http://127.0.0.1:8000/app). Check [health](http://127.0.0.1:8000/health) or inspect [API metadata](http://127.0.0.1:8000/openapi.json).
@@ -47,32 +47,20 @@ is reserved. Original files are not retained. On Linux, ensure the container use
 Stop with `docker compose down`. To update, stop, back up the database, update
 the source and rerun `docker compose up -d --build`.
 
-**Cannot reach Ollama?** Check `ollama list` on the host and match `OLLAMA_MODEL`.
-Resolve treats `host.docker.internal` as remote and asks before sending a transcript.
-If Ollama listens only on loopback, restrict port 11434 to trusted clients with
-the host firewall before restarting Ollama with `OLLAMA_HOST=0.0.0.0`.
+**Cannot reach Ollama?** Check the local service and model with `ollama list`. Docker must be able to reach the host’s Ollama service. Avoid exposing Ollama to the LAN. Saving and reviewing work offline after setup. Initial builds and model downloads need access to the relevant packages unless cached.
 
-## Working in Resolve
+## Working in Resolve 4.0
 
-- **Dashboard** lists open tasks across all meetings. Filter by owner or deadline, check off an action, or undo a change.
-- **Upload** accepts UTF-8 TXT, VTT and SRT files up to 2 MB, or pasted text. Use Save only or Save & Analyze. Text duration assumes 140 words per minute. Subtitle duration uses the final cue end.
-- **Analyze** shows Reader, Analyst and Tracker progress. Each stage processes all chunks. Review inferred dates and assignments against the transcript. Running again updates the summary and decisions and keeps previous work. A different title or owner can produce another task.
-- **Meetings** filters and sorts the archive. Open a meeting to search its transcript, filter actions or export Markdown, text or CSV. Deleting a meeting removes its analysis and tasks.
-- **Settings** offers light, dark and system appearance and reports the configured provider and webhook status.
-- Press **Cmd/Ctrl K** or **/** to find meetings, decisions and actions. Use arrows and Enter to open a result, Escape to dismiss, and Cmd/Ctrl Enter to save and analyze in the editor.
-
-## Privacy and configuration
-
-Keep the server on loopback. Resolve has no account layer or encryption at rest. Anyone with access to the database or local API can read the archive. The app loads scripts, fonts, icons and styles from its own origin. It uses local storage for display preferences only.
-
-| Environment variable | Behavior |
-| --- | --- |
-| `RESOLVE_DB` | SQLite file path. New installations use `database/resolve.db`. Existing installations keep their original database path. |
-| `OLLAMA_MODEL` | Defaults to `mistral`. Choose a local model with JSON support. |
-| `OLLAMA_BASE_URL` | Defaults to `http://localhost:11434`. A remote Ollama-compatible endpoint receives status checks and, after confirmation, transcript content. Use a trusted HTTPS service. |
-| `WEBHOOK_URL` | Disabled by default. Configure a trusted HTTPS receiver or HTTP loopback address. Webhook shows the destination host and report preview before delivery. No raw transcript or subtitle cues are included. |
-
-Use an offline local model for private meetings. Remote models or manually sending a webhook can disclose meeting content. Review reports before sharing. Back up the SQLite file with the server stopped before upgrades. **`python seed_data.py --force` erases meetings and tasks in the selected database.** Use a disposable `RESOLVE_DB` for demos.
+- Launch the landing example, show line 03 and drag the comparison slider. The bundled sample also runs from an ordinary static server rooted at frontend/. The app, repository guide and changelog routes require FastAPI.
+- Dashboard links the latest decisions to the originating meetings. Filter actions by owner and deadline, complete an item and undo with the toast. In an empty archive choose Open sample meeting for a fully worked brief without a model.
+- Drop one file or paste text. Import UTF-8 TXT, MD, VTT, SRT or DOCX main-body text up to 2 MB. The saved meeting keeps transcript text and subtitle cues, not the original file.
+- Settings shows the database path, installed local model selector, appearance and diagnostics. Theme and model preference are saved in this browser. Reader, Analyst and Tracker run in sequence. Progress survives navigation. Review model output. A full rerun replaces decisions and summary, keeps actions and may add similar actions.
+- Suggested line numbers are lexical matches. Click to inspect the original and use Edit or Needs review to set the correct source, wording, owner, due date or decision status. Unverified decisions default to proposed. An orange review flag calls out missing fields and uncertain sources. The action date parser uses the meeting date as its reference.
+- Press **Cmd/Ctrl K** for titles, decisions, actions and transcript text. Type New meeting, Toggle theme or Export .ics on an analyzed record. Use arrows, Enter and Escape. Press **?** for help and Cmd/Ctrl Enter in the upload editor to save and analyze.
+- Download Markdown, TXT, CSV, JSON or ICS. Calendar events are all-day dates for open actions only. Clear filters before Print brief to include every action, then choose Save as PDF in your browser. Meeting options include Copy email recap and confirmed deletion.
+- Configure the server with RESOLVE_DB, OLLAMA_MODEL (default mistral), OLLAMA_BASE_URL (loopback or the Docker host alias in Compose), WEBHOOK_URL and WEBHOOK_SECRET. Use a local-only model. See [Ollama’s local settings](https://docs.ollama.com/faq) for disabling cloud features.
+- Optional webhook example for native Resolve — set `WEBHOOK_URL=http://127.0.0.1:9090/report` and a private `WEBHOOK_SECRET`. Implement a local POST receiver that validates `X-Resolve-Signature` as `sha256=` plus the hexadecimal HMAC-SHA256 of the exact body. Test in Settings with a synthetic event. Preview meeting reports before sending. Connection errors, 429 and server errors retry twice after 250 and 500 ms. Deduplicate delivered bodies. Settings shows the last 20 attempts until restart. Keep the receiver local, for example writing reports to a private issue inbox. Compose loopback points inside the container.
+- Stop the server before copying or restoring your database. Keep it on an encrypted drive. No project license or public remote is configured. See [security](SECURITY.md), [changes](CHANGELOG.md) and [limitations](ROADMAP.md). Never use the seeder’s destructive force flag on a real archive.
 
 ## Tests
 

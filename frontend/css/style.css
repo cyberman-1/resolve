@@ -1285,3 +1285,210 @@ dialog .line + button {
     max-height: calc(100dvh - 360px);
   }
 }
+.timeline {
+  max-height: 410px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.timeline .bar {
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+  z-index: 1;
+}
+.timeline .feed code {
+  color: var(--rust);
+  min-width: 60px;
+}
+#matches button {
+  display: flex;
+  width: 100%;
+  justify-content: flex-start;
+}
+#results .decision,
+#results .task {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+#results .task {
+  padding-block: 12px;
+}
+#results .task .entry {
+  flex: 1;
+}
+.review-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+#results .task .review-tools {
+  width: 100%;
+  padding-left: 34px;
+}
+.review-tools button,
+.decision-state {
+  font: 500 12px var(--mono);
+  padding: 4px 8px;
+  min-height: 34px;
+}
+.decision-state {
+  display: inline-flex;
+  align-items: center;
+  color: var(--muted);
+}
+.review-tools [data-line] {
+  color: var(--rust);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.review-tools .flag {
+  color: var(--rust);
+  background: color-mix(in srgb, var(--signal) 10%, var(--sheet));
+  border-left: 2px solid var(--signal);
+}
+.question {
+  padding: 16px 0;
+}
+article p {
+  padding-left: 34px;
+  position: relative;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 74px;
+}
+article .number {
+  position: absolute;
+  left: 2px;
+  top: 15px;
+}
+article .evidence {
+  background: color-mix(in srgb, var(--signal) 18%, var(--sheet));
+  box-shadow: inset 3px 0 var(--signal);
+}
+article .evidence .number {
+  left: 7px;
+  color: var(--rust);
+}
+article p:focus-visible {
+  outline-offset: -3px;
+}
+#review {
+  display: grid;
+  gap: 16px;
+}
+#review label {
+  display: grid;
+  gap: 5px;
+}
+#review .fields {
+  display: grid;
+  margin: 0;
+}
+#review blockquote {
+  border-left: 3px solid var(--signal);
+  padding: 12px;
+  font: 400 19px/1.45 var(--display);
+}
+#review select {
+  border: var(--rule);
+  padding-inline: 12px;
+  background: var(--sheet);
+}
+#review p:empty {
+  display: none;
+}
+#results .entry:has(.highlight):before {
+  display: none;
+}
+#results .highlight {
+  font: 480 20px/1.3 var(--display);
+}
+#results .highlight svg {
+  stroke: var(--signal);
+  opacity: 0.24;
+}
+.exports {
+  gap: 5px;
+}
+.exports .line,
+#webhook {
+  padding-inline: 10px;
+}
+@media (max-width: 1120px) {
+  .meeting-head .grow {
+    flex-basis: 100%;
+  }
+  .exports {
+    width: 100%;
+    justify-content: start;
+  }
+}
+@media (max-width: 767px) {
+  .exports {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .exports .line,
+  #webhook {
+    padding-inline: 4px;
+  }
+  .meeting-head .bar {
+    gap: 0;
+  }
+  .meeting-head button {
+    padding-inline: 6px;
+  }
+  .review-tools button {
+    padding-inline: 5px;
+  }
+  #results .task .review-tools {
+    padding-left: 0;
+  }
+  .timeline {
+    max-height: 300px;
+  }
+}
+@media print {
+  :root,
+  :root[data-theme] {
+    --ink: #000;
+    --paper: #fff;
+    --sheet: #fff;
+    --muted: #333;
+    --rust: #333;
+    color-scheme: light;
+  }
+  #sidebar,
+  .meeting-head > .bar:first-child,
+  .exports,
+  #export-feedback,
+  #toast,
+  button,
+  .review-tools [data-line],
+  #transcript,
+  #task-tabs,
+  #owners,
+  body:after,
+  .skip {
+    display: none !important;
+  }
+  main:has(.workspace),
+  .workspace.expanded,
+  .workspace #results,
+  .expanded #results {
+    display: block !important;
+    width: 100%;
+    border: 0;
+    max-width: none;
+    padding: 0;
+  }
+  .section-head {
+    position: static;
+  }
+  .task,
+  .decision,
+  h2 {
+    break-inside: avoid;
+  }
+}

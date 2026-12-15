@@ -2,15 +2,11 @@ import { $, api, esc, icon, header, today, state, toast, link } from "./api.js";
 import { start } from "./analyze.js";
 export function upload(main, sample) {
   main.innerHTML =
-    header(
-      "New transcript",
-      "",
-      "Upload a file or paste meeting notes.",
-    ) +
+    header("New transcript", "", "Upload a file or paste meeting notes.") +
     `<form class="sheet">
  <div class="fields"><label>Meeting title<input name="title" placeholder="Weekly project review" maxlength="200" required></label><label>Meeting date<input type="date" name="meeting_date" value="${today()}" required></label></div>
  <div class="bar"><div class="tabs"><button type="button" aria-pressed="true">Upload file</button><button type="button" aria-pressed="false">Paste text</button></div><button type="button" class="plain" id="sample">Try a sample transcript</button></div>
- <label id="drop"><input type="file" name="file" accept=".txt,.srt,.vtt" required>${icon("Upload")}<strong>Drop your transcript here</strong><span>Choose a file</span><small>TXT, VTT or SRT · Up to 2 MB</small><code id="file-info"></code></label>
+ <label id="drop"><input type="file" name="file" accept=".txt,.srt,.vtt,.docx,.md" required>${icon("Upload")}<strong>Drop your transcript here</strong><span>Choose a file</span><small>TXT, MD, DOCX, VTT or SRT · Up to 2 MB</small><code id="file-info"></code></label>
  <details hidden><summary>Preview transcript</summary><pre></pre></details><textarea aria-label="Transcript" name="transcript" disabled hidden required minlength="10" placeholder="Paste your meeting notes or transcript…"></textarea>
  <div class="bar"><code id="count"></code><button type="button" class="plain" id="remove" hidden>Remove file</button></div>
  <p id="error" class="danger" role="alert"></p>
@@ -47,15 +43,19 @@ export function upload(main, sample) {
     $("#file-info").textContent = "";
     zone.classList.toggle("has-file", !!f);
     if (!f) return;
-    if (!/\.(txt|vtt|srt)$/i.test(f.name) || f.size > 2000000) {
+    if (!/\.(txt|vtt|srt|md|docx)$/i.test(f.name) || f.size > 2000000) {
       file.value = "";
       stats();
-      error.textContent = "Choose a TXT, VTT or SRT file under 2 MB.";
+      error.textContent = "Choose a TXT, MD, DOCX, VTT or SRT file under 2 MB.";
       return;
     }
     error.textContent = "";
     if (!title.value)
       title.value = f.name.replace(/\.[^.]+$/, "").slice(0, 200);
+    if (/\.docx$/i.test(f.name)) {
+      $("#file-info").textContent = "Document text will appear after saving.";
+      return;
+    }
     const text = await f.text();
     if (!form.isConnected || f !== file.files[0] || file.disabled) return;
     const lines =
@@ -64,7 +64,7 @@ export function upload(main, sample) {
       `${f.size < 1024 ? f.size + " B" : (f.size / 1024).toFixed(1) + " KB"} · ${lines} line${lines === 1 ? "" : "s"}`;
     $("details").hidden = false;
     $("pre", form).textContent = text.slice(0, 1600);
-    if (/\.txt$/i.test(f.name)) count(text);
+    if (/\.(txt|md)$/i.test(f.name)) count(text);
     else {
       const ends = [...text.matchAll(/-->\s*([\d:]+)[,.]/g)];
       const seconds = ends

@@ -1,3 +1,4 @@
+import { controls, editRecord, issues } from "./review.js";
 import { highlight } from "../assets/js/ledger.js";
 import { acknowledge } from "../assets/js/motion.js";
 import { $, api, dialog, esc, day, icon, state, toast } from "./api.js";
@@ -9,6 +10,8 @@ function exportsFor(m) {
   return `<div id="export" class="exports controls" role="group" aria-label="Export meeting">
     ${download(m, "md", "Markdown report")}
     ${download(m, "csv", "Action items")}
+    ${download(m, "ics", "Calendar")}
+    ${download(m, "json", "JSON report")}
     ${download(m, "txt", "Plain text")}
     <button id="webhook" ${state.status.webhook ? "" : 'disabled title="Configure WEBHOOK_URL to enable delivery"'}>Webhook ${icon("forward")}</button>
   </div>`;
@@ -22,9 +25,16 @@ async function review(m, button) {
   feedback.textContent = "";
   let report;
   try {
-    const { title, meeting_date, participants, summary, action_items } =
+    const { title, meeting_date, participants, summary, action_items, notes } =
       await api("meetings/" + m.id);
-    report = { title, meeting_date, participants, summary, action_items };
+    report = {
+      title,
+      meeting_date,
+      participants,
+      summary,
+      action_items,
+      notes,
+    };
   } catch (err) {
     feedback.textContent =
       "Couldn’t load the report. " + err.message + " Try again.";
@@ -70,7 +80,7 @@ export function meeting(main, m, target) {
   main.innerHTML = `<header class="meeting-head">
     <div class="bar">
       <a href="#/meetings">‹ Meetings</a>
-      <div class="controls"><button id="toggle" aria-controls="transcript">Transcript</button><button id="more" aria-label="Meeting options">•••</button></div>
+      <div class="controls">${s ? '<button id="print">Print brief</button>' : ""}<button id="toggle" aria-controls="transcript">Transcript</button><button id="more" aria-label="Meeting options">•••</button></div>
     </div>
     <div class="bar">
       <div class="grow"><h1>${esc(m.title)}</h1>
@@ -84,14 +94,15 @@ export function meeting(main, m, target) {
  ${
    s
      ? `<section class="sheet"><div class="bar section-head"><h2><span aria-hidden="true">01</span>Summary</h2><button class="plain" id="copy">Copy</button></div><p class="summary">${esc(s.summary_text)}</p>
- </section><section class="sheet"><div class="bar section-head"><h2><span aria-hidden="true">02</span>Decisions</h2></div>${s.key_decisions.map((item, i) => `<div class="decision entry" tabindex="-1" id="d${i}">${highlight(esc(item))}</div>`).join("") || "<p>No decisions identified.</p>"}</section>
- <section id="tasks"></section>`
+ </section><section class="sheet"><div class="bar section-head"><h2><span aria-hidden="true">02</span>Decisions</h2></div>${s.key_decisions.map((item, i) => `<div class="decision entry" tabindex="-1" id="d${i}">${highlight(esc(item))}${controls(m, "d" + i)}</div>`).join("") || "<p>No decisions identified.</p>"}</section>
+ <section id="tasks"></section>${issues(m)}`
      : `<section class="sheet"><h2>Ready for analysis</h2><p>Find decisions, owners and deadlines in this transcript.</p><a class="primary" href="#/analyze/${m.id}">Analyze</a></section>`
  }</div>
  <section id="transcript"><div class="bar"><h2>Transcript</h2><button class="plain" id="copyText">Copy</button><button aria-label="Close transcript" id="collapse">×</button></div>
  <div class="controls"><input type="search" placeholder="Find in transcript" aria-label="Find in transcript"><code id="hits"></code><button aria-label="Previous match">↑</button><button aria-label="Next match">↓</button></div><article tabindex="0" aria-label="Transcript lines"></article></section></div>`;
   if (s) {
-    tasks($("#tasks"), m.action_items);
+    tasks($("#tasks"), m.action_items, () => {}, false, m);
+    $("#print").onclick = () => window.print();
     main
       .querySelectorAll(".decision")
       .forEach((row, i) => row.style.setProperty("--i", Math.min(i, 5)));
@@ -102,8 +113,39 @@ export function meeting(main, m, target) {
   $("#more").onclick = () => {
     const d = dialog(
       "Meeting options",
-      `<a class="line" href="#/analyze/${m.id}">${s ? "Analyze again" : "Analyze"}</a><button class="danger" id="delete">Delete meeting</button>`,
+      `${s ? '<button id="recap">Copy email recap</button>' : ""}<a class="line" href="#/analyze/${m.id}">${s ? "Analyze again" : "Analyze"}</a><button class="danger" id="delete">Delete meeting</button>`,
     );
+    if (s)
+      $("#recap").onclick = () => {
+        d.close();
+        copy(
+          [
+            m.title + " · " + day(m.meeting_date),
+            s.summary_text,
+            "Decisions",
+            ...s.key_decisions.map(
+              (t, i) =>
+                "• " +
+                t +
+                " (" +
+                (m.notes?.refs?.["d" + i]?.status || "proposed") +
+                ")",
+            ),
+            "Open actions",
+            ...m.action_items
+              .filter((a) => a.status !== "completed")
+              .map(
+                (a) =>
+                  "• " +
+                  a.title +
+                  " — " +
+                  (a.assignee || "Unassigned") +
+                  " · " +
+                  (a.due_date || "No date"),
+              ),
+          ].join("\n"),
+        );
+      };
     $("#delete").onclick = () => {
       d.close();
       if (confirm("Permanently delete “" + m.title + "” and its actions?"))
@@ -138,7 +180,7 @@ export function meeting(main, m, target) {
     ? m.cues
     : m.transcript
         .split("\n")
-        .filter(Boolean)
+        .filter((t) => t.trim())
         .map((text) => ({ text }));
   let index = 0,
     marks = [];
@@ -162,7 +204,7 @@ export function meeting(main, m, target) {
     const q = search.value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const re = q ? new RegExp("(" + q + ")", "ig") : null;
     article.innerHTML = lines
-      .map(({ start, text }) => {
+      .map(({ start, text }, number) => {
         const speaker =
           !text.toLowerCase().includes(search.value.toLowerCase()) ||
           !search.value.includes(":")
@@ -177,7 +219,7 @@ export function meeting(main, m, target) {
         const speech = speaker
           ? `<strong>${highlight(speaker[1])}</strong> ${highlight(text.slice(speaker[0].length))}`
           : highlight(text);
-        return `<p>${start ? `<code>${esc(start)}</code> ` : ""}${speech}</p>`;
+        return `<p tabindex="-1" id="line-${number + 1}"><code class="number">${String(number + 1).padStart(2, "0")}</code>${start ? `<code>${esc(start)}</code> ` : ""}${speech}</p>`;
       })
       .join("");
     marks = article.querySelectorAll("mark");
@@ -185,6 +227,41 @@ export function meeting(main, m, target) {
     move(0);
   }
   render();
+  $("#results").onclick = (e) => {
+    const button = e.target.closest("button");
+    if (!button) return;
+    const { line, edit } = button.dataset;
+    if (edit)
+      editRecord(m, edit, lines, (updated) => {
+        meeting(main, updated, edit);
+        document
+          .getElementById(edit)
+          ?.scrollIntoView({ block: "center", behavior: "instant" });
+      });
+    if (!line) return;
+    show(true);
+    article.querySelector(".evidence")?.classList.remove("evidence");
+    const sentence = document.getElementById("line-" + line);
+    if (!sentence) return;
+    sentence.classList.add("evidence");
+    sentence.focus({ preventScroll: true });
+    article.scrollTop = sentence.offsetTop - article.clientHeight * 0.35;
+    if (narrow.matches) $("#transcript").scrollIntoView({ block: "start" });
+    $("#announcer").textContent = "Line " + line + ". " + lines[line - 1].text;
+  };
+  if (/^t[0-9a-f]+$/.test(target || "") && target.length < 1100) {
+    show(true);
+    search.value = new TextDecoder().decode(
+      new Uint8Array(
+        target
+          .slice(1)
+          .match(/../g)
+          ?.map((v) => parseInt(v, 16)),
+      ),
+    );
+    render();
+    search.focus();
+  }
   search.oninput = render;
   search.onkeydown = (e) => {
     if (e.key === "Enter") move(e.shiftKey ? -1 : 1);

@@ -157,6 +157,8 @@ async function fixtures(page) {
         headers: {
           "Content-Disposition": 'attachment; filename="resolve-1.' + ext + '"',
           "Content-Type": {
+            ics: "text/calendar",
+            json: "application/json",
             csv: "text/csv",
             md: "text/markdown",
             txt: "text/plain",
@@ -397,10 +399,10 @@ async function verify(browser, mobile) {
   try {
     const home = await page.goto(origin);
     assert.equal(home.status(), 200);
-    await wait("#lines .line");
+    await wait("#proof .quote");
     await fonts();
     responses.clear();
-    await click('nav a[href="/app"]');
+    await click('.mast a[href="/app"]');
     await wait(".quick");
     assert.equal(page.url(), origin + "/app");
     assert.equal(responses.get("/app"), 200);
@@ -482,13 +484,13 @@ async function verify(browser, mobile) {
     await page.fill("#transcript input", "");
     if (mobile) await click("#collapse");
     assert.equal(await page.locator(".exports").count(), 1);
-    assert.equal(await page.locator("header .exports a[download]").count(), 3);
+    assert.equal(await page.locator("header .exports a[download]").count(), 5);
     assert.equal(await page.locator("header .exports #webhook").count(), 1);
     assert.equal(
       await page.getByRole("button", { name: "Export", exact: true }).count(),
       0,
     );
-    for (const ext of ["md", "csv", "txt"]) {
+    for (const ext of ["md", "csv", "txt", "ics", "json"]) {
       const [download] = await Promise.all([
         page.waitForEvent("download"),
         click('.exports a[href$="=' + ext + '"]'),
@@ -581,12 +583,12 @@ async function verify(browser, mobile) {
       await click(".brand");
       await page.waitForURL(origin + "/");
       await wait("#run");
-      assert.equal(await page.getAttribute(".sheets", "data-theme"), theme);
+      assert.equal(await page.getAttribute("html", "data-theme"), theme);
       await click("#run");
-      await wait("#tasks .item:nth-child(2)");
+      await wait("#stage:text('Sample complete')");
       await page.waitForTimeout(720);
-      const demo = await page.locator(".ledger").screenshot();
-      await click('nav a[href="/app"]');
+      const demo = await page.locator(".spread").screenshot();
+      await click('.mast a[href="/app"]');
       await wait("#tasks .task");
       await pair(page, demo, live, "continuity-" + name + "-" + theme);
       await click(".stack a.feed");
