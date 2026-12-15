@@ -4,6 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Resolve — Private Meeting Decisions &amp; Action Tracker</title>
+    <meta
+      name="description"
+      content="Manage your local meeting archive, check decisions against the transcript and follow up on open work."
+    />
     <link rel="icon" href="/assets/img/mark.svg" />
     <script src="/js/theme.js"></script>
     <link
@@ -17,6 +21,15 @@
     <link rel="stylesheet" href="/assets/css/base.css" />
     <link rel="stylesheet" href="/assets/css/components.css" />
     <link rel="stylesheet" href="/css/style.css" />
+    <link rel="modulepreload" href="/js/analyze.js" />
+    <link rel="modulepreload" href="/js/api.js" />
+    <link rel="modulepreload" href="/js/dashboard.js" />
+    <link rel="modulepreload" href="/js/filters.js" />
+    <link rel="modulepreload" href="/js/history.js" />
+    <link rel="modulepreload" href="/js/meeting.js" />
+    <link rel="modulepreload" href="/js/upload.js" />
+    <link rel="modulepreload" href="/assets/js/ledger.js" />
+    <link rel="modulepreload" href="/assets/js/motion.js" />
     <script type="module" src="/js/app.js"></script>
   </head>
   <body>
@@ -32,7 +45,7 @@
           />Resolve</a
         >
         <nav aria-label="Main"></nav>
-        <button id="search" aria-label="Search">
+        <button id="search" aria-label="Search ⌘K">
           <span>Search</span><kbd>⌘K</kbd>
         </button>
         <a href="#/settings" id="connection"

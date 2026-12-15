@@ -20,4 +20,4 @@ WEBHOOK_URL = os.getenv("WEBHOOK_URL", "")
 API_PREFIX = "/api"
 APP_TITLE = "Resolve"
 SUBTITLE = "Private Meeting Decisions & Action Tracker"
-APP_VERSION = "3.0.0"
+APP_VERSION = "4.0.0"

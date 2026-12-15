@@ -72,3 +72,8 @@
   --highlight: color-mix(in srgb, var(--butter) 24%, var(--sheet));
   color: var(--ink);
 }
+[data-theme="dark"] {
+  --paper: #14191e;
+  --sheet: #20272d;
+  --chip: #303940;
+}

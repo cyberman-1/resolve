@@ -3,7 +3,7 @@ import { acknowledge } from "../assets/js/motion.js";
 import { $, api, dialog, esc, day, icon, state, toast } from "./api.js";
 import { tasks } from "./dashboard.js";
 function download(m, format, label) {
-  return `<a class="line download" download href="/api/meetings/${m.id}/download?format=${format}" aria-label="Download ${label} (.${format})">${icon("download")}<code>.${format}</code></a>`;
+  return `<a class="line download" download href="/api/meetings/${m.id}/download?format=${format}" aria-label=".${format} download ${label}">${icon("download")}<code>.${format}</code></a>`;
 }
 function exportsFor(m) {
   return `<div id="export" class="exports controls" role="group" aria-label="Export meeting">
@@ -89,7 +89,7 @@ export function meeting(main, m, target) {
      : `<section class="sheet"><h2>Ready for analysis</h2><p>Find decisions, owners and deadlines in this transcript.</p><a class="primary" href="#/analyze/${m.id}">Analyze</a></section>`
  }</div>
  <section id="transcript"><div class="bar"><h2>Transcript</h2><button class="plain" id="copyText">Copy</button><button aria-label="Close transcript" id="collapse">×</button></div>
- <div class="controls"><input type="search" placeholder="Find in transcript" aria-label="Find in transcript"><code id="hits"></code><button aria-label="Previous match">↑</button><button aria-label="Next match">↓</button></div><article></article></section></div>`;
+ <div class="controls"><input type="search" placeholder="Find in transcript" aria-label="Find in transcript"><code id="hits"></code><button aria-label="Previous match">↑</button><button aria-label="Next match">↓</button></div><article tabindex="0" aria-label="Transcript lines"></article></section></div>`;
   if (s) {
     tasks($("#tasks"), m.action_items);
     main

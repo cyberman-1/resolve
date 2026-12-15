@@ -11,6 +11,7 @@ RUN useradd --uid 1000 --create-home --user-group resolve \
     && install -d -o resolve -g resolve /app/database /app/uploads
 COPY backend/ ./backend/
 COPY frontend/ ./frontend/
+COPY README.md CHANGELOG.md ./
 
 USER resolve
 EXPOSE 8000

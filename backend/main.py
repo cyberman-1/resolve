@@ -1,10 +1,13 @@
 """Resolve local web application."""
 
+import re
+import secrets
 from contextlib import asynccontextmanager
 
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -28,6 +31,7 @@ app = FastAPI(
     docs_url=None,
     redoc_url=None,
 )
+app.add_middleware(GZipMiddleware, minimum_size=1000, compresslevel=4)
 origins = ["http://localhost:8000", "http://127.0.0.1:8000"]
 app.add_middleware(
     CORSMiddleware,
@@ -49,10 +53,11 @@ async def protect(request: Request, call_next):
         return JSONResponse({"detail": "Local requests only"}, 403)
     if int(request.headers.get("content-length", 0)) > 2_100_000:
         return JSONResponse({"detail": "Upload must be under 2 MB"}, 413)
+    request.state.nonce = secrets.token_urlsafe(24)
     response = await call_next(request)
     response.headers.update(
         {
-            "Content-Security-Policy": "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+            "Content-Security-Policy": f"default-src 'self'; style-src 'self' 'nonce-{request.state.nonce}'; script-src 'self' 'nonce-{request.state.nonce}'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
             "X-Content-Type-Options": "nosniff",
             "Referrer-Policy": "no-referrer",
             "Cache-Control": "no-store",
@@ -70,9 +75,40 @@ def health_check():
     return {"status": "healthy", "app": config.APP_TITLE, "version": config.APP_VERSION}
 
 
+@app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
 @app.api_route("/app", methods=["GET", "HEAD"], include_in_schema=False)
-def workspace():
-    return FileResponse(config.BASE_DIR / "frontend" / "app.html")
+def page(request: Request):
+    """Inline trusted page styles and initial theme without relaxing CSP.
+
+    Static hosts can serve the same templates with ordinary resource links.
+    """
+    root = config.BASE_DIR / "frontend"
+    nonce = request.state.nonce
+    template = "index.html" if request.url.path == "/" else "app.html"
+    html = (root / template).read_text(encoding="utf8")
+
+    def style(match):
+        css = (root / match[1]).read_text(encoding="utf8")
+        css = css.replace("url(../", "url(/assets/")
+        return f'<style nonce="{nonce}">{css}</style>'
+
+    html = re.sub(r'<link rel="stylesheet" href="/([^"]+)" */?>', style, html)
+    theme = (root / "js/theme.js").read_text(encoding="utf8")
+    html = html.replace(
+        '<script src="/js/theme.js"></script>',
+        f'<script nonce="{nonce}">{theme}</script>',
+    )
+    return HTMLResponse(html)
+
+
+@app.get("/source", include_in_schema=False)
+def source():
+    return FileResponse(config.BASE_DIR / "README.md", media_type="text/plain")
+
+
+@app.get("/changelog", include_in_schema=False)
+def changelog():
+    return FileResponse(config.BASE_DIR / "CHANGELOG.md", media_type="text/plain")
 
 
 app.mount("/", StaticFiles(directory=config.BASE_DIR / "frontend", html=True))

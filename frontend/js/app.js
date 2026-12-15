@@ -91,8 +91,8 @@ async function connection() {
       ? "Setup needed"
       : "Offline";
   el.title = [s.label, s.host, s.model].filter(Boolean).join(" · ");
-  el.setAttribute("aria-label", label + " · " + el.title + " · Settings");
-  el.innerHTML = `<span class="status mono">${label}</span><small>${esc(detail)}</small>`;
+  el.setAttribute("aria-description", el.title + " · Settings");
+  el.innerHTML = `<span class="status mono">${label}</span> <small>${esc(detail)}</small>`;
   // Keep keyboard focus on the copy button during a routine status refresh.
   const help = providerHelp();
   document.querySelectorAll("[data-provider]").forEach((node) => {

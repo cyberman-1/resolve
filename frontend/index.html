@@ -3,12 +3,30 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Resolve — Private Meeting Decisions &amp; Action Tracker</title>
+    <title>Resolve — Private meeting decisions and action tracker</title>
     <meta
       name="description"
-      content="Turn a meeting transcript into decisions, owners and deadlines. Run three AI agents locally with Ollama."
+      content="Turn team transcripts into decisions, owners and deadlines on your own machine. Try a meeting brief offline and run Resolve locally with Docker."
     />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      property="og:title"
+      content="Resolve — Meetings end. Decisions stay."
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:description"
+      content="A private decision log for your team. From transcript to deadline, on your machine."
+    />
+    <meta property="og:image" content="/assets/img/social.png" />
+    <meta
+      property="og:image:alt"
+      content="Resolve. Meetings end. Decisions stay."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="/assets/img/social.png" />
     <link rel="icon" href="/assets/img/mark.svg" />
+    <link rel="apple-touch-icon" href="/assets/img/touch.png" />
     <link
       rel="preload"
       as="font"
@@ -16,285 +34,363 @@
       crossorigin
       href="/assets/fonts/fraunces.woff2"
     />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      href="/assets/fonts/geist.woff2"
+    />
     <link rel="stylesheet" href="/assets/css/tokens.css" />
     <link rel="stylesheet" href="/assets/css/base.css" />
-    <link rel="stylesheet" href="/assets/css/components.css" />
     <link rel="stylesheet" href="/assets/css/landing.css" />
-    <link rel="stylesheet" href="/assets/css/sections.css" />
-    <script defer src="/js/theme.js"></script>
+    <script src="/js/theme.js"></script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Resolve",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Linux, macOS, Windows",
+        "description": "Local transcript analysis and decision tracking",
+        "softwareVersion": "4.0.0"
+      }
+    </script>
     <script type="module" src="/assets/js/main.js"></script>
   </head>
-  <body id="top">
+  <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header>
-      <nav class="wrap" aria-label="Primary">
-        <a class="logo" href="#top"
-          ><img
-            src="/assets/img/mark.svg"
-            alt=""
-            width="30"
-            height="30"
-          />Resolve</a
-        >
-        <div class="links">
-          <a href="#demo">Demo</a><a href="#pipeline">How it works</a
-          ><a href="#uses">Use cases</a><a href="#local">Setup</a>
-        </div>
-        <span class="status mono">100% local</span>
-        <a class="btn ink" href="/app"
-          >Open app <span class="arrow" aria-hidden="true">↗</span></a
-        >
+    <header class="wrap mast">
+      <a class="logo" href="/" aria-label="Resolve home"
+        ><img
+          src="/assets/img/mark.svg"
+          alt=""
+          width="34"
+          height="34"
+        />Resolve</a
+      >
+      <nav aria-label="Main">
+        <a href="#demo">Live demo</a><a href="#how">How it works</a
+        ><a href="#local">Privacy</a><a href="#faq">FAQ</a>
       </nav>
+      <button
+        id="theme"
+        aria-label="Toggle appearance"
+        title="Toggle appearance"
+      >
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <circle
+            cx="12"
+            cy="12"
+            r="9"
+            stroke="currentColor"
+            stroke-width="1.5"
+            fill="none"
+          />
+          <path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" />
+        </svg>
+      </button>
+      <a class="open" href="/app">Open app <span aria-hidden="true">↗</span></a>
     </header>
-    <main id="main">
-      <div class="mast">
-        <canvas aria-hidden="true"></canvas>
-        <section class="hero wrap">
-          <h1 aria-label="Meetings end. Decisions stay.">
-            <span class="mask" aria-hidden="true"
-              ><span>Meetings end.</span></span
-            ><span class="mask" aria-hidden="true"
-              ><span
-                ><em
-                  >Decisions<svg
-                    viewBox="0 0 440 40"
-                    preserveAspectRatio="none"
-                  >
-                    <path
-                      pathLength="1"
-                      d="M4 29 Q150 6 429 13 Q231 17 35 32 Q240 14 438 19"
-                    /></svg
-                ></em>
-                stay.</span
-              ></span
-            >
-          </h1>
-          <p>
-            Turn transcripts into decisions, assigned tasks and deadlines with
-            local AI. Your meetings stay on your machine.
-          </p>
-          <div class="actions">
-            <a class="btn hot" href="/app"
-              >Open Resolve <span class="arrow" aria-hidden="true">↗</span></a
-            ><a id="watch" class="watch" href="#demo" data-cursor="Run"
-              ><svg aria-hidden="true" viewBox="0 0 24 24">
-                <circle
-                  cx="12"
-                  cy="12"
-                  r="11"
-                  fill="none"
-                  stroke="currentColor"
-                />
-                <path d="M10 7L17 12L10 17Z" fill="currentColor" /></svg
-              >Watch it resolve</a
-            >
-          </div>
-          <div class="caption mono" aria-hidden="true">
-            Fig. 01 &nbsp; / &nbsp; From talk to tasks
-          </div>
-        </section>
-      </div>
-      <section id="demo" class="wrap">
-        <div class="demo-top">
-          <h2 class="mono"><i></i>Interactive demo</h2>
-          <label class="choice"
-            ><span class="sr">Sample meeting</span
-            ><select id="sample">
-              <option>Product sync</option>
-              <option>Board review</option>
-              <option>Client kickoff</option>
-            </select></label
-          >
-          <ol id="steps" class="mono">
-            <li>Reader</li>
-            <li>Analyst</li>
-            <li>Tracker</li>
-          </ol>
-          <button class="btn hot" id="run" data-cursor="Run">
-            Resolve this <span class="arrow" aria-hidden="true">→</span>
-          </button>
-        </div>
-        <div class="sheets">
-          <section class="paper source">
-            <h3 class="mono">Raw transcript <span id="format"></span></h3>
-            <div
-              tabindex="0"
-              role="region"
-              aria-label="Sample transcript"
-              id="lines"
-            ></div>
-          </section>
-          <section class="paper ledger">
-            <h3 class="mono">
-              Meeting ledger <span id="count">00 entries</span>
-            </h3>
-            <div id="entries">
-              <h4>Summary</h4>
-              <p class="summary" id="summary"></p>
-              <h4>Decisions</h4>
-              <div id="decisions"></div>
-              <h4>Action items</h4>
-              <div id="tasks"></div>
-            </div>
-          </section>
-        </div>
-        <div class="demo-foot mono">
-          <span>Simulation · localhost:11434</span
-          ><span role="status" id="progress"
-            >Choose a sample and run Resolve</span
-          >
-        </div>
-      </section>
-      <section class="dark trust" id="privacy">
-        <h2>No cloud. No accounts. No telemetry.</h2>
-        <div class="wrap inspector">
-          <div>
-            <h3>Where does your transcript go?</h3>
-            <p>
-              With a local model, analysis stays on this device. Compare the two
-              paths below.
-            </p>
-            <div class="switch">
-              <button aria-pressed="true">Resolve</button
-              ><button aria-pressed="false">Cloud tool</button>
-            </div>
-          </div>
-          <div class="network">
-            <div>
-              <strong>0</strong
-              ><span class="mono"
-                >Outbound requests<br />Illustrative trace</span
-              >
-            </div>
-            <pre></pre>
-          </div>
-        </div>
-      </section>
-      <section id="pipeline" class="wrap" aria-label="How it works">
-        <div class="stage">
-          <div class="rail" aria-label="Jump to stage">
-            <button>Reader</button><button>Analyst</button
-            ><button>Tracker</button>
-          </div>
-          <div id="frames"></div>
-        </div>
-      </section>
-      <section class="dark band" id="uses">
-        <div class="wrap">
-          <h2 data-reveal>Behind closed doors.</h2>
-          <div role="tablist" aria-label="Team"></div>
-          <div role="tabpanel" id="case"></div>
-        </div>
-      </section>
-      <section class="wrap band" id="exports">
-        <h2 data-reveal>Take the record with you.</h2>
-        <p>
-          Keep a readable report, import tasks into a spreadsheet, or send a
-          report to a webhook you configure. You review it before it leaves.
-        </p>
-        <div class="cards">
-          <article data-reveal id="markdown">
-            <h3>Markdown <button class="copy">Copy</button></h3>
-            <pre>
-## Product sync
-2026-05-04
-Nina, Sam, Leo
-
-## Key decisions
-- Launch on May 28.
-
-## Action items
-- [ ] Send invites — Nina (2026-05-12)</pre>
-            <span>.md</span>
-          </article>
-          <article data-reveal id="csv">
-            <h3>Spreadsheet <button class="copy">Copy</button></h3>
-            <pre>
-Resolve meeting,Date,Action,Assignee,Due date,Status
-Product sync,2026-05-04,Send invites,Nina,2026-05-12,pending
-Product sync,2026-05-04,Finish copy,Sam,2026-05-16,pending</pre>
-            <span>.csv</span>
-          </article>
-          <article data-reveal id="webhook">
-            <h3>Webhook <button class="copy">Copy</button></h3>
-            <pre>
-{
-  "title": "Product sync",
-  "meeting_date": "2026-05-04",
-  "participants": "Nina, Sam, Leo",
-  "summary": {
-    "key_decisions": [
-      "Launch on May 28."
-    ]
-  }
-}</pre>
-            <span>JSON</span>
-          </article>
-        </div>
-      </section>
-      <section class="wrap band" id="local">
+    <main id="main" class="wrap">
+      <section class="hero">
         <div>
-          <h2 data-reveal>Inside your machine.</h2>
+          <h1>Meetings end.<br />Decisions stay.</h1>
           <p>
-            FastAPI hands the transcript to three agents running through local
-            Ollama. SQLite keeps the record on disk.
+            Turn your team’s transcripts into decisions, owners and deadlines
+            with local AI that runs entirely on your machine.
           </p>
-          <svg
-            class="diagram"
-            data-reveal
-            role="img"
-            aria-label="FastAPI connects to SQLite and Ollama on localhost port 11434, running Reader, Analyst and Tracker"
-            viewBox="0 0 500 190"
+          <div class="install">
+            <button class="command" title="Copy Docker command">
+              <code>docker compose up -d --build</code><span>Copy</span></button
+            ><a class="try" href="#demo"
+              >Try the demo <span aria-hidden="true">↓</span></a
+            >
+          </div>
+          <a class="fine" href="#local"
+            >Run from the repo with Docker · Setup guide</a
           >
+        </div>
+        <div class="proof" id="proof">
+          <div class="paper">
+            <div class="folio">
+              <strong>Launch review</strong><code>Transcript</code>
+            </div>
+            <div class="quote">
+              <code>01</code><span>Sam</span>
+              <p>How many readers can we invite?</p>
+            </div>
+            <div class="quote">
+              <code>02</code><span>Leo</span>
+              <p>We have space for fifty.</p>
+            </div>
+            <div class="quote cited">
+              <code>03</code><span>Nina</span>
+              <p>Let’s cap the beta at 50 readers.</p>
+            </div>
+            <div class="quote">
+              <code>04</code><span>Sam</span>
+              <p>I’ll send the invites by Friday.</p>
+            </div>
+          </div>
+          <div class="slip">
+            <div class="folio">
+              <span
+                ><img
+                  width="21"
+                  height="21"
+                  src="/assets/img/mark.svg"
+                  alt=""
+                />
+                Decision</span
+              ><button id="source" aria-pressed="false">Show line 03</button>
+            </div>
+            <p>Limit the beta to 50 readers.</p>
+          </div>
+          <svg aria-hidden="true" class="stroke" viewBox="0 0 110 150">
             <path
-              pathLength="1"
-              d="M1 1H146V54H1ZM146 27H345M345 1H499V54H345ZM75 54V98H250V130M1 130H499V188H1ZM166 130V188M334 130V188"
+              d="M9 -19C116 -24 116 102 60 91C11 79 87 28 90 82Q91 116 30 137M46 119L27 138L56 143"
             />
-            <g text-anchor="middle">
-              <text x="74" y="33">FastAPI</text>
-              <text x="422" y="33">SQLite</text>
-              <text x="266" y="91">Ollama · localhost:11434</text>
-              <text x="83" y="165">Reader</text>
-              <text x="250" y="165">Analyst</text>
-              <text x="417" y="165">Tracker</text>
-            </g>
-            <circle cx="250" cy="130" r="6" />
           </svg>
         </div>
-        <article>
-          <h3>Local setup <button class="copy">Copy</button></h3>
-          <p>
-            From the project root on macOS or Linux, with Python 3.10+ and
-            Ollama running
-          </p>
-          <pre>
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-ollama pull mistral
-uvicorn backend.main:app</pre>
-          <p>
-            Open <code>http://localhost:8000</code>. Keep the default local
-            endpoint for private analysis. A remote model receives transcripts
-            only with your approval.
-          </p>
-        </article>
       </section>
-      <section class="dark final">
-        <h2 data-reveal>Your meetings.<br />Yours to keep.</h2>
-        <a class="btn hot" href="/app"
-          >Open Resolve <span class="arrow" aria-hidden="true">↗</span></a
+
+      <section id="demo" class="chapter">
+        <div class="heading">
+          <h2>From the room to the record.</h2>
+          <span id="network" role="status"></span>
+        </div>
+        <div class="spread">
+          <div class="leaf original">
+            <div class="folio">Launch review <code>Transcript</code></div>
+            <aside>
+              Look for the limit Nina sets and the date Sam promises.
+            </aside>
+            <p>Sam &nbsp; How many readers can we invite?</p>
+            <p>Leo &nbsp; We have space for fifty.</p>
+            <p>Nina &nbsp; Let’s cap the beta at 50 readers.</p>
+            <p>Sam &nbsp; I’ll send the invites by Friday.</p>
+            <p>Nina &nbsp; Who will check the signup form?</p>
+          </div>
+          <div class="leaf brief" aria-hidden="true">
+            <div class="folio">Launch review <code>Meeting brief</code></div>
+            <aside>One decision<br />One owner<br />One deadline</aside>
+            <h3>Summary</h3>
+            <p>
+              The team agreed on a small beta. Invitations go out this week.
+            </p>
+            <h3>Decisions</h3>
+            <p>Limit the beta to 50 readers.</p>
+            <h3>Action items</h3>
+            <p>Sam will send the invites by Friday.</p>
+          </div>
+        </div>
+        <div class="slider">
+          <button id="before">Transcript</button
+          ><input
+            id="reveal"
+            aria-label="Reveal meeting brief"
+            type="range"
+            min="0"
+            max="100"
+            value="0"
+          /><button id="run">Resolve sample</button>
+        </div>
+        <p class="fine" id="stage" aria-live="polite">
+          Drag to compare or run the bundled example. No server or model needed.
+        </p>
+      </section>
+      <section id="how" class="chapter">
+        <h2>Three readings of one meeting.</h2>
+        <svg
+          class="pipeline"
+          viewBox="0 0 900 54"
+          role="img"
+          aria-label="The Reader passes context to the Analyst, then the Tracker identifies commitments."
         >
+          <path d="M0 27H900" />
+          <path class="flow" d="M0 27H900" />
+          <g>
+            <circle cx="12" cy="27" r="9" />
+            <circle cx="321" cy="27" r="9" />
+            <circle cx="630" cy="27" r="9" />
+          </g>
+        </svg>
+        <div class="columns">
+          <div>
+            <h3>Reader</h3>
+            <p>Finds the speakers and what brought them together.</p>
+          </div>
+          <div>
+            <h3>Analyst</h3>
+            <p>
+              Distills the discussion into a short summary and a record of
+              decisions.
+            </p>
+          </div>
+          <div>
+            <h3>Tracker</h3>
+            <p>Finds commitments, who made them and when they’re due.</p>
+          </div>
+        </div>
+        <div class="columns samples">
+          <div>
+            <h3>Check a source</h3>
+            <button aria-expanded="false" aria-controls="citation">
+              See line 03
+            </button>
+            <p id="citation" hidden>
+              Nina said “Let’s cap the beta at 50 readers.”
+            </p>
+          </div>
+          <div>
+            <h3>Close the loop</h3>
+            <label
+              ><input type="checkbox" /><span>Send the invites</span></label
+            >
+          </div>
+          <div>
+            <h3>Take a copy</h3>
+            <button id="save">Download sample .md</button>
+          </div>
+        </div>
+      </section>
+      <section id="local" class="chapter">
+        <h2>100% local. Zero cloud.</h2>
+        <div class="trust">
+          <div>
+            <p>
+              Your transcript goes from this browser to Resolve on your
+              computer. A local Ollama model reads it. SQLite stores the text
+              and results in your database folder. Original uploads are
+              discarded.
+            </p>
+            <p>
+              No account, tracking or sync. Only export to a local receiver you
+              trust. Anyone with access to this machine may be able to read the
+              archive.
+            </p>
+            <a href="#demo">Disconnect from the internet and try the sample</a>
+          </div>
+          <div class="terminal">
+            <code>Browser → FastAPI → local Ollama ↳ SQLite</code>
+            <p>From the project folder, with Docker Compose installed</p>
+            <button class="command">
+              <code>docker compose up -d --build</code><span>Copy</span>
+            </button>
+            <p>
+              Open 127.0.0.1:8000/app. For analysis, run Ollama on the host with
+              a local model such as mistral. Download images and weights before
+              going offline.
+            </p>
+          </div>
+        </div>
+        <table>
+          <caption>
+            How the defaults compare
+          </caption>
+          <thead>
+            <tr>
+              <th>Choice</th>
+              <th>Resolve</th>
+              <th>Typical hosted tool</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>Privacy</th>
+              <td>Processed on your machine</td>
+              <td>Provider processes meeting data</td>
+            </tr>
+            <tr>
+              <th>Storage</th>
+              <td>You control the SQLite file</td>
+              <td>Provider storage under plan terms</td>
+            </tr>
+            <tr>
+              <th>Cost</th>
+              <td>Your hardware and power</td>
+              <td>Free tiers or subscriptions</td>
+            </tr>
+            <tr>
+              <th>Offline</th>
+              <td>Works after setup</td>
+              <td>Cloud processing needs a connection</td>
+            </tr>
+            <tr>
+              <th>Export</th>
+              <td>Local files and print</td>
+              <td>Formats and limits vary</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+      <section class="chapter faq" id="faq">
+        <h2>Before you start</h2>
+        <div>
+          <details>
+            <summary>Which models and hardware work?</summary>
+            <p>
+              Use an installed Ollama text model that follows JSON instructions.
+              Start with mistral. Memory needs depend on model size,
+              quantization and context. A CPU can run inference more slowly.
+              Without a model you can still save and review meetings.
+            </p>
+          </details>
+          <details>
+            <summary>Can I upload a recording?</summary>
+            <p>
+              Use a transcript. Paste text or import TXT, Markdown, DOCX, VTT or
+              SRT up to 2 MB. Resolve doesn’t record calls.
+            </p>
+          </details>
+          <details>
+            <summary>Where is my data?</summary>
+            <p>
+              Docker uses database/resolve.db by default. Use Settings for the
+              configured location. Stop Resolve before copying the database for
+              backup.
+            </p>
+          </details>
+          <details>
+            <summary>What can I export?</summary>
+            <p>
+              Save Markdown, plain text, CSV, JSON or a calendar file for dated
+              tasks. Print a brief to PDF with your browser.
+            </p>
+          </details>
+          <details>
+            <summary>How is this different from a cloud assistant?</summary>
+            <p>
+              You bring the transcript and operate the software. No meeting bot
+              joins your calls. You manage backups and decide when to share a
+              report.
+            </p>
+          </details>
+          <details id="license">
+            <summary>Is Resolve open source?</summary>
+            <p>
+              This checkout includes source code without a project license.
+              Check with the owner before redistributing it. The bundled fonts
+              have their own licenses.
+            </p>
+          </details>
+        </div>
       </section>
     </main>
-    <footer class="dark">
-      <div class="wrap">
-        <a class="logo" href="#top">Resolve</a
-        ><span>Runs on your machine. Stays on your machine.</span
-        ><a href="#demo">Demo</a><a href="#local">Setup</a
-        ><a href="/app">Open app ↗</a>
-      </div>
+    <footer class="wrap mast">
+      <a href="/" class="logo">Resolve</a><code>4.0.0</code
+      ><a href="/source">Repository guide</a><a href="#license">License</a
+      ><a href="/changelog">Changelog</a
+      ><button id="keys">Shortcuts <kbd>?</kbd></button>
     </footer>
-    <div id="cursor" aria-hidden="true"></div>
+    <dialog aria-labelledby="help">
+      <h2 id="help">Workspace shortcuts</h2>
+      <p>⌘ / Ctrl K &nbsp; Search and run commands</p>
+      <p>⌘ / Ctrl Enter &nbsp; Save and analyze</p>
+      <p>? &nbsp; Show shortcuts</p>
+      <p>Esc &nbsp; Close</p>
+      <form method="dialog"><button>Close</button></form>
+    </dialog>
   </body>
 </html>

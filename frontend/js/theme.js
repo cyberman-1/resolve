@@ -12,8 +12,7 @@ function preference(key, value) {
 function applyTheme(mode = preference("appearance") || "system") {
   const theme =
     mode === "system" ? (systemTheme.matches ? "dark" : "light") : mode;
-  // Only the interactive sample follows the workspace appearance on the home page.
-  const target = document.querySelector(".sheets") || document.documentElement;
+  const target = document.documentElement;
   target.dataset.theme = theme;
 }
 applyTheme();
