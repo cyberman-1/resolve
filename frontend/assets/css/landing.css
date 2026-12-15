@@ -59,7 +59,7 @@ button:not(.command):hover {
 h1 {
   font-size: var(--cover);
   line-height: 0.965;
-  letter-spacing: -0.062em;
+  letter-spacing: -0.04em;
   font-weight: 540;
   font-variation-settings:
     "opsz" 96,
@@ -159,7 +159,7 @@ figcaption span {
   bottom: 31.7%;
   left: 49%;
   right: 0;
-  padding: 0 0 12px;
+  padding: 0 0 8px;
   font: 460 clamp(19px, 1.88vw, 30px)/1.18 var(--display);
   letter-spacing: -0.028em;
   text-wrap: pretty;
@@ -172,7 +172,7 @@ figcaption span {
   content: "";
   position: absolute;
   bottom: 0;
-  left: 9%;
+  left: 8%;
   right: 7%;
   height: 1.5px;
   background: var(--ink);
@@ -234,6 +234,7 @@ footer {
   cursor: ew-resize;
 }
 .spread {
+  --share: 50%;
   display: grid;
   gap: var(--gap);
   grid-template-columns: 1fr calc(var(--share) - var(--gap) / 2);
@@ -245,6 +246,9 @@ footer {
 }
 .spread:has([hidden].original) {
   grid-template-columns: 1fr;
+}
+.spread.before .original {
+  border-color: var(--ink);
 }
 .spread h3 {
   border-bottom: 1px solid;
@@ -395,7 +399,7 @@ dialog::backdrop {
     aspect-ratio: 1.43;
   }
   .quote {
-    bottom: 34%;
+    bottom: 35%;
   }
   .gesture .proof-mark {
     bottom: 28%;
@@ -431,8 +435,12 @@ dialog::backdrop {
     height: 62px;
     gap: 8px;
   }
+  .mast :is(.logo, .status, .enter) {
+    flex: none;
+    white-space: nowrap;
+  }
   .mast .logo {
-    font-size: 26px;
+    font-size: 25px;
   }
   .mast #theme {
     width: 32px;
@@ -443,14 +451,14 @@ dialog::backdrop {
     padding: 0 10px;
   }
   .enter svg {
-    width: 16px;
+    display: none;
   }
   .hero {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    padding: 32px 0 12px;
-    gap: 24px;
+    padding: 24px 0 6px;
+    gap: 16px;
   }
   h1 {
     font-variation-settings:
@@ -458,7 +466,7 @@ dialog::backdrop {
       "SOFT" 35,
       "WONK" 1;
     line-height: 1.038;
-    letter-spacing: -0.052em;
+    letter-spacing: -0.039em;
   }
   .lead p {
     font-size: 16px;
@@ -485,14 +493,14 @@ dialog::backdrop {
     padding-bottom: 6px;
   }
   .gesture {
-    aspect-ratio: 2.38;
+    aspect-ratio: 2.65;
   }
   .thread {
-    width: 41%;
+    width: 37%;
     margin-left: -1%;
   }
   .quote {
-    left: 39%;
+    left: 36%;
     bottom: 32%;
     padding-bottom: 8px;
     font-size: clamp(18px, 4.5vw, 26px);
@@ -501,14 +509,14 @@ dialog::backdrop {
     margin-bottom: 4px;
   }
   .quote:after {
-    left: 1%;
+    left: 0;
   }
   .gesture .proof-mark {
     bottom: 24%;
     width: 8%;
   }
   .ruling {
-    padding: 0 0 12px;
+    padding: 0 0 8px;
   }
   .ruling .display {
     font-size: clamp(23px, 5.6vw, 32px);
@@ -528,7 +536,7 @@ dialog::backdrop {
     font-size: 12px;
   }
   .bar {
-    padding: 18px 0 8px;
+    padding: 12px 0 4px;
     flex-wrap: wrap;
     gap: 4px;
     justify-content: space-between;
@@ -550,6 +558,12 @@ dialog::backdrop {
   .split,
   .band ol {
     grid-template-columns: 1fr;
+  }
+  .spread .original {
+    border-top: 2px solid var(--ink);
+  }
+  .spread .brief {
+    border-top: 2px solid var(--mark);
   }
   .spread h3 {
     font-size: 23px;

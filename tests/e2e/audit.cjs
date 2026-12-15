@@ -14,7 +14,7 @@ async function shots() {
     ).json();
     assert.equal(settings.database, "/tmp/resolve-v3.db");
     await guard.close();
-    for (let width of [1280, 360, 768, 1920])
+    for (let width of [1280, 360, 768, 2560])
       for (let colorScheme of ["light", "dark"]) {
         const context = await b.newContext({
           viewport: { width, height: 900 },
@@ -29,6 +29,7 @@ async function shots() {
         });
         for (let view of [
           "site",
+          "design",
           "dashboard",
           "upload",
           "analyze",
@@ -53,9 +54,11 @@ async function shots() {
               root +
                 (view === "site"
                   ? "/"
-                  : "/app#/" + (view === "empty" ? "dashboard" : view)),
+                  : view === "design"
+                    ? "/design"
+                    : "/app#/" + (view === "empty" ? "dashboard" : view)),
             );
-            await p.waitForSelector("h1");
+            await p.waitForSelector(view === "empty" ? "#example" : "h1");
           }
           await p.evaluate(() => document.fonts.ready);
           await p.waitForTimeout(240);
@@ -69,10 +72,18 @@ async function shots() {
               let res = await p.request.get(await a.evaluate((el) => el.href));
               assert.equal(res.status(), 200, name);
             }
+          assert.equal(
+            await p.evaluate(
+              () => document.documentElement.scrollWidth - innerWidth,
+            ),
+            0,
+            name,
+          );
           if (width === 1280 || width === 360) {
-            await p.addScriptTag({
-              path: require.resolve("axe-core/axe.min.js"),
-            });
+            if (!(await p.evaluate(() => Boolean(window.axe))))
+              await p.addScriptTag({
+                path: require.resolve("axe-core/axe.min.js"),
+              });
             const result = await p.evaluate(async () => ({
               landmarks: document.querySelectorAll("nav,main,footer,header")
                 .length,
@@ -99,7 +110,7 @@ async function shots() {
           if (["site", "dashboard"].includes(view)) {
             await p.emulateMedia({ reducedMotion: "reduce" });
             await p.reload();
-            await p.waitForSelector("h1");
+            await p.waitForSelector(view === "empty" ? "#example" : "h1");
             await p.waitForTimeout(350);
             await p.screenshot({
               path: dir + "/" + name + "-reduced.jpg",
