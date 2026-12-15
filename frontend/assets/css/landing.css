@@ -91,6 +91,7 @@ h1 svg {
   gap: 10px;
 }
 .actions .primary {
+  min-width: 204px;
   font-size: 17px;
   min-height: 56px;
   padding-inline: 24px;
@@ -156,13 +157,17 @@ figcaption span {
 }
 .quote {
   position: absolute;
-  bottom: 31.7%;
+  bottom: 31.96%;
   left: 49%;
   right: 0;
   padding: 0 0 8px;
   font: 460 clamp(19px, 1.88vw, 30px)/1.18 var(--display);
   letter-spacing: -0.028em;
-  text-wrap: pretty;
+  text-wrap: balance;
+}
+.quote q {
+  display: block;
+  text-wrap: balance;
 }
 .quote .mono {
   color: var(--rust);
@@ -172,7 +177,7 @@ figcaption span {
   content: "";
   position: absolute;
   bottom: 0;
-  left: 8%;
+  left: 9.5%;
   right: 7%;
   height: 1.5px;
   background: var(--ink);
@@ -450,7 +455,7 @@ dialog::backdrop {
     gap: 4px;
     padding: 0 10px;
   }
-  .enter svg {
+  .enter :is([data-icon], svg) {
     display: none;
   }
   .hero {
@@ -481,6 +486,7 @@ dialog::backdrop {
     gap: 6px;
   }
   .actions .primary {
+    min-width: 162px;
     font-size: 15px;
     gap: 12px;
     min-height: 48px;
@@ -526,17 +532,18 @@ dialog::backdrop {
     justify-content: space-between;
   }
   .command {
-    gap: 8px;
+    gap: 5px;
   }
   .command code {
-    font-size: 11px;
+    font-size: 12px;
   }
   .setup a,
   .command span {
     font-size: 12px;
   }
   .bar {
-    padding: 12px 0 4px;
+    min-height: 0;
+    padding: 8px 0 2px;
     flex-wrap: wrap;
     gap: 4px;
     justify-content: space-between;
@@ -561,12 +568,15 @@ dialog::backdrop {
   }
   .spread .original {
     border-top: 2px solid var(--ink);
+    max-height: var(--excerpt, none);
+    overflow: auto;
   }
   .spread .brief {
     border-top: 2px solid var(--mark);
   }
   .spread h3 {
     font-size: 23px;
+    padding-bottom: 12px;
   }
   #lines p,
   #context p {

@@ -54,7 +54,15 @@ const slider = $("#reveal");
 function draw() {
   const v = Number(slider.value);
   $(".spread").style.setProperty("--share", 35 + 0.3 * v + "%");
-  $(".original").hidden = v === 100;
+  // On phones the spread is stacked. Let the reader shorten the excerpt
+  // to bring the ledger into view while keeping all lines scrollable.
+  const original = $(".original");
+  original.hidden = v === 100;
+  original.style.setProperty(
+    "--excerpt",
+    v <= 50 ? "none" : 100 + (100 - v) * 7 + "px",
+  );
+  if (v === 0) original.scrollTop = 0;
   $(".spread").classList.toggle("before", v === 0);
   slider.setAttribute(
     "aria-valuetext",
@@ -68,7 +76,7 @@ function draw() {
     v === 100
       ? "Sample complete. Check the source or mark an action done."
       : v === 0
-        ? "Original transcript. Select Show brief to see the reviewed sample."
+        ? "Original transcript alongside the reviewed sample."
         : "Reviewed sample · No model required";
 }
 slider.oninput = draw;

@@ -42,7 +42,7 @@ def status():
 def recover():
     with SessionLocal() as db:
         db.query(AnalysisJob).filter(AnalysisJob.state.in_(active)).update(
-            dict(state="failed", error="Server restarted. Retry analysis.")
+            {"state": "failed", "error": "Server restarted. Retry analysis."}
         )
         db.commit()
 

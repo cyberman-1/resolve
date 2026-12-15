@@ -151,7 +151,11 @@
           </div>
         </div>
         <div class="spread">
-          <section class="original">
+          <section
+            class="original"
+            aria-label="Launch review transcript"
+            tabindex="0"
+          >
             <h3>Raw transcript</h3>
             <div id="lines">
               <p><strong>Sam</strong>How many readers can we invite?</p>
@@ -220,7 +224,7 @@
         </ol>
       </section>
       <section id="privacy" class="band split">
-        <h2>Where your words stay</h2>
+        <h2 id="local">Where your words stay</h2>
         <div>
           <p class="summary">
             Your meetings live in a SQLite file on your machine. You can see its
@@ -282,11 +286,33 @@
             </p>
           </details>
           <details>
+            <summary>Which model should I use?</summary>
+            <p>
+              Resolve defaults to Mistral. Choose an installed local Ollama
+              model in Settings. Memory needs and analysis time depend on the
+              model and transcript length.
+            </p>
+          </details>
+          <details>
+            <summary>What can I take with me?</summary>
+            <p>
+              Download Markdown, text, CSV, JSON or a calendar file for dated
+              open actions. You can also print the brief or copy an email recap.
+            </p>
+          </details>
+          <details id="license">
+            <summary>Is there an open-source license?</summary>
+            <p>
+              The repository currently has no project license. The bundled fonts
+              have their own licenses.
+            </p>
+          </details>
+          <details>
             <summary>What can I import?</summary>
             <p>
-              Paste text or choose TXT, MD, DOCX, VTT or SRT up to 2 MB. Resolve
-              saves parsed text and subtitle cues. Keep the original file if you
-              need it.
+              Transcribe recordings first. Paste text or choose TXT, MD, DOCX,
+              VTT or SRT up to 2 MB. Resolve saves parsed text and subtitle
+              cues. Keep the original file if you need it.
             </p>
           </details>
           <details>
@@ -317,7 +343,7 @@
           width="28"
           height="28"
         />Resolve</a
-      ><a href="/changelog">Changelog</a
+      ><a href="#license">License</a><a href="/changelog">Changelog</a
       ><button id="keys">Shortcuts <kbd>?</kbd></button
       ><a href="/app">Open app</a>
     </footer>

@@ -32,7 +32,7 @@ export function tasks(
     ...new Set(items.map((a) => a.assignee || "Unassigned")),
   ].sort();
   root.innerHTML = `<div class="bar ${dashboard ? "" : "section-head"}"><h2>${dashboard ? "" : '<span aria-hidden="true">03</span>'}Action items</h2><div id="owners"></div></div><div id="task-tabs"></div><div class="rows"></div>`;
-  picker(
+  const selectOwner = picker(
     $("#owners", root),
     "Filter by owner",
     [["", "All owners"], ...owners.map((o) => [o, o])],
@@ -137,7 +137,7 @@ export function tasks(
     if (clear)
       clear.onclick = () => {
         owner = "";
-        $("#owners .options button", root).click();
+        selectOwner("");
         set("All");
         $("button", tabs).focus();
       };
@@ -212,13 +212,31 @@ export function dashboard(main, items) {
   const decisions = meetings.flatMap((m) =>
     (m.decisions || []).map((text, i) => ({ m, text, i })),
   );
-  const log = decisions.length
-    ? `<section class="timeline"><div class="bar"><h2>Decision log</h2><code>${decisions.length} entries</code></div>${decisions.map(({ m, text, i }) => `<a class="feed" href="${link(m.id)}/d${i}"><code>${shortDate(m.meeting_date)}</code><div class="grow">${esc(text)}<small>${esc(m.title)}</small></div></a>`).join("")}</section>`
+  const entries = decisions.map(
+    ({ m, text, i }) =>
+      `<a class="feed" href="${link(m.id)}/d${i}"><code>${shortDate(m.meeting_date)}</code><div class="grow">${esc(text)}<small>${esc(m.title)}</small></div></a>`,
+  );
+  const log = entries.length
+    ? `<section class="timeline">
+    <div class="bar"><h2>Decision log</h2>
+    ${entries.length > 2 ? `<button class="plain" aria-controls="older" aria-expanded="false">Show all ${entries.length}</button>` : ""}</div>
+    ${entries.slice(0, 2).join("")}<div id="older" hidden>${entries.slice(2).join("")}</div>
+    </section>`
     : "";
   main.innerHTML = `<header class="bar home"><div><h1>Dashboard</h1><div class="stats"></div></div>${newButton}</header>
  <div class="quick"><label>${icon("wave")}<input id="quick-file" type="file" accept=".vtt,.srt,.txt,.md,.docx" aria-label="Choose transcript"><span>Drop a transcript here <small>TXT MD DOCX VTT SRT · 2 MB max</small></span></label><button id="paste" aria-label="Paste text">${icon("paste")}Paste text</button></div>
  ${meetings.length ? `<div class="columns"><section id="tasks"></section><div class="stack">${feed("Ready to analyze", pending.slice(0, 4), true)}${log}${feed("Recent meetings", recent, false)}</div></div>` : '<section class="empty"><h2>Start with your first transcript</h2><p>Drop a file above or paste meeting notes to get started.</p><button id="example" class="primary">Open sample meeting</button><a href="#/upload/sample" class="secondary">Try a sample transcript</a></section>'}`;
   quickUpload();
+  const expand = $(".timeline button");
+  if (expand)
+    expand.onclick = () => {
+      const older = $("#older");
+      older.hidden = !older.hidden;
+      expand.setAttribute("aria-expanded", String(!older.hidden));
+      expand.textContent = older.hidden
+        ? "Show all " + entries.length
+        : "Show fewer";
+    };
   if ($("#example"))
     $("#example").onclick = async (e) => {
       e.currentTarget.disabled = true;
@@ -250,7 +268,7 @@ export function dashboard(main, items) {
     ]
       .map(
         ([text, n], i) =>
-          `<button class="${i === 1 && n ? "danger" : ""}"><code>${n}</code> ${text}</button>`,
+          `<button ${i < 2 && !meetings.length ? "disabled" : ""} class="${i === 1 && n ? "danger" : ""}"><code>${n}</code> ${text}</button>`,
       )
       .join("<span>·</span>");
     $(".stats button").setAttribute("aria-pressed", isOpen);

@@ -1205,8 +1205,13 @@ dialog .line + button {
     max-height: calc(100dvh - 360px);
   }
 }
+.timeline button {
+  padding-inline: 4px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 .timeline {
-  max-height: 320px;
+  max-height: 480px;
   scroll-padding-top: 58px;
   overflow: auto;
   scrollbar-width: thin;
@@ -1452,6 +1457,51 @@ article p:focus-visible {
 }
 #results .check {
   align-self: flex-start;
+}
+.specimens .fields {
+  margin-block: var(--s3);
+}
+.specimens .controls {
+  row-gap: 12px;
+}
+.specimens .controls > button {
+  padding-inline: 12px;
+}
+#model {
+  border: 1px solid var(--edge);
+  background: var(--sheet);
+  padding-inline: 12px;
+  max-width: 100%;
+}
+#toast:focus-within {
+  outline: 2px solid var(--ink);
+}
+#toast button:focus-visible {
+  outline-color: var(--paper);
+}
+#sidebar .status {
+  letter-spacing: 0;
+}
+#connection small {
+  font-weight: 500;
+}
+#connection .status {
+  flex-shrink: 0;
+}
+@media (max-width: 767px) {
+  #sidebar .status {
+    font-size: 10px;
+    padding: 4px;
+  }
+  #connection.muted small {
+    font-size: 11px;
+  }
+  .quick small {
+    font-size: 11px;
+  }
+  .stats {
+    gap: 5px;
+  }
 }
 .specimens > section + section {
   margin-top: var(--s5);

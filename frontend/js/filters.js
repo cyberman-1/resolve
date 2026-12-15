@@ -75,4 +75,5 @@ export function picker(root, label, choices, value, onChange, glyph) {
         onChange(key);
       }),
   );
+  return set;
 }

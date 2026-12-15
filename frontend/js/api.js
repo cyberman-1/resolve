@@ -53,7 +53,11 @@ export function toast(message, undo) {
     el.append(b);
   }
   clearTimeout(timer);
-  timer = setTimeout(() => (el.hidden = true), 5500);
+  const dismiss = () => {
+    if (!el.matches(":focus-within, :hover")) el.hidden = true;
+    else timer = setTimeout(dismiss, 1000);
+  };
+  timer = setTimeout(dismiss, 5500);
 }
 export function dialog(title, html) {
   const d = $("dialog");
