@@ -22,6 +22,15 @@ const url = process.argv[2] || "http://127.0.0.1:8000";
       });
       await p.goto(url);
       await p.evaluate(() => document.fonts.ready);
+      const spread = p.locator(".spread");
+      const offset = () =>
+        spread.evaluate((e) => e.scrollLeft / (e.scrollWidth - e.clientWidth));
+      assert.equal(await offset(), 0);
+      assert.equal(await spread.locator("section").count(), 2);
+      assert.equal(
+        await spread.evaluate((e) => e.firstElementChild.clientWidth),
+        await spread.evaluate((e) => e.clientWidth),
+      );
       await p.click("#source");
       assert.equal(await p.getAttribute("#source", "aria-pressed"), "true");
       await p.click(".installation .command");
@@ -37,6 +46,7 @@ const url = process.argv[2] || "http://127.0.0.1:8000";
       await p.waitForSelector('#network:text("Network off")');
       await p.click("#run");
       await p.waitForSelector('#stage:text("Sample complete")');
+      assert.ok((await offset()) > 0.99);
       await p.focus("#reveal");
       await p.keyboard.press("Home");
       assert.equal(await p.inputValue("#reveal"), "0");

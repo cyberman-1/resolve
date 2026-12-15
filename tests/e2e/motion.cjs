@@ -6,7 +6,7 @@ const assert = require("node:assert/strict");
 const base = "http://127.0.0.1:8712";
 const pass = process.argv[2];
 assert.match(pass, /^[1-9]\d*$/);
-const dir = "review/motion/pass-" + pass;
+const dir = "review/edition-" + pass + "/motion";
 fs.mkdirSync(dir, { recursive: true });
 const rows = [];
 async function capture(p, name, clip, frames, step) {
@@ -84,6 +84,7 @@ async function checks(b, reduce) {
   await p.mouse.up();
   assert.ok(Math.abs(+(await p.inputValue("#reveal")) - 50) < 3);
   await p.locator("#privacy").scrollIntoViewIfNeeded();
+  assert.equal(await p.locator(".machine.offline").count(), 0);
   await p.context().setOffline(true);
   await p.waitForSelector(".machine.offline");
   await p.click("#run");
@@ -145,7 +146,32 @@ async function checks(b, reduce) {
     };
     await go("/");
     const box = (sel) => p.locator(sel).first().boundingBox();
-    await capture(p, "proof", await box("#proof"), [2, 16, 33, 60]);
+    const proof = await box("#proof");
+    await capture(p, "proof", { ...proof, x: 0, width: 1280 }, [2, 16, 33, 60]);
+    const stamp = await box(".imprint");
+    // Crop the original 60 Hz frames. Finished animations can drop out of
+    // getAnimations() and cannot reliably be sought a second time.
+    const stampFile = dir + "/stamp.png";
+    execFileSync("magick", [
+      ...[38, 43, 48, 58].map((frame) => dir + "/proof-" + frame + ".jpg"),
+      "-crop",
+      "230x100+" +
+        Math.floor(stamp.x - 18) +
+        "+" +
+        Math.floor(stamp.y - proof.y - 34),
+      "+repage",
+      "-resize",
+      "324x174",
+      "-background",
+      "#353532",
+      "-gravity",
+      "center",
+      "-extent",
+      "324x174",
+      "+append",
+      stampFile,
+    ]);
+    rows.push(stampFile);
     const how = await box("#how");
     await capture(
       p,
@@ -153,7 +179,10 @@ async function checks(b, reduce) {
       { x: how.x, y: 0, width: how.width, height: 900 },
       [0, 10, 20, 30],
       async (v) => {
-        await p.evaluate((y) => scrollTo(0, y), how.y - 610 + v * 600);
+        await p.evaluate(
+          (y) => scrollTo(0, y),
+          how.y - 460 + v * (how.height - 40),
+        );
       },
     );
     await p
@@ -297,12 +326,7 @@ async function checks(b, reduce) {
         [0, 2, 6, 20],
       );
       await p.evaluate(() => scrollTo(0, 0));
-      await capture(
-        p,
-        "count",
-        { x: 60, y: 150, width: 400, height: 108 },
-        [0, 1, 4, 12],
-      );
+      await capture(p, "count", await box(".stats"), [0, 1, 4, 12]);
     } finally {
       await p.request.delete(base + "/api/meetings/" + sample.id);
     }
@@ -312,6 +336,14 @@ async function checks(b, reduce) {
       "#353532",
       "-append",
       dir + "/sheet.jpg",
+    ]);
+    execFileSync("magick", [
+      dir + "/../static.jpg",
+      dir + "/sheet.jpg",
+      "-resize",
+      "1500",
+      "-append",
+      dir + "/../sheet.jpg",
     ]);
     await p.close();
     for (const reduced of [false, true]) await checks(b, reduced);

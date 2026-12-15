@@ -40,3 +40,7 @@ node tests/e2e/motion-trace.cjs
 ```
 
 The first script pauses playback and seeks Web Animations at 1000/60 ms intervals. For input-driven shots it advances scroll position or range value once per frame. ffmpeg samples four frames per sequence and ImageMagick assembles one sheet. The script creates a disposable sample to exercise save and completion, then removes it. It also runs live 4× CPU checks in both motion modes. The second script records real unpaused CDP traces and browser performance entries without taking screenshots. Both require port 8712 and the disposable database. All output under review/motion stays ignored.
+
+## Revised Phase 3 comparison
+
+From the root, with the same isolated server, test dependencies and browser path as above, run `sh tests/e2e/edition.sh 3`. Change the number for each pass. The runner uses the project virtual environment for pytest. It combines static stills from edition.cjs and motion.cjs in `review/edition-3/sheet.jpg`, then runs state, landing, review, workspace, axe and Lighthouse checks. Standalone motion runs now need a matching static set first. Keep all output directories untracked. Workspace intercepts API calls and can overlap the accessibility scans. Performance runs wait for both. Inspect the actual numbers, since a successful Lighthouse invocation only means it produced reports.

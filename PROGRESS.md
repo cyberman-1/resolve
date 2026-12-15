@@ -40,3 +40,5 @@ Run `/new` before Phase 4. Repeat verification, including fast route changes, ca
 ## Phase 3 revision · 2026-12-15
 
 The [difference audit](review/difference-audit.md) scores the previous composition 2/10 against v1. Retire the split hero and side-by-side demo. Build a full-width printed cover and working source gutter, inspect three passes and measure again before Phase 4.
+
+The printed cover, single-record reveal, scroll spine, ink privacy band and dated ledger are implemented. [Review one](review/pass-1.md) found a clipped counter, tight phone lettering and a disconnected draw-on path. Next, check the corrections and the moment of stamp impact.

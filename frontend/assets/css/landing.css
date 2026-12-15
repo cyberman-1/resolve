@@ -230,10 +230,12 @@ h1 span:first-child {
 }
 .quote q,
 .ruling .display {
-  font: 470 clamp(24px, 3cqw, 48px)/1.12 var(--display);
+  font: 470 clamp(20px, 3cqw, 48px)/1.12 var(--display);
   letter-spacing: -0.04em;
 }
 .quote q {
+  display: inline-block;
+  text-wrap: balance;
   position: relative;
 }
 .quote q:after {
@@ -411,6 +413,9 @@ footer {
   stroke: var(--mark);
   stroke-width: 2;
   fill: none;
+}
+.spine path {
+  vector-effect: non-scaling-stroke;
 }
 .band ol {
   list-style: none;
@@ -601,15 +606,16 @@ dialog::backdrop {
     margin-bottom: 6cqw;
   }
   h1 span:first-child b {
+    padding-top: 2cqw;
     text-align: right;
   }
   .thread {
     width: 36%;
     left: 0;
-    top: 12cqw;
+    top: 14cqw;
   }
   .stroke {
-    top: 36.96cqw;
+    top: 38.96cqw;
     left: 36%;
     width: 62%;
     height: 36.2cqw;
@@ -619,11 +625,12 @@ dialog::backdrop {
   }
   .stroke .turn {
     display: block;
-    stroke-width: 2;
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
   }
   .lockup .proof-mark {
     width: 32%;
-    top: 58cqw;
+    top: 60cqw;
     right: 6%;
   }
   .lead,
@@ -751,7 +758,7 @@ dialog::backdrop {
 .record:has(button:is(:hover, :focus-visible)) {
   background: var(--highlight);
 }
-#proof:has(.ruling :is(:hover, :focus-visible)) .quote:after {
+#proof:has(.ruling :is(:hover, :focus-visible)) .quote q:after {
   background: var(--mark);
 }
 #stage {
@@ -796,7 +803,6 @@ dialog::backdrop {
 }
 .plate {
   display: block;
-
   width: 100%;
   fill: none;
   stroke: currentColor;
@@ -899,7 +905,7 @@ dialog::backdrop {
   .stroke path {
     animation: write var(--underline) var(--out) var(--underline) backwards;
   }
-  .quote:after {
+  .quote q:after {
     transform-origin: left;
     animation: rule-in var(--underline) var(--out) var(--underline) backwards;
   }
