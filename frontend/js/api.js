@@ -1,3 +1,4 @@
+import { feedback } from "../assets/js/motion.js";
 import { icon } from "../assets/js/icons.js";
 export { icon };
 export async function api(path, method = "GET", data) {
@@ -42,6 +43,10 @@ let timer;
 export function toast(message, undo) {
   const el = $("#toast");
   el.hidden = false;
+  feedback(el, [
+    { transform: "translateY(8px)", opacity: 0.4 },
+    { transform: "none", opacity: 1 },
+  ]);
   el.textContent = message;
   if (undo) {
     let b = document.createElement("button");

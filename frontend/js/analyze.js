@@ -79,6 +79,7 @@ export function analyze(main, id) {
   const run = $("#run");
   let running = state.started === m.id;
   state.started = null;
+  let lastEntry;
   function update() {
     const job = state.jobs.find((j) => j.meeting_id === m.id);
     if (running && job?.state === "complete") {
@@ -103,21 +104,24 @@ export function analyze(main, id) {
             ? "Analysis failed"
             : "";
     $("#announcer").textContent = status;
-    $("#steps").innerHTML = names
-      .map((name, i) => {
-        const done =
-          job?.state === "complete" || (!job && m.has_summary) || i < at;
-        const current = i === at && running;
-        const detail = done
-          ? "Complete"
-          : current
-            ? "Part " + esc(job.progress)
-            : failed && i === at
-              ? "Failed"
-              : ["Read transcript", "Find decisions", "Assign tasks"][i];
-        return `<div class="step ${done ? "success" : current ? "selected" : ""}" ${current ? 'aria-current="step"' : ""}><b>${done ? icon("check") : i + 1}</b><div>${name}<small>${detail}</small></div></div>`;
-      })
-      .join("");
+    if (lastEntry !== status) {
+      $("#steps").innerHTML = names
+        .map((name, i) => {
+          const done =
+            job?.state === "complete" || (!job && m.has_summary) || i < at;
+          const current = i === at && running;
+          const detail = done
+            ? "Complete"
+            : current
+              ? "Part " + esc(job.progress)
+              : failed && i === at
+                ? "Failed"
+                : ["Read transcript", "Find decisions", "Assign tasks"][i];
+          return `<div class="step ${done ? "success" : current ? "selected" : ""}" ${current ? 'aria-current="step"' : ""}><b>${done ? icon("check") : i + 1}</b><div>${name}<small>${detail}</small></div></div>`;
+        })
+        .join("");
+      lastEntry = status;
+    }
     $("#analysis-note").innerHTML = failed
       ? `<p role="alert" class="danger">Analysis stopped. <code>${esc(job.error)}</code></p>`
       : running

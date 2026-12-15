@@ -1,3 +1,4 @@
+import { rememberRows, feedback } from "../assets/js/motion.js";
 import { controls } from "./review.js";
 import { checkbox } from "../assets/js/ledger.js";
 import {
@@ -73,6 +74,8 @@ export function tasks(
     }
     if (!root.isConnected) return;
     render();
+    if (done && a.status === next)
+      $("#a" + a.id + " .check", root)?.classList.add("written");
     changed();
     const nextBox =
       $("#a" + a.id + " input", root) ||
@@ -83,6 +86,7 @@ export function tasks(
   }
   function render() {
     const rows = $(".rows", root);
+    const move = rememberRows(rows);
     const date = today();
     const visible = items
       .filter(
@@ -133,6 +137,7 @@ export function tasks(
       (items.length
         ? '<div class="empty">No matching actions. <button class="secondary">Clear filters</button></div>'
         : '<p class="empty">No actions recorded yet.</p>');
+    move();
     const clear = $(".empty button", rows);
     if (clear)
       clear.onclick = () => {
@@ -203,7 +208,7 @@ export function dashboard(main, items) {
        (
          m,
        ) => `<a class="feed" href="${wait ? "#/analyze/" + m.id : link(m.id)}">
- ${wait ? icon("wave") : icon("Meetings")}<div class="grow">${esc(m.title)}<small>${wait ? m.word_count + " words" : `<span data-open-count="${m.id}"></span>`}</small></div>
+ ${wait ? icon("wave") : icon("Meetings")}<div class="grow"><strong class="meeting-name">${esc(m.title)}</strong><small>${wait ? m.word_count + " words" : `<span data-open-count="${m.id}"></span>`}</small></div>
  ${wait ? `<span class="run">${icon("Analyze")}Analyze</span>` : `<code>${shortDate(m.meeting_date)}</code>`}</a>`,
      )
      .join("") ||
@@ -260,6 +265,7 @@ export function dashboard(main, items) {
         : "No open actions";
     }
     const isOpen = $(".stats button")?.getAttribute("aria-pressed") === "true";
+    const counters = [...document.querySelectorAll(".stats code")];
     $(".stats").innerHTML = [
       ["open", items.filter((a) => a.status === "pending").length],
       ["overdue", items.filter(late).length],
@@ -272,6 +278,15 @@ export function dashboard(main, items) {
       )
       .join("<span>·</span>");
     $(".stats button").setAttribute("aria-pressed", isOpen);
+    document.querySelectorAll(".stats code").forEach((number, i) => {
+      const old = counters[i]?.textContent;
+      if (old == null || old === number.textContent) return;
+      const direction = Number(old) < Number(number.textContent) ? 1 : -1;
+      feedback(number, [
+        { transform: `translateY(${direction * 90}%)`, opacity: 0.2 },
+        { transform: "none", opacity: 1 },
+      ]);
+    });
     $(".stats")
       .querySelectorAll("button")
       .forEach(

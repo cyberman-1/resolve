@@ -75,6 +75,7 @@
   cursor: pointer;
 }
 .check svg {
+  pointer-events: none;
   width: 22px;
   height: 22px;
   overflow: visible;
@@ -263,7 +264,11 @@ th:first-child {
     clip-path: polygon(-15% 0, 100% 0, 100% 100%, 0 100%);
   }
 }
-::view-transition {
+::view-transition,
+::view-transition-group(*),
+::view-transition-image-pair(*),
+::view-transition-new(*),
+::view-transition-old(*) {
   pointer-events: none;
 }
 ::view-transition-group(*) {

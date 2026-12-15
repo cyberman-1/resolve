@@ -1560,3 +1560,105 @@ article p:focus-visible {
     break-inside: avoid;
   }
 }
+
+.meeting-name {
+  display: inline-block;
+  font-weight: inherit;
+}
+::view-transition-group(meeting-title) {
+  animation-duration: var(--underline);
+  animation-timing-function: var(--out);
+}
+::view-transition-old(meeting-title),
+::view-transition-new(meeting-title) {
+  height: 100%;
+  object-fit: contain;
+  object-position: left;
+}
+.stats code {
+  display: inline-block;
+}
+.stats button {
+  overflow: clip;
+}
+#dialog:has(#matches) {
+  margin-block: min(10dvh, 80px) auto;
+}
+#matches button {
+  display: block;
+  text-align: left;
+}
+#toast {
+  border-inline-start: 4px solid var(--signal);
+}
+.empty:before,
+#dialog:has(#matches):before,
+#toast:before,
+.step.selected:before,
+.confirmed:after,
+.skeleton:after {
+  content: "";
+  display: block;
+  background: var(--mark);
+  height: 2px;
+  transform-origin: left;
+}
+.empty:before {
+  width: 36px;
+  margin-bottom: 10px;
+}
+.step.selected,
+.confirmed {
+  position: relative;
+}
+.step.selected {
+  box-shadow: none;
+}
+.step.selected:before,
+.confirmed:after,
+.skeleton:after,
+#dialog:has(#matches):before,
+#toast:before {
+  position: absolute;
+  inset: 0 0 auto;
+  background: var(--signal);
+}
+.confirmed:after {
+  inset: auto 8px 2px;
+  background: var(--mark);
+}
+#toast:before {
+  width: 30px;
+}
+.skeleton:before {
+  clip-path: polygon(
+    0 0,
+    65% 0,
+    65% 15%,
+    100% 15%,
+    100% 47%,
+    86% 47%,
+    86% 64%,
+    94% 64%,
+    94% 80%,
+    48% 80%,
+    48% 100%,
+    0 100%
+  );
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-keys]) :is(.empty, .step.selected, #toast):before,
+  html:not([data-keys]) :is(.confirmed, .skeleton):after {
+    animation: rule-in var(--underline) var(--out);
+  }
+  #dialog[open]:has(#matches):before {
+    animation: rule-in var(--underline) var(--settle);
+  }
+  html:not([data-keys]) .confirmed .proof-mark {
+    animation: settle var(--underline) var(--settle) var(--check-delay)
+      backwards;
+  }
+  html:not([data-keys]) .written path {
+    animation: write var(--fast) var(--out);
+  }
+}

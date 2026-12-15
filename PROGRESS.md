@@ -27,3 +27,7 @@ Completed the static rebuild on `v3-art-direction`. See the [plan](review/phase2
 ## Phase 3 handoff
 
 Run `/new` before animation. Read the thesis and preserve the static final state. The thread, underline, verified check and entry live in `frontend/assets/img/proof.svg`. The timing and spring tokens are reserved for Phase 3. Keep focus and keyboard feedback immediate, honor reduced motion and recheck the layout and interaction suites after motion work. The launch film stays in Phase 5.
+
+## Phase 3 · 2026-12-15
+
+Implemented native motion on the landing page and in the workspace. First deterministic capture and 4× CPU checks completed. The workspace suite caught hover intercepting a check input. The decorative SVG now ignores pointer events and the desktop and phone rerun passed. Next, refine the archive sort and offline drawing, inspect two more sheets and measure instrumented runs.

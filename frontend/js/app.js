@@ -1,3 +1,4 @@
+import { changeView, switchTheme } from "../assets/js/motion.js";
 import {
   $,
   api,
@@ -26,9 +27,9 @@ $("nav").innerHTML = pages
 $("#search").insertAdjacentHTML("afterbegin", icon("search"));
 $("#theme").insertAdjacentHTML("afterbegin", icon("moon") + icon("sun"));
 function theme(value) {
-  window.preference("appearance", value);
-  window.applyTheme(value);
-  if ($("#mode")) appearance();
+  switchTheme(value, () => {
+    if ($("#mode")) appearance();
+  });
 }
 $("#theme").onclick = () =>
   theme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
@@ -142,10 +143,16 @@ async function route() {
     .forEach((a) =>
       a.setAttribute("aria-current", a.hash === "#/" + page ? "page" : "false"),
     );
-  main.innerHTML =
-    '<div class="skeleton" role="status" aria-label="Loading"></div>';
-  main.focus({ preventScroll: true });
-  window.scrollTo(0, 0);
+  // Never hold a transition snapshot open while waiting for the network.
+  const loading = () => {
+    if (current !== version) return;
+    main.innerHTML =
+      '<div class="skeleton" role="status" aria-label="Loading"></div>';
+    main.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  };
+  const timer = setTimeout(loading, 180);
+  if (!main.children.length) loading();
   try {
     const [list, jobs, data] = await Promise.all([
       api("meetings/history"),
@@ -158,32 +165,62 @@ async function route() {
       page === "dashboard" || (page === "meetings" && !id) ? null : initial,
     ]);
     if (current !== version) return;
-    state.meetings = list.sort((a, b) =>
-      b.meeting_date.localeCompare(a.meeting_date),
-    );
-    state.jobs = jobs;
-    trackJobs(jobs);
-    $("#pending").textContent = list.filter((m) => !m.has_summary).length || "";
-    switch (page) {
-      case "dashboard":
-        dashboard(main, data);
-        break;
-      case "upload":
-        upload(main, id);
-        break;
-      case "analyze":
-        update = analyze(main, id);
-        break;
-      case "meetings":
-        id ? meeting(main, data, target) : historyPage(main);
-        break;
-      case "settings":
-        settings();
-        break;
-      default:
-        location.hash = "/dashboard";
-    }
+    clearTimeout(timer);
+    const entering = page === "meetings" && id && !target;
+    const previous = $(".meeting-head h1");
+    const returning = page === "meetings" && !id && previous;
+    const oldTitle = entering
+      ? main.querySelector(`a[href="#/meetings/${Number(id)}"] .meeting-name`)
+      : returning
+        ? previous
+        : null;
+    const key = returning ? previous.dataset.meeting : Number(id);
+    const shared =
+      oldTitle &&
+      oldTitle.getBoundingClientRect().bottom > 0 &&
+      oldTitle.getBoundingClientRect().top < innerHeight;
+    if (shared) oldTitle.style.viewTransitionName = "meeting-title";
+    const paint = () => {
+      if (current !== version) return;
+      main.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+      state.meetings = list.sort((a, b) =>
+        b.meeting_date.localeCompare(a.meeting_date),
+      );
+      state.jobs = jobs;
+      trackJobs(jobs);
+      $("#pending").textContent =
+        list.filter((m) => !m.has_summary).length || "";
+      switch (page) {
+        case "dashboard":
+          dashboard(main, data);
+          break;
+        case "upload":
+          upload(main, id);
+          break;
+        case "analyze":
+          update = analyze(main, id);
+          break;
+        case "meetings":
+          id ? meeting(main, data, target) : historyPage(main);
+          break;
+        case "settings":
+          settings();
+          break;
+        default:
+          location.hash = "/dashboard";
+      }
+      if (shared) {
+        const nextTitle = entering
+          ? $(".meeting-head h1")
+          : main.querySelector(`a[href="#/meetings/${key}"] .meeting-name`);
+        if (nextTitle) nextTitle.style.viewTransitionName = "meeting-title";
+      }
+    };
+    if (shared) await changeView("route", paint);
+    else paint();
   } catch (e) {
+    clearTimeout(timer);
     if (current !== version) return;
     main.innerHTML = `<section class="empty"><h1>Couldn’t load this view</h1><p role="alert"><code>${esc(e.message)}</code></p><button class="primary">Retry</button><a href="#/meetings">Meeting archive</a></section>`;
     $("button", main).onclick = route;

@@ -1,3 +1,4 @@
+import { feedback } from "../assets/js/motion.js";
 import { $, api, esc, icon, header, today, state, toast, link } from "./api.js";
 import { start } from "./analyze.js";
 export function upload(main, sample) {
@@ -50,6 +51,15 @@ export function upload(main, sample) {
       return;
     }
     error.textContent = "";
+    feedback(
+      $("svg", zone),
+      [
+        { transform: "translateY(-15px)" },
+        { transform: "translateY(3px) scaleY(.87)", offset: 0.46 },
+        { transform: "none" },
+      ],
+      "--underline",
+    );
     if (!title.value)
       title.value = f.name.replace(/\.[^.]+$/, "").slice(0, 200);
     if (/\.docx$/i.test(f.name)) {

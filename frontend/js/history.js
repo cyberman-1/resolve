@@ -1,3 +1,4 @@
+import { rememberRows } from "../assets/js/motion.js";
 import { $, esc, day, icon, header, state, newButton, link } from "./api.js";
 import { picker } from "./filters.js";
 export function historyPage(main) {
@@ -52,14 +53,16 @@ export function historyPage(main) {
           ? a.title.localeCompare(b.title)
           : b.pending_actions - a.pending_actions,
     );
+    const move = rememberRows($("#list"));
     $("#list").innerHTML =
       list
         .map(
           (m) =>
-            `<div class="line history"><a class="grow" href="${link(m.id)}">${icon("Meetings")} ${esc(m.title)}<small>${day(m.meeting_date)} · ${m.word_count} words</small></a>${m.has_summary ? `<span>${m.pending_actions} open</span><span class="success">Analyzed</span>` : `<a class="badge" href="#/analyze/${m.id}">Pending</a>`}</div>`,
+            `<div class="line history" id="meeting-${m.id}"><a class="grow" href="${link(m.id)}">${icon("Meetings")} <strong class="meeting-name">${esc(m.title)}</strong><small>${day(m.meeting_date)} · ${m.word_count} words</small></a>${m.has_summary ? `<span>${m.pending_actions} open</span><span class="success">Analyzed</span>` : `<a class="badge" href="#/analyze/${m.id}">Pending</a>`}</div>`,
         )
         .join("") ||
       '<p class="empty">No meetings found. Clear filters or add a transcript.</p>';
+    move();
   }
   input.oninput = render;
   render();

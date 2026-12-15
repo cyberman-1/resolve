@@ -82,7 +82,7 @@ export function meeting(main, m, target) {
       <div class="controls">${s ? '<button id="print">Print brief</button>' : ""}<button id="toggle" aria-controls="transcript">Transcript</button><button id="more" aria-label="Meeting options">•••</button></div>
     </div>
     <div class="bar">
-      <div class="grow"><h1>${esc(m.title)}</h1>
+      <div class="grow"><h1 data-meeting="${m.id}">${esc(m.title)}</h1>
         <p class="details"><span>${icon("calendar")}${day(m.meeting_date)}</span>${m.participants ? `<span>${icon("person")}${esc(m.participants)}</span>` : ""} <code>${m.word_count} words</code></p>
       </div>
       ${s ? exportsFor(m) : ""}
@@ -224,6 +224,10 @@ export function meeting(main, m, target) {
     if (edit)
       editRecord(m, edit, lines, (updated) => {
         meeting(main, updated, edit);
+        const proof = document
+          .getElementById(edit)
+          ?.querySelector("[data-line]:has(.proof-mark)");
+        proof?.classList.add("confirmed");
         document
           .getElementById(edit)
           ?.scrollIntoView({ block: "center", behavior: "instant" });

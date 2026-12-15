@@ -1,3 +1,4 @@
+import { feedback } from "../assets/js/motion.js";
 import { $, api, icon, dialog, esc, link } from "./api.js";
 export const pages = ["Dashboard", "Upload", "Analyze", "Meetings", "Settings"];
 export function palette(base = "") {
@@ -11,6 +12,12 @@ export function palette(base = "") {
     links = [],
     seq = 0;
   input.focus();
+  feedback(
+    d,
+    [{ transform: "translateY(-10px) scale(.99)" }, { transform: "none" }],
+    "--underline",
+    "--settle",
+  );
   async function find() {
     links = [];
     const id = ++seq,
@@ -38,11 +45,17 @@ export function palette(base = "") {
     ].filter(([name]) => name.toLowerCase().includes(q.toLowerCase()));
     matches.innerHTML =
       commands
-        .map(([name], i) => `<button data-command="${i}">${esc(name)}</button>`)
+        .map(
+          ([name], i) =>
+            `<button data-command="${i}">${highlight(name)}</button>`,
+        )
         .join("") +
       pages
         .filter((p) => p.toLowerCase().includes(q.toLowerCase()))
-        .map((p) => `<a href="${base}#/${p.toLowerCase()}">${icon(p)}${p}</a>`)
+        .map(
+          (p) =>
+            `<a href="${base}#/${p.toLowerCase()}">${icon(p)}<span>${highlight(p)}</span></a>`,
+        )
         .join("") +
       Object.entries(groups)
         .map(([type, items]) =>
@@ -51,7 +64,7 @@ export function palette(base = "") {
               items
                 .map(
                   (x) =>
-                    `<a href="${base}${link(x.id)}${x.target ? "/" + x.target : ""}"><div>${highlight(x.title)}<small>${esc(x.meeting)}</small></div></a>`,
+                    `<a href="${base}${link(x.id)}${x.target ? "/" + x.target : ""}"><div>${highlight(x.title)}<small>${highlight(x.meeting || "")}</small></div></a>`,
                 )
                 .join("")
             : "",

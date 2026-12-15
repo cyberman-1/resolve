@@ -1,0 +1,253 @@
+// Deterministic contact sheets. The separate performance run never takes screenshots.
+const { chromium } = require("playwright");
+const { execFileSync } = require("node:child_process");
+const fs = require("node:fs");
+const assert = require("node:assert/strict");
+const base = "http://127.0.0.1:8712";
+const pass = process.argv[2];
+assert.match(pass, /^[1-9]\d*$/);
+const dir = "review/motion/pass-" + pass;
+fs.mkdirSync(dir, { recursive: true });
+const rows = [];
+async function capture(p, name, clip, frames, step) {
+  console.log(name, frames);
+  const prefix = dir + "/" + name;
+  for (let i = 0; i <= frames.at(-1); i++) {
+    if (step) await step(i / frames.at(-1));
+    else
+      await p.evaluate(
+        (ms) => {
+          for (const a of document.getAnimations()) {
+            if (a.timeline !== document.timeline) continue;
+            a.pause();
+            a.currentTime = ms;
+          }
+        },
+        (i * 1000) / 60,
+      );
+    await p.screenshot({ clip, path: prefix + "-" + i + ".jpg", quality: 90 });
+  }
+  execFileSync("ffmpeg", [
+    "-loglevel",
+    "error",
+    "-y",
+    "-framerate",
+    "60",
+    "-i",
+    prefix + "-%d.jpg",
+    "-vf",
+    "select='" +
+      frames.map((f) => "eq(n," + f + ")").join("+") +
+      "',scale=324:174:force_original_aspect_ratio=decrease,pad=324:174:(ow-iw)/2:(oh-ih)/2:color=0x353532,tile=4x1:padding=2",
+    "-frames:v",
+    "1",
+    prefix + ".png",
+  ]);
+  rows.push(prefix + ".png");
+}
+async function checks(b, reduce) {
+  const p = await b.newPage({
+    viewport: { width: 1280, height: 900 },
+    reducedMotion: reduce ? "reduce" : "no-preference",
+  });
+  const c = await p.context().newCDPSession(p);
+  await c.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  const errors = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  p.setDefaultTimeout(6000);
+  await p.goto(base);
+  await p.waitForSelector("#phrase");
+  await p.hover("#phrase");
+  assert.notEqual(
+    await p
+      .locator(".quote q")
+      .evaluate((e) => getComputedStyle(e).backgroundColor),
+    "rgba(0, 0, 0, 0)",
+  );
+  await p.focus("#phrase");
+  await p.keyboard.press("Enter");
+  await p.waitForSelector("#context");
+  await p.click("#phrase");
+  await p.focus("#reveal");
+  for (const [key, value] of [
+    ["Home", 0],
+    ["End", 100],
+    ["ArrowLeft", 99],
+  ]) {
+    await p.keyboard.press(key);
+    assert.equal(await p.inputValue("#reveal"), String(value));
+  }
+  const grip = await p.locator("#reveal").boundingBox();
+  await p.mouse.move(grip.x + grip.width - 12, grip.y + 20);
+  await p.mouse.down();
+  await p.mouse.move(grip.x + grip.width / 2, grip.y + 20, { steps: 12 });
+  await p.mouse.up();
+  assert.ok(Math.abs(+(await p.inputValue("#reveal")) - 50) < 3);
+  await p.locator("#privacy").scrollIntoViewIfNeeded();
+  await p.context().setOffline(true);
+  await p.waitForSelector(".machine.offline");
+  await p.click("#run");
+  await p.click(".record button");
+  await p.waitForSelector("#citation");
+  await p.click(".samples input");
+  const calm = async () =>
+    assert.deepEqual(
+      await p.evaluate(() =>
+        document
+          .getAnimations()
+          .filter((a) => a.playState === "running")
+          .map((a) => a.animationName || a.id),
+      ),
+      [],
+    );
+  if (reduce) await calm();
+  await p.context().setOffline(false);
+  await p.goto(base + "/app#/meetings");
+  await p.waitForSelector(".history a");
+  await p.click(".history .grow");
+  await p.waitForSelector(".meeting-head");
+  await p.click(".meeting-head a");
+  await p.waitForSelector(".history");
+  await p.keyboard.press("Meta+k");
+  await p.fill("dialog input", "launch");
+  await p.waitForSelector("#matches mark");
+  if (reduce) await calm();
+  await p.keyboard.press("Escape");
+  await p.click("#theme");
+  await p.waitForSelector("html[data-theme=dark]");
+  await p.emulateMedia({ reducedMotion: "reduce" });
+  await p.waitForFunction(() => !document.documentElement.dataset.turn);
+  await calm();
+  assert.deepEqual(errors, []);
+  console.log("4x CPU", reduce ? "reduced" : "normal", "PASS");
+  await p.close();
+}
+(async () => {
+  const b = await chromium.launch();
+  try {
+    const p = await b.newPage({ viewport: { width: 1280, height: 900 } });
+    p.setDefaultTimeout(6000);
+    const status = await (await p.request.get(base + "/api/ai/status")).json();
+    assert.equal(status.database, "/tmp/resolve-v3.db");
+    p.on("pageerror", (e) => {
+      console.error(e);
+      process.exitCode = 1;
+    });
+    const c = await p.context().newCDPSession(p);
+    await c.send("Animation.enable");
+    await c.send("Animation.setPlaybackRate", { playbackRate: 0 });
+    const go = async (path) => {
+      await p.goto(base + path);
+      await p.evaluate(() => document.fonts.ready);
+    };
+    await go("/");
+    const box = (sel) => p.locator(sel).first().boundingBox();
+    await capture(p, "proof", await box("#proof"), [2, 16, 33, 60]);
+    const how = await box("#how");
+    await capture(
+      p,
+      "process",
+      { x: how.x, y: 0, width: how.width, height: 900 },
+      [0, 10, 20, 30],
+      async (v) => {
+        await p.evaluate((y) => scrollTo(0, y), how.y - 610 + v * 600);
+      },
+    );
+    await p
+      .locator("#demo")
+      .evaluate((e) => e.scrollIntoView({ block: "center" }));
+    await capture(p, "pages", await box("#demo"), [0, 8, 12, 24], async (v) =>
+      p.locator("#reveal").evaluate((e, v) => {
+        e.value = Math.round(100 * v);
+        e.dispatchEvent(new Event("input"));
+      }, v),
+    );
+    await p
+      .locator(".machine")
+      .evaluate((e) => e.scrollIntoView({ block: "center" }));
+    await p.context().setOffline(true);
+    await p.waitForSelector(".machine.offline");
+    await capture(p, "offline", await box(".machine"), [0, 2, 6, 20]);
+    await p.context().setOffline(false);
+    await go("/app#/upload");
+    await p.waitForSelector("#drop");
+    await p.locator("#drop").evaluate((el) => {
+      const dataTransfer = new DataTransfer();
+      dataTransfer.items.add(
+        new File(
+          ["Nina: Let’s cap the beta at 50 readers."],
+          "Launch review.txt",
+        ),
+      );
+      el.dispatchEvent(
+        new DragEvent("drop", {
+          dataTransfer,
+          cancelable: true,
+          bubbles: true,
+        }),
+      );
+    });
+    await p.waitForSelector("#file-info:not(:empty)");
+    await capture(p, "catch", await box("#drop"), [0, 6, 10, 20]);
+    await p.click("#search");
+    await p.locator("dialog input").fill("Launch");
+    await p.waitForSelector("#matches mark");
+    await capture(
+      p,
+      "palette",
+      { x: 310, y: 50, width: 660, height: 360 },
+      [0, 3, 8, 20],
+    );
+    await p.keyboard.press("Escape");
+    await p.click("#theme");
+    await p.waitForFunction(() =>
+      document.getAnimations().some((a) => a.animationName === "ink-wipe"),
+    );
+    await capture(
+      p,
+      "theme",
+      { x: 0, y: 0, width: 1280, height: 720 },
+      [0, 1, 3, 20],
+    );
+    await p.evaluate(() => document.getAnimations().forEach((a) => a.finish()));
+    await go("/app#/meetings");
+    await p.click("#history-sort > button");
+    await p
+      .locator("#history-sort-options button")
+      .filter({ hasText: "Title" })
+      .click();
+    await capture(
+      p,
+      "sort",
+      { x: 65, y: 292, width: 630, height: 395 },
+      [0, 1, 3, 12],
+    );
+    await p.click(".history .grow");
+    await p.waitForSelector(".meeting-head");
+    await p.waitForFunction(() =>
+      document
+        .getAnimations()
+        .some((a) => a.effect.pseudoElement?.includes("meeting-title")),
+    );
+    await capture(
+      p,
+      "detail",
+      { x: 0, y: 0, width: 1280, height: 720 },
+      [0, 2, 6, 20],
+    );
+    execFileSync("magick", [
+      ...rows,
+      "-background",
+      "#353532",
+      "-append",
+      dir + "/sheet.jpg",
+    ]);
+    await p.close();
+    for (const reduced of [false, true]) await checks(b, reduced);
+  } finally {
+    await b.close();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});
