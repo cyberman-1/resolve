@@ -36,10 +36,10 @@ export function historyPage(main) {
     h.sort,
     (v) => {
       h.sort = v;
-      render();
+      render(true);
     },
   );
-  function render() {
+  function render(sorting = false) {
     h.q = input.value;
     const list = state.meetings.filter(
       (m) =>
@@ -53,7 +53,7 @@ export function historyPage(main) {
           ? a.title.localeCompare(b.title)
           : b.pending_actions - a.pending_actions,
     );
-    const move = rememberRows($("#list"));
+    const move = rememberRows($("#list"), { sorting });
     $("#list").innerHTML =
       list
         .map(
@@ -64,6 +64,6 @@ export function historyPage(main) {
       '<p class="empty">No meetings found. Clear filters or add a transcript.</p>';
     move();
   }
-  input.oninput = render;
+  input.oninput = () => render();
   render();
 }

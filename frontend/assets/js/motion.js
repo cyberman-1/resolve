@@ -74,7 +74,7 @@ export function switchTheme(value, after) {
 
 // Record geometry before replacing rows. Read all final positions before
 // writing any transforms, including during an interrupted sort.
-export function rememberRows(root) {
+export function rememberRows(root, { sorting = false } = {}) {
   const first = new Map();
   if (canMove()) {
     for (const row of root.children) {
@@ -88,18 +88,25 @@ export function rememberRows(root) {
       if (!first.has(row.id)) continue;
       const rect = row.getBoundingClientRect();
       const delta = first.get(row.id) - rect.top;
-      if (delta && rect.bottom >= 0 && rect.top <= innerHeight)
-        // Limit crossing text to the padding inside each ruled row.
-        moves.push([
-          row,
-          Math.sign(delta) * Math.min(Math.abs(delta), rect.height * 0.16),
-        ]);
+      if (!delta || rect.bottom < 0 || rect.top > innerHeight) continue;
+      // A task may travel many screens past newly inserted group headings.
+      // Preserve the full inverse for a sort when both positions are visible.
+      const full =
+        sorting && rect.bottom + delta > 0 && rect.top + delta < innerHeight;
+      const shift = full
+        ? delta
+        : Math.sign(delta) * Math.min(Math.abs(delta), rect.height * 0.16);
+      moves.push({ row, shift, full });
     }
-    for (const [row, delta] of moves) {
-      feedback(row, [
-        { transform: `translateY(${delta}px)`, opacity: 0.55 },
-        { transform: "none", opacity: 1 },
-      ]);
+    for (const { row, shift, full } of moves) {
+      feedback(
+        row,
+        [
+          { transform: `translateY(${shift}px)`, opacity: full ? 1 : 0.55 },
+          { transform: "none", opacity: 1 },
+        ],
+        full ? "--underline" : "--fast",
+      );
     }
   };
 }

@@ -1000,6 +1000,10 @@ pre {
 .bar input[type="search"] {
   max-width: 380px;
 }
+/* The ink of a passing row must never show through the one above. */
+.history {
+  background: var(--paper);
+}
 .history span {
   width: 102px;
   font: 12px var(--mono);

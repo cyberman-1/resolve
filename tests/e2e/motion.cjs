@@ -252,16 +252,47 @@ async function checks(b, reduce) {
     );
     await p.evaluate(() => document.getAnimations().forEach((a) => a.finish()));
     await go("/app#/meetings");
+    const positions = () =>
+      p
+        .locator(".history")
+        .evaluateAll((rows) =>
+          Object.fromEntries(
+            rows.map((row) => [row.id, row.getBoundingClientRect().top]),
+          ),
+        );
+    await p.waitForSelector(".history");
+    const first = await positions();
+    assert.ok(Object.keys(first).length > 1);
     await p.click("#history-sort > button");
     await p
       .locator("#history-sort-options button")
       .filter({ hasText: "Title" })
       .click();
+    await p.evaluate(() => {
+      for (const a of document.getAnimations())
+        if (a.id === "feedback") {
+          a.pause();
+          a.currentTime = 0;
+        }
+    });
+    const inverted = await positions();
+    console.log("Archive positions", JSON.stringify({ first, inverted }));
+    const order = Object.keys(inverted);
+    assert.notDeepEqual(order, Object.keys(first));
+    assert.ok(
+      order.some(
+        (key, i) =>
+          key !== Object.keys(first)[i] &&
+          first[key] < 810 &&
+          Math.abs(first[key] - inverted[key]) < 1,
+      ),
+      "sort should start at the old row position",
+    );
     await capture(
       p,
       "sort",
       { x: 65, y: 292, width: 630, height: 395 },
-      [0, 1, 3, 12],
+      [0, 1, 4, 20],
     );
     await p.click(".history .grow");
     await p.waitForSelector(".meeting-head");

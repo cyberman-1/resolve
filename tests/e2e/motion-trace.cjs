@@ -63,6 +63,11 @@ async function measure(b, route, rate) {
     await wait(400);
     await p.click("#phrase");
     await p.click("#source");
+    await p.locator("#how").evaluate((e) => e.scrollIntoView());
+    for (let i = 0; i < 8; i++) {
+      await p.mouse.wheel(0, 90);
+      await wait(35);
+    }
     await p.locator("#demo").evaluate((e) => e.scrollIntoView());
     const r = await p.locator("#reveal").boundingBox();
     await p.mouse.move(r.x + r.width / 2, r.y + 20);

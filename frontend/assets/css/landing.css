@@ -105,6 +105,7 @@ h1 span {
   white-space: nowrap;
 }
 h1 b {
+  display: inline-block;
   font-weight: inherit;
 }
 h1 span:first-child {
@@ -896,7 +897,9 @@ dialog::backdrop {
   }
 }
 @media screen and (prefers-reduced-motion: no-preference) {
-  h1 {
+  /* Softness changes glyph advances. The final word has a fixed start and
+     no following text to push along the baseline. */
+  h1 span:last-child b {
     animation: press-type var(--underline) var(--out) backwards;
   }
   .thread use {
