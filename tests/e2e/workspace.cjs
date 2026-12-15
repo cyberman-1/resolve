@@ -218,7 +218,7 @@ async function tabSweep(page) {
     document.activeElement.blur();
     const targets = [
       ...document.querySelectorAll(
-        'button:enabled,a[href],input:enabled,textarea:enabled,summary,[tabindex="0"]',
+        'button:enabled,a[href],input:enabled,textarea:enabled,select:enabled,summary,[tabindex="0"]',
       ),
     ].filter((el) => el.getClientRects().length && el.tabIndex >= 0);
     window.targets = targets;

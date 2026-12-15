@@ -46,6 +46,7 @@ function appearance() {
   );
 }
 function settings() {
+  const focusId = main.contains(document.activeElement) ? document.activeElement.id : "";
   const s = state.status;
   main.innerHTML =
     header(
@@ -64,6 +65,7 @@ function settings() {
  <hr><h2>Storage</h2><p><code>${esc(s.database || "Check server settings")}</code></p>
  <hr><h2>Keyboard shortcuts</h2><p>Search <kbd>⌘ / Ctrl K</kbd> &nbsp; Save &amp; Analyze <kbd>⌘ / Ctrl Enter</kbd> &nbsp; Close <kbd>Esc</kbd></p></section>`;
   appearance();
+  if (focusId) document.getElementById(focusId)?.focus({ preventScroll: true });
   if ($("#model"))
     $("#model").onchange = (e) => {
       window.preference("model", e.target.value);

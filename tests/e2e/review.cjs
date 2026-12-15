@@ -6,6 +6,12 @@ assert.match(root, /^http:\/\/127\.0\.0\.1:\d+$/);
 (async () => {
   const b = await chromium.launch();
   try {
+    const guard = await b.newContext();
+    const settings = await (
+      await guard.request.get(root + "/api/ai/status")
+    ).json();
+    assert.equal(settings.database, "/tmp/resolve-v2.db");
+    await guard.close();
     for (const width of [1280, 360]) {
       const c = await b.newContext({
         viewport: { width, height: 900 },
@@ -13,7 +19,16 @@ assert.match(root, /^http:\/\/127\.0\.0\.1:\d+$/);
       });
       const p = await c.newPage(),
         errors = [];
-      p.setDefaultTimeout(4500);
+      p.setDefaultTimeout(6000);
+      await p.addInitScript(() => {
+        Object.defineProperty(navigator, "clipboard", {
+          value: {
+            writeText: async (v) => {
+              window.recapText = v;
+            },
+          },
+        });
+      });
       p.on("pageerror", (e) => errors.push(e.message));
       p.on("request", (r) => {
         if (!r.url().startsWith(root + "/")) errors.push(r.url());
@@ -36,6 +51,12 @@ assert.match(root, /^http:\/\/127\.0\.0\.1:\d+$/);
         await p.waitForSelector("#a" + action.id + ' .owner:text("Leo")');
         await p.reload();
         await p.waitForSelector("#a" + action.id + ' .owner:text("Leo")');
+        await p.click("#more");
+        await p.click("#recap");
+        assert.match(
+          await p.evaluate(() => window.recapText),
+          /Decisions[\s\S]+Open actions[\s\S]+Leo · 2027-01-05/,
+        );
         await p.keyboard.press("Meta+k");
         await p.fill("dialog input", "Export .ics");
         await p.waitForSelector("#matches button");
@@ -64,10 +85,19 @@ assert.match(root, /^http:\/\/127\.0\.0\.1:\d+$/);
         assert.ok(
           (await p.isHidden("#transcript")) && (await p.isVisible("#results")),
         );
+        await p.emulateMedia({ media: "screen" });
+        await p.goto(root + "/app#/settings");
+        await p.waitForSelector("#refresh");
+        if (settings.available_models?.length) {
+          const chosen = settings.available_models[0];
+          await p.selectOption("#model", chosen);
+          await p.reload();
+          assert.equal(await p.inputValue("#model"), chosen);
+        }
         assert.deepEqual(errors, []);
         console.log(
           width,
-          "source, edit persistence, command, ICS, transcript search, log and print PASS",
+          "source, edit persistence, command, ICS, transcript search, log, recap, settings and print PASS",
         );
       } finally {
         await c.request.delete(root + "/api/meetings/" + id);

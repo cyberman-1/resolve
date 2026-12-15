@@ -1033,6 +1033,7 @@ dialog .line + button {
     margin-right: -8px;
   }
   #connection {
+    width: 90px;
     flex-direction: column;
     gap: 0;
     justify-content: center;
@@ -1046,6 +1047,7 @@ dialog .line + button {
     position: fixed;
     inset: auto 0 0;
     gap: 0;
+    min-height: calc(63px + env(safe-area-inset-bottom));
     height: auto;
     padding-bottom: env(safe-area-inset-bottom);
     border-top: var(--rule);
