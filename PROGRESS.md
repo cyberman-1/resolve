@@ -2,8 +2,8 @@
 
 1. **Research and thesis — complete**
 2. **Design system and UI — complete**
-3. **Animation — in progress** · [plan and QA inventory](review/phase3-plan.md)
-4. Repeat verification after animation — pending
+3. **Animation and motion craft — complete**
+4. Repeat verification after animation — next, in a fresh session
 5. Launch film — pending
 
 ## Phase 1 · 2026-12-15
@@ -24,12 +24,15 @@ Completed the static rebuild on `v3-art-direction`. See the [plan](review/phase2
 - Run with `RESOLVE_DEV=1` for /design. The production build excludes the reference. Two sheets, JSON reports and browser output stay ignored. The original Docker service on 8000 remains unchanged. Verification used the disposable seed on 8712 and an isolated container on 8713. Both temporary services stopped.
 - 34 pytest passes, Playwright flows green, 44 axe scans with zero violations. Lighthouse performance 99 and 98, all other categories 100, CLS 0 on both pages. TestClient still emits its dependency warning. No live inference or webhook delivery. The phone demo begins 36px later than v1, with source and command already visible. The first recent desktop meeting remains above the fold.
 
-## Phase 3 handoff
-
-Run `/new` before animation. Read the thesis and preserve the static final state. The thread, underline, verified check and entry live in `frontend/assets/img/proof.svg`. The timing and spring tokens are reserved for Phase 3. Keep focus and keyboard feedback immediate, honor reduced motion and recheck the layout and interaction suites after motion work. The launch film stays in Phase 5.
-
 ## Phase 3 · 2026-12-15
 
-Implemented native motion on the landing page and in the workspace. First deterministic capture and 4× CPU checks completed. The workspace suite caught hover intercepting a check input. The decorative SVG now ignores pointer events and the desktop and phone rerun passed. Next, refine the archive sort and offline drawing, inspect two more sheets and measure instrumented runs.
+Completed on `v3-art-direction`. See the [plan](review/phase3-plan.md), [measurements](review/phase3-metrics.md), [first](review/motion-pass-1.md), [second](review/motion-pass-2.md) and [third](review/motion-pass-3.md) motion reviews and [two](review/motion-pass-4.md) [follow-ups](review/motion-pass-5.md). All five inspected sheets, raw captures, traces and reports remain ignored.
 
-Three refinement passes and two follow-up sheets inspected. The isolated Compose service built on 8713 and its container-local sample is available for inspection. A fifth trace caught 5 px of movement in the spread illustration. The top alignment is fixed and a final measurement is pending.
+- Used native SVG, scroll timelines, Web Animations, a sampled spring and View Transitions. No new library. The sample works offline. The comparison scrolls fixed pages and the process drawings follow ordinary scrolling. Job marks react only to reported changes. Saved references retain their validity checks. Only the old page is covered by the theme wipe so incoming controls remain live.
+- Fixed hover interception, crossing archive titles, duplicate transition names, a misplaced rolling digit, a jumping upload form and a 5 px folio shift. Deferred three secondary views after the first app performance score of 97.
+- 34 pytest passes at every commit. Playwright flows passed. Zero violations across 44 axe scans. Lighthouse performance 99 and 98, all other categories 100. CLS 0 on both routes at both CPU settings. Normal lab INP 40 and 48 ms. The final app first paint was slower than Phase 2. Some frames dropped and throttled traces contained long tasks. No physical-device guarantee, live inference or webhook delivery.
+- The development server stopped. Its console included unattributed ASGI errors. Six settled container routes and the container log were clean. The healthy isolated Compose service remains at [localhost port 8713](http://127.0.0.1:8713/) with container-local seeded data. The original service on 8000 was left alone.
+
+## Phase 4 handoff
+
+Run `/new` before Phase 4. Repeat verification, including fast route changes, canceled requests, app first paint and dropped frames. Use the disposable seed. Keep launch film work in Phase 5.
