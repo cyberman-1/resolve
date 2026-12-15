@@ -48,3 +48,7 @@ Rebuilt the isolated Compose project, seeded it and verified the served UI. It r
 ## Phase 4 handoff
 
 Run `/new` before Phase 4. Use the disposable seed and repeat verification with attention to first paint, frame drops, rapid route changes and canceled asset requests. The launch film remains in Phase 5.
+
+## How it works correction
+
+[Baseline audit](review/howitworks-pass-1.md) reproduced the disconnected margin, simultaneous subpath draws and unchanging knot in both themes at 1440 and 390. The 4× trace showed some dropped frames but did not explain the recording's repeat rate. Next, connect all three stages and check scroll boundaries, reversal and the finished fallback.
