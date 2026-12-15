@@ -1667,6 +1667,12 @@ article p:focus-visible {
     animation: rule-in var(--underline) var(--settle);
   }
   html:not([data-keys]) .confirmed .proof-mark {
+    stroke-dasharray: 1;
+    animation:
+      write var(--fast) var(--out) var(--check-delay) backwards,
+      settle var(--underline) var(--settle) var(--check-delay) backwards;
+  }
+  html:not([data-keys]) .written svg {
     animation: settle var(--underline) var(--settle) var(--check-delay)
       backwards;
   }
@@ -1695,5 +1701,20 @@ article p:focus-visible {
   animation: lift-print var(--tap) var(--out) both;
 }
 [data-turn="route"]::view-transition-new(root) {
-  animation: lift-print var(--fast) var(--out) reverse both;
+  animation: set-print var(--fast) var(--out) both;
+}
+
+@keyframes set-print {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+[data-turn="route"] #sidebar {
+  view-transition-name: toolbar;
+}
+.review-tools [data-line].confirmed {
+  text-decoration: none;
 }

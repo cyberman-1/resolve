@@ -17,7 +17,7 @@ async function capture(p, name, clip, frames, step) {
     else
       await p.evaluate(
         (ms) => {
-          for (const a of document.getAnimations()) {
+          for (const a of window.group || document.getAnimations()) {
             if (a.timeline !== document.timeline) continue;
             a.pause();
             a.currentTime = ms;
@@ -167,7 +167,7 @@ async function checks(b, reduce) {
       .evaluate((e) => e.scrollIntoView({ block: "center" }));
     await p.context().setOffline(true);
     await p.waitForSelector(".machine.offline");
-    await capture(p, "offline", await box(".machine"), [0, 2, 6, 20]);
+    await capture(p, "offline", await box(".machine"), [0, 3, 12, 31]);
     await p.context().setOffline(false);
     await go("/app#/upload");
     await p.waitForSelector("#drop");
@@ -202,6 +202,15 @@ async function checks(b, reduce) {
     await p.click("#theme");
     await p.waitForFunction(() =>
       document.getAnimations().some((a) => a.animationName === "ink-wipe"),
+    );
+    console.log(
+      "During wipe",
+      await p.locator("#search").evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return document
+          .elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
+          .outerHTML.slice(0, 80);
+      }),
     );
     await capture(
       p,
@@ -264,6 +273,9 @@ async function checks(b, reduce) {
         .locator("#a" + id)
         .evaluate((e) => e.scrollIntoView({ block: "center" }));
       const task = await box("#a" + id);
+      await p.evaluate(() => {
+        window.group = document.getAnimations();
+      });
       await capture(
         p,
         "task",

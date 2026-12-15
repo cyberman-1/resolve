@@ -775,7 +775,10 @@ dialog::backdrop {
       backwards;
   }
   .machine.offline .pen {
-    animation: local-transfer var(--underline) var(--out);
+    animation: local-transfer var(--underline) var(--out) backwards;
+  }
+  .machine.offline .pen + .pen {
+    animation-delay: var(--fast);
   }
   @supports (animation-timeline: view()) {
     #how ol {
@@ -795,7 +798,10 @@ dialog::backdrop {
     .machine:not(.offline) .pen {
       animation: write linear both;
       animation-timeline: view();
-      animation-range: entry 0% cover 40%;
+      animation-range: entry 0% cover 24%;
+    }
+    .machine:not(.offline) .pen + .pen {
+      animation-range: cover 20% cover 40%;
     }
   }
 }

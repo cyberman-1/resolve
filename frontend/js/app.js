@@ -11,10 +11,7 @@ import {
 } from "./api.js";
 import { segments } from "./filters.js";
 import { dashboard } from "./dashboard.js";
-import { upload } from "./upload.js";
 import { analyze, active, trackJobs } from "./analyze.js";
-import { historyPage } from "./history.js";
-import { meeting } from "./meeting.js";
 
 import { palette, help, pages } from "./palette.js";
 const main = $("main");
@@ -154,13 +151,20 @@ async function route() {
   const timer = setTimeout(loading, 180);
   if (!main.children.length) loading();
   try {
-    const [list, jobs, data] = await Promise.all([
+    const [list, jobs, data, view] = await Promise.all([
       api("meetings/history"),
       api("ai/jobs"),
       page === "dashboard"
         ? api("dashboard/actions")
         : page === "meetings" && id
           ? api("meetings/" + Number(id))
+          : null,
+      page === "meetings"
+        ? id
+          ? import("./meeting.js")
+          : import("./history.js")
+        : page === "upload"
+          ? import("./upload.js")
           : null,
       page === "dashboard" || (page === "meetings" && !id) ? null : initial,
     ]);
@@ -196,13 +200,13 @@ async function route() {
           dashboard(main, data);
           break;
         case "upload":
-          upload(main, id);
+          view.upload(main, id);
           break;
         case "analyze":
           update = analyze(main, id);
           break;
         case "meetings":
-          id ? meeting(main, data, target) : historyPage(main);
+          id ? view.meeting(main, data, target) : view.historyPage(main);
           break;
         case "settings":
           settings();
