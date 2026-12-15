@@ -1,0 +1,93 @@
+[
+  {
+    "text": "Meetings end. Decisions stay.",
+    "startMs": 2500,
+    "endMs": 6500,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "From transcript to brief.",
+    "startMs": 6500,
+    "endMs": 11000,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Who set the limit at 50?",
+    "startMs": 11000,
+    "endMs": 15000,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Nina, line 03.",
+    "startMs": 15000,
+    "endMs": 18000,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Who checks the form?",
+    "startMs": 18000,
+    "endMs": 21000,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Give it an owner.",
+    "startMs": 21000,
+    "endMs": 24000,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Find \u201cinvites\u201d",
+    "startMs": 26000,
+    "endMs": 30500,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "One decision log.",
+    "startMs": 30500,
+    "endMs": 35000,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Take the work with you.",
+    "startMs": 35000,
+    "endMs": 37483,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Browser offline.",
+    "startMs": 39000,
+    "endMs": 40500,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Leo by Friday.",
+    "startMs": 24000,
+    "endMs": 26000,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Local preview only.",
+    "startMs": 37483,
+    "endMs": 39000,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Sample running.",
+    "startMs": 40500,
+    "endMs": 43500,
+    "timestampMs": null,
+    "confidence": null
+  }
+]

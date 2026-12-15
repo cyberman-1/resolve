@@ -1,0 +1,101 @@
+{
+  "fps": 60,
+  "frames": 3120,
+  "shots": [
+    {
+      "frame": 0,
+      "end": 149,
+      "seconds": 0.0,
+      "label": "45 minutes of talk. Zero follow-through."
+    },
+    {
+      "frame": 150,
+      "end": 389,
+      "seconds": 2.5,
+      "label": "Meetings end. Decisions stay."
+    },
+    {
+      "frame": 390,
+      "end": 659,
+      "seconds": 6.5,
+      "label": "From transcript to brief."
+    },
+    {
+      "frame": 660,
+      "end": 899,
+      "seconds": 11.0,
+      "label": "Who set the limit at 50?"
+    },
+    {
+      "frame": 900,
+      "end": 1079,
+      "seconds": 15.0,
+      "label": "Nina, line 03."
+    },
+    {
+      "frame": 1080,
+      "end": 1259,
+      "seconds": 18.0,
+      "label": "Who checks the form?"
+    },
+    {
+      "frame": 1260,
+      "end": 1559,
+      "seconds": 21.0,
+      "label": "Give it an owner."
+    },
+    {
+      "frame": 1560,
+      "end": 1829,
+      "seconds": 26.0,
+      "label": "Find \u201cinvites\u201d"
+    },
+    {
+      "frame": 1830,
+      "end": 2099,
+      "seconds": 30.5,
+      "label": "One decision log."
+    },
+    {
+      "frame": 2100,
+      "end": 2339,
+      "seconds": 35.0,
+      "label": "Take the work with you."
+    },
+    {
+      "frame": 2340,
+      "end": 2609,
+      "seconds": 39.0,
+      "label": "Browser offline."
+    },
+    {
+      "frame": 2610,
+      "end": 2849,
+      "seconds": 43.5,
+      "label": "100% Local. Zero Cloud."
+    },
+    {
+      "frame": 2850,
+      "end": 3119,
+      "seconds": 47.5,
+      "label": "1-Command Docker."
+    }
+  ],
+  "hits": [
+    314,
+    455,
+    820,
+    1245,
+    1438,
+    1582,
+    1725,
+    2080,
+    2125,
+    2166,
+    2207,
+    2249,
+    2426,
+    2683,
+    2862
+  ]
+}

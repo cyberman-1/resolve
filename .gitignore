@@ -35,3 +35,7 @@ Thumbs.db
 film/public/
 film/.remotion/
 *.mp4
+
+/film/node_modules
+
+/film/src/take.json
