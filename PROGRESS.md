@@ -1,7 +1,7 @@
 # Resolve v3
 
 1. **Research and thesis — complete**
-2. Design system and UI — next, in a fresh session
+2. Design system and UI — in progress, see review/phase2-plan.md
 3. Animation — pending
 4. Tests, Docker and Lighthouse verification — pending
 5. Launch film — pending

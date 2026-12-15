@@ -1,6 +1,5 @@
 import { controls, editRecord, issues } from "./review.js";
 import { highlight } from "../assets/js/ledger.js";
-import { acknowledge } from "../assets/js/motion.js";
 import { $, api, dialog, esc, day, icon, state, toast } from "./api.js";
 import { tasks } from "./dashboard.js";
 function download(m, format, label) {
@@ -73,7 +72,6 @@ document.addEventListener("click", (e) => {
   const target = $("#export-feedback");
   target.textContent =
     link.querySelector("code").textContent + " download requested";
-  acknowledge(target);
 });
 export function meeting(main, m, target) {
   const s = m.summary;
@@ -103,9 +101,6 @@ export function meeting(main, m, target) {
   if (s) {
     tasks($("#tasks"), m.action_items, () => {}, false, m);
     $("#print").onclick = () => window.print();
-    main
-      .querySelectorAll(".decision")
-      .forEach((row, i) => row.style.setProperty("--i", Math.min(i, 5)));
     $("#webhook").onclick = (e) => review(m, e.currentTarget);
     $("#copy").onclick = () => copy(s.summary_text);
   }
