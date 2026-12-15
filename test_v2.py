@@ -226,3 +226,20 @@ def test_cloud_stub_refused(monkeypatch):
     monkeypatch.setattr(httpx.Client, "post", post)
     with pytest.raises(ValueError):
         AgenticAIService()._call_ollama("must not leave")
+
+
+def test_explicit_first_person_owner():
+    from backend.services.evidence import supported_owner
+    from backend.services.sample import launch_review
+
+    text = launch_review().transcript
+    assert supported_owner("", "Send invites", text) == "Sam"
+    assert supported_owner("", "Check signup form", text) == ""
+    assert (
+        supported_owner("", "Send invites", text + "\nNina: I will send invites") == ""
+    )
+    assert supported_owner("", "Send invites", "Leo: I'll not send invites.") == ""
+    assert (
+        supported_owner("", "Send invites", "Nina: I will ask Leo to send invites.")
+        == ""
+    )

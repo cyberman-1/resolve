@@ -25,6 +25,32 @@ def tokens(text):
     }
 
 
+def explicit_owner(title, part):
+    """Recover an exact first-person promise when the model omits the name."""
+
+    def words(text):
+        return [
+            w
+            for w in re.findall(r"\w+", text.casefold())
+            if w not in {"the", "an", "a"}
+        ]
+
+    task = words(title)
+    if len(task) < 2:
+        return ""
+    candidates = set()
+    for line in part.splitlines():
+        match = re.match(
+            r"^\s*([^:\d\n]{1,80}):\s*I(?:['’]ll| will)\s+(.+)", line, re.I
+        )
+        if not match or "?" in line:
+            continue
+        promise = words(match[2])
+        if promise[: len(task)] == task and promise[0] not in {"not", "never"}:
+            candidates.add(match[1].strip())
+    return candidates.pop() if len(candidates) == 1 else ""
+
+
 def supported_owner(owner, title, part):
     """Drop names absent from the passage or inferred from unanswered questions."""
     if not owner or owner.casefold() in {
@@ -34,7 +60,7 @@ def supported_owner(owner, title, part):
         "none",
         "null",
     }:
-        return ""
+        return explicit_owner(title, part)
     named = re.compile(r"(?<!\w)" + re.escape(owner) + r"(?!\w)", re.I)
     if not named.search(part):
         return ""
