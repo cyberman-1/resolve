@@ -1,3 +1,4 @@
+import json
 import csv
 import io
 
@@ -21,6 +22,10 @@ def safe_cell(value):
 
 def report(m, fmt):
     data = payload(m)
+    if fmt == "json":
+        return json.dumps(data, indent=2, ensure_ascii=False)
+    if fmt == "ics":
+        return calendar(m)
     if fmt == "csv":
         out = io.StringIO()
         writer = csv.writer(out)
@@ -67,3 +72,45 @@ def report(m, fmt):
             f"- [{mark}] {a.title} — {a.assignee or 'Unassigned'} ({a.due_date or 'No deadline'})"
         )
     return "\n".join(lines) + "\n"
+
+
+def calendar(meeting):
+    """RFC 5545 all-day events. Fold at UTF-8 octet boundaries."""
+    from datetime import datetime, timezone
+
+    def escape(s):
+        return (
+            s.replace("\\", "\\\\")
+            .replace("\r", "")
+            .replace("\n", "\\n")
+            .replace(";", "\\;")
+            .replace(",", "\\,")
+        )
+
+    def fold(line):
+        current = ""
+        for char in line:
+            if len((current + char).encode()) > 75:
+                yield current
+                current = " "
+            current += char
+        yield current
+
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Resolve//Meeting brief//EN"]
+    for a in meeting.action_items:
+        if a.due_date and a.status != "completed":
+            lines.extend(
+                [
+                    "BEGIN:VEVENT",
+                    f"UID:{meeting.id}-{a.id}-{a.created_at:%Y%m%d%H%M%S}@resolve.local",
+                    f"DTSTAMP:{stamp}",
+                    f"DTSTART;VALUE=DATE:{a.due_date:%Y%m%d}",
+                    "SUMMARY:" + escape(a.title),
+                    "DESCRIPTION:"
+                    + escape(meeting.title + " / " + (a.assignee or "Unassigned")),
+                    "END:VEVENT",
+                ]
+            )
+    lines.append("END:VCALENDAR")
+    return "".join(part + "\r\n" for line in lines for part in fold(line))

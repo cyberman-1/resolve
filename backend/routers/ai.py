@@ -8,6 +8,7 @@ from urllib.parse import urlsplit
 from fastapi import APIRouter, BackgroundTasks, HTTPException
 
 from backend import config
+from backend.services import delivery
 from backend.database import SessionLocal
 from backend.models import ActionItem, AnalysisJob, Meeting, Summary
 from backend.schemas import GenerateSummaryResponse
@@ -21,11 +22,18 @@ active = ("queued", "running")
 
 @router.get("/status")
 def status():
+    with delivery.lock:
+        attempts = list(delivery.recent)
     return dict(
+        database=str(config.DB_PATH),
+        signed=bool(config.WEBHOOK_SECRET),
+        deliveries=attempts,
         **ai_service.check_ollama_status(),
         remote=config.REMOTE,
         host=urlsplit(config.OLLAMA_BASE_URL).hostname,
-        webhook=urlsplit(config.WEBHOOK_URL).hostname,
+        webhook=urlsplit(config.WEBHOOK_URL).hostname
+        if urlsplit(config.WEBHOOK_URL).hostname in config.LOCAL
+        else None,
     )
 
 
@@ -38,8 +46,8 @@ def recover():
 
 
 def reserve(mid, allow_remote):
-    if config.REMOTE and not allow_remote:
-        raise HTTPException(400, "Confirm remote analysis first.")
+    if config.REMOTE:
+        raise HTTPException(400, "Use a local Ollama provider.")
     with lock, SessionLocal() as db:
         if not db.get(Meeting, mid):
             raise HTTPException(404, "Meeting not found")

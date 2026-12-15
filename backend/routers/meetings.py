@@ -5,14 +5,14 @@ Upload, history, detail, download, action item status.
 
 from datetime import date
 from typing import Literal
-from urllib.parse import urlsplit
 
-import httpx
+
+from backend.services import delivery
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
 from fastapi.responses import PlainTextResponse
 from sqlalchemy.orm import Session, selectinload, defer
 
-from backend import config
+
 from backend.database import get_db
 from backend.models import ActionItem, Meeting
 from backend.schemas import (
@@ -30,6 +30,8 @@ router = APIRouter(prefix="/meetings", tags=["Meetings"])
 
 def _save_meeting(db, title, transcript, meeting_date, cues=None):
     title = title.strip()
+    if len(transcript.encode()) > 2_000_000 or "\x00" in transcript:
+        raise HTTPException(400, "Choose text under 2 MB without null bytes.")
     if not 1 <= len(title) <= 200 or len(transcript.strip()) < 10:
         raise HTTPException(400, "Enter a title and at least 10 characters of speech.")
     meeting = Meeting(
@@ -53,14 +55,14 @@ def upload_transcript(data: TranscriptUpload, db: Session = Depends(get_db)):
 
 
 @router.post("/upload-file", response_model=MeetingDetailResponse, status_code=201)
-async def upload_transcript_file(
+def upload_transcript_file(
     title: str = Form(...),
     meeting_date: str | None = Form(None),
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
 ):
     try:
-        text, cues = parse_file(file.filename or "", await file.read(2000001))
+        text, cues = parse_file(file.filename or "", file.file.read(2000001))
         day = date.fromisoformat(meeting_date) if meeting_date else date.today()
     except UnicodeDecodeError:
         raise HTTPException(400, "Save the transcript as UTF-8.")
@@ -125,7 +127,7 @@ def get_meeting_detail(meeting_id: int, db: Session = Depends(get_db)):
 @router.get("/{meeting_id}/download")
 def download_summary(
     meeting_id: int,
-    format: Literal["txt", "md", "csv"] = "txt",
+    format: Literal["txt", "md", "csv", "json", "ics"] = "txt",
     db: Session = Depends(get_db),
 ):
     meeting = db.get(Meeting, meeting_id)
@@ -135,9 +137,13 @@ def download_summary(
         raise HTTPException(400, "Analyze this meeting first.")
     return PlainTextResponse(
         report(meeting, format),
-        media_type={"md": "text/markdown", "csv": "text/csv", "txt": "text/plain"}[
-            format
-        ],
+        media_type={
+            "json": "application/json",
+            "ics": "text/calendar",
+            "md": "text/markdown",
+            "csv": "text/csv",
+            "txt": "text/plain",
+        }[format],
         headers={
             "Content-Disposition": f'attachment; filename="resolve-{meeting_id}.{format}"'
         },
@@ -174,20 +180,12 @@ def delete_meeting(meeting_id: int, db: Session = Depends(get_db)):
 
 @router.post("/{meeting_id}/webhook")
 def deliver(meeting_id: int, db: Session = Depends(get_db)):
-    target = urlsplit(config.WEBHOOK_URL)
-    if not target.hostname or (
-        target.scheme != "https"
-        and not (target.scheme == "http" and target.hostname in config.LOCAL)
-    ):
-        raise HTTPException(400, "Configure an HTTPS webhook or loopback receiver.")
     meeting = db.get(Meeting, meeting_id)
     if not meeting or not meeting.summary:
         raise HTTPException(400, "Select an analyzed meeting.")
-    try:
-        with httpx.Client(
-            timeout=10, trust_env=False, follow_redirects=False
-        ) as client:
-            client.post(config.WEBHOOK_URL, json=payload(meeting)).raise_for_status()
-    except httpx.HTTPError:
-        raise HTTPException(502, "Delivery failed. Check the webhook receiver.")
-    return {"sent": True}
+    return delivery.send(payload(meeting))
+
+
+@router.post("/webhook/test")
+def test_delivery():
+    return delivery.send({"event": "resolve.test"})

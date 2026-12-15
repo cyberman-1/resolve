@@ -14,6 +14,7 @@ from datetime import date
 
 import httpx
 
+from backend import config
 from backend.config import OLLAMA_BASE_URL, OLLAMA_MODEL
 
 
@@ -25,6 +26,8 @@ class AgenticAIService:
         self.model = OLLAMA_MODEL
 
     def _call_ollama(self, prompt: str, system_message: str = "") -> str:
+        if not self.trusted() or "cloud" in self.model.casefold():
+            raise ValueError("Local models only")
         url = f"{self.base_url}/api/generate"
         full_prompt = f"{system_message}\n\n{prompt}" if system_message else prompt
         payload = {
@@ -38,6 +41,17 @@ class AgenticAIService:
             payload["think"] = False
         try:
             with httpx.Client(trust_env=False, timeout=180.0) as client:
+                info = client.post(
+                    self.base_url + "/api/show", json={"model": self.model}
+                )
+                info.raise_for_status()
+                details = info.json()
+                if (
+                    details.get("remote_host")
+                    or details.get("remote_model")
+                    or not details.get("model_info")
+                ):
+                    raise ValueError("Install a local model first")
                 response = client.post(url, json=payload)
                 response.raise_for_status()
                 return response.json().get("response", "").strip()
@@ -49,13 +63,28 @@ class AgenticAIService:
         except httpx.HTTPStatusError as e:
             raise RuntimeError(f"Ollama API error: {e.response.text}")
 
+    def trusted(self):
+        url = httpx.URL(self.base_url)
+        return (
+            url.host in config.PROVIDERS
+            and url.scheme in {"http", "https"}
+            and not config.REMOTE
+        )
+
     def check_ollama_status(self) -> dict:
         try:
+            if not self.trusted():
+                raise ValueError("Remote server disabled")
             with httpx.Client(trust_env=False, timeout=5.0) as client:
                 response = client.get(f"{self.base_url}/api/tags")
                 response.raise_for_status()
                 models = response.json().get("models", [])
-                names = [m.get("name", "") for m in models]
+                names = [
+                    m.get("name", "")
+                    for m in models
+                    if not m.get("remote_host")
+                    and "cloud" not in m.get("name", "").casefold()
+                ]
                 return {
                     "status": "online",
                     "model": self.model,
