@@ -403,7 +403,6 @@ footer {
   grid-template-columns: 5fr 7fr;
   gap: var(--gap);
 }
-/* One printed plate. All ink, rules and seals share its coordinate system. */
 .story {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -481,7 +480,6 @@ footer {
 .process .seal {
   stroke: var(--mark);
   stroke-width: 6;
-  /* Center of the 30 × 23 mark relative to the shared 460 × 510 sheet. */
   transform-origin: calc(100% * var(--x) / 460) calc(100% * var(--y) / 510);
 }
 .read {
@@ -497,7 +495,6 @@ footer {
   --y: 424.5;
 }
 .invite {
-  /* Pivot around the point of contact with the thread. */
   --x: 78;
   --y: 374;
 }
@@ -1117,8 +1114,6 @@ dialog::backdrop {
     transform: none;
   }
 }
-/* Real scrolling only. With insufficient vertical space, use the unpinned
-   print, as for reduced motion or browsers without named view ranges. */
 @supports (animation-timeline: view()) and
   (animation-range: contain 0% contain 100%) {
   @media screen and (prefers-reduced-motion: no-preference) and (min-height: 720px) and (min-width: 360px) {

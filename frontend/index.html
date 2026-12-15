@@ -187,8 +187,6 @@
               </p>
             </li>
           </ol>
-          <!-- All layers register to one drawing. Transform the outer boxes
-               so moving ink never changes the layout of SVG descendants. -->
           <div class="process" aria-hidden="true">
             <svg viewBox="0 0 460 510">
               <defs>
@@ -205,15 +203,12 @@
                 </g>
                 <path id="process-check" d="m0 0 10 10 20-23" />
               </defs>
-              <!-- Quiet registration lines keep the sheet legible on rewind. -->
               <g class="guides">
                 <use href="#transcript-rules" />
                 <use href="#ledger-rules" />
               </g>
               <text class="locator" x="78" y="184">03 / Nina</text>
               <text class="excerpt finding" x="78" y="231">“50 readers”</text>
-              <!-- One stroke from the middle transcript rule through the
-                 evidence underline to the first whole check in the ledger. -->
               <path
                 class="thread-line"
                 pathLength="1071"
