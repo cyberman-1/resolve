@@ -69,7 +69,10 @@ assert.match(root, /^http:\/\/127\.0\.0\.1:\d+$/);
         );
         await p.keyboard.press("Meta+k");
         await p.fill("dialog input", "Export .ics");
-        await p.waitForSelector("#matches button");
+        // The previous results remain visible while the query is in flight.
+        await p.waitForSelector(
+          '#matches button.selected mark:text-is("Export .ics")',
+        );
         const [file] = await Promise.all([
           p.waitForEvent("download"),
           p.keyboard.press("Enter"),
