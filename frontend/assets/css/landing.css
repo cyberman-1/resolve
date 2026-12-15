@@ -775,7 +775,7 @@ dialog::backdrop {
       backwards;
   }
   .machine.offline .pen {
-    animation: write var(--underline) var(--out);
+    animation: local-transfer var(--underline) var(--out);
   }
   @supports (animation-timeline: view()) {
     #how ol {
@@ -798,4 +798,17 @@ dialog::backdrop {
       animation-range: entry 0% cover 40%;
     }
   }
+}
+
+@keyframes local-transfer {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+#privacy .summary,
+.brief .summary {
+  white-space: normal;
 }

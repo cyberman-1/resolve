@@ -82,12 +82,16 @@ export function rememberRows(root) {
       const rect = row.getBoundingClientRect();
       const delta = first.get(row.id) - rect.top;
       if (delta && rect.bottom >= 0 && rect.top <= innerHeight)
-        moves.push([row, delta]);
+        // Limit crossing text to the padding inside each ruled row.
+        moves.push([
+          row,
+          Math.sign(delta) * Math.min(Math.abs(delta), rect.height * 0.16),
+        ]);
     }
     for (const [row, delta] of moves) {
       feedback(row, [
-        { transform: `translateY(${delta}px)` },
-        { transform: "none" },
+        { transform: `translateY(${delta}px)`, opacity: 0.55 },
+        { transform: "none", opacity: 1 },
       ]);
     }
   };

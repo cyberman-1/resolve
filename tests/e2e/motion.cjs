@@ -235,6 +235,62 @@ async function checks(b, reduce) {
       { x: 0, y: 0, width: 1280, height: 720 },
       [0, 2, 6, 20],
     );
+    await p.evaluate(() => document.getAnimations().forEach((a) => a.finish()));
+    const sample = await (
+      await p.request.post(base + "/api/meetings/sample")
+    ).json();
+    try {
+      await go("/app#/meetings/" + sample.id);
+      await p.click("#d0 [data-edit]");
+      await p.click("#review .primary");
+      await p.waitForSelector("#d0 .confirmed");
+      const mark = await box(".confirmed");
+      await capture(
+        p,
+        "review",
+        {
+          x: mark.x - 40,
+          y: mark.y - 22,
+          width: mark.width + 80,
+          height: mark.height + 44,
+        },
+        [0, 3, 6, 20],
+      );
+      await go("/app#/dashboard");
+      const id = sample.action_items[0].id;
+      await p.click("#a" + id + " input");
+      await p.waitForSelector("#a" + id + ".done");
+      await p
+        .locator("#a" + id)
+        .evaluate((e) => e.scrollIntoView({ block: "center" }));
+      const task = await box("#a" + id);
+      await capture(
+        p,
+        "task",
+        {
+          x: task.x - 10,
+          y: task.y - 20,
+          width: 370,
+          height: task.height + 40,
+        },
+        [0, 1, 3, 12],
+      );
+      await capture(
+        p,
+        "toast",
+        { x: 930, y: 760, width: 350, height: 140 },
+        [0, 2, 6, 20],
+      );
+      await p.evaluate(() => scrollTo(0, 0));
+      await capture(
+        p,
+        "count",
+        { x: 60, y: 150, width: 400, height: 108 },
+        [0, 1, 4, 12],
+      );
+    } finally {
+      await p.request.delete(base + "/api/meetings/" + sample.id);
+    }
     execFileSync("magick", [
       ...rows,
       "-background",

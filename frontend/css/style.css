@@ -615,10 +615,7 @@ textarea {
   min-height: clamp(245px, 34vh, 380px);
 }
 #drop {
-  display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: 10px;
   text-align: center;
 }
@@ -644,9 +641,27 @@ textarea {
   padding: 8px 14px;
   max-width: 100%;
 }
-#drop.has-file small,
-#file-info:empty {
+#drop.has-file :is(strong:last-of-type, span:first-of-type, small),
+#drop:not(.has-file) :is(#filename, span:last-of-type, #file-info) {
   display: none;
+}
+#drop {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  grid-template-rows: 30px minmax(38px, auto) 24px minmax(21px, auto);
+}
+#drop + textarea + .bar {
+  min-height: 44px;
+}
+#file-info {
+  line-height: 20px;
+}
+@media (max-width: 767px) {
+  #drop {
+    grid-template-rows: 30px minmax(58px, auto) 24px minmax(41px, auto);
+    gap: 5px;
+  }
 }
 textarea {
   display: block;
@@ -845,7 +860,7 @@ dialog .line + button {
   text-decoration: underline;
 }
 @media (max-width: 1200px) {
-  #search span,
+  #search span:not([data-icon]),
   #connection.success small {
     display: none;
   }
@@ -1173,10 +1188,7 @@ dialog .line + button {
     padding: 14px;
     margin-block: 8px;
   }
-  #drop.has-file {
-    gap: 6px;
-    min-height: 160px;
-  }
+
   #error:empty {
     display: none;
   }
@@ -1661,4 +1673,27 @@ article p:focus-visible {
   html:not([data-keys]) .written path {
     animation: write var(--fast) var(--out);
   }
+}
+
+@media (min-width: 1201px) {
+  #connection {
+    width: 211px;
+  }
+}
+[data-turn="route"] .shared-title {
+  view-transition-name: meeting-title;
+}
+@keyframes lift-print {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+[data-turn="route"]::view-transition-old(root) {
+  animation: lift-print var(--tap) var(--out) both;
+}
+[data-turn="route"]::view-transition-new(root) {
+  animation: lift-print var(--fast) var(--out) reverse both;
 }

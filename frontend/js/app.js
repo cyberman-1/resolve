@@ -24,7 +24,7 @@ $("nav").innerHTML = pages
       `<a href="#/${p.toLowerCase()}">${icon(p)}${p}${p === "Analyze" ? '<span id="pending"></span>' : ""}</a>`,
   )
   .join("");
-$("#search").insertAdjacentHTML("afterbegin", icon("search"));
+$("#search [data-icon]").outerHTML = icon("search");
 $("#theme").insertAdjacentHTML("afterbegin", icon("moon") + icon("sun"));
 function theme(value) {
   switchTheme(value, () => {
@@ -179,7 +179,7 @@ async function route() {
       oldTitle &&
       oldTitle.getBoundingClientRect().bottom > 0 &&
       oldTitle.getBoundingClientRect().top < innerHeight;
-    if (shared) oldTitle.style.viewTransitionName = "meeting-title";
+    if (shared) oldTitle.classList.add("shared-title");
     const paint = () => {
       if (current !== version) return;
       main.focus({ preventScroll: true });
@@ -214,7 +214,7 @@ async function route() {
         const nextTitle = entering
           ? $(".meeting-head h1")
           : main.querySelector(`a[href="#/meetings/${key}"] .meeting-name`);
-        if (nextTitle) nextTitle.style.viewTransitionName = "meeting-title";
+        if (nextTitle) nextTitle.classList.add("shared-title");
       }
     };
     if (shared) await changeView("route", paint);

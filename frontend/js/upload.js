@@ -7,12 +7,13 @@ export function upload(main, sample) {
     `<form class="sheet">
  <div class="fields"><label>Meeting title<input name="title" placeholder="Weekly project review" maxlength="200" required></label><label>Meeting date<input type="date" name="meeting_date" value="${today()}" required></label></div>
  <div class="bar"><div class="tabs"><button type="button" aria-pressed="true">Upload file</button><button type="button" aria-pressed="false">Paste text</button></div><button type="button" class="plain" id="sample">Try a sample transcript</button></div>
- <label id="drop"><input type="file" name="file" accept=".txt,.srt,.vtt,.docx,.md" required>${icon("Upload")}<strong>Drop your transcript here</strong><span>Choose a file</span><small>TXT, MD, DOCX, VTT or SRT · Up to 2 MB</small><code id="file-info"></code></label>
- <details hidden><summary>Preview transcript</summary><pre></pre></details><textarea aria-label="Transcript" name="transcript" disabled hidden required minlength="10" placeholder="Paste your meeting notes or transcript…"></textarea>
+ <label id="drop"><input type="file" name="file" accept=".txt,.srt,.vtt,.docx,.md" required>${icon("Upload")}<strong id="filename"></strong><strong>Drop your transcript here</strong><span>Choose a file</span><small>TXT, MD, DOCX, VTT or SRT · Up to 2 MB</small><span>Replace file</span><code id="file-info"></code></label>
+ <textarea aria-label="Transcript" name="transcript" disabled hidden required minlength="10" placeholder="Paste your meeting notes or transcript…"></textarea>
  <div class="bar"><code id="count"></code><button type="button" class="plain" id="remove" hidden>Remove file</button></div>
  <p id="error" class="danger" role="alert"></p>
  <div class="bar"><span class="muted">${icon("shield")} ${state.status.remote ? "Remote analysis on " + esc(state.status.host) : "Saved locally on this device"}</span>
  <div class="controls"><button>Save only</button><button class="primary">${icon("Analyze")}Save &amp; Analyze</button></div></div>
+ <details hidden><summary>Preview transcript</summary><pre></pre></details>
  </form>`;
   const form = $("form"),
     { title, file, transcript } = form.elements,
@@ -39,8 +40,7 @@ export function upload(main, sample) {
     if (file.disabled) return count(transcript.value);
     const f = file.files[0];
     $("#count").textContent = "";
-    $("strong", zone).textContent = f ? f.name : "Drop your transcript here";
-    $("span", zone).textContent = f ? "Replace file" : "Choose a file";
+    $("#filename").textContent = f?.name || "";
     $("#file-info").textContent = "";
     zone.classList.toggle("has-file", !!f);
     if (!f) return;
@@ -52,9 +52,9 @@ export function upload(main, sample) {
     }
     error.textContent = "";
     feedback(
-      $("svg", zone),
+      $("#filename"),
       [
-        { transform: "translateY(-15px)" },
+        { transform: "translateY(-14px) scale(.96)" },
         { transform: "translateY(3px) scaleY(.87)", offset: 0.46 },
         { transform: "none" },
       ],
