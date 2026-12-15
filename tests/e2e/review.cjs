@@ -10,7 +10,7 @@ assert.match(root, /^http:\/\/127\.0\.0\.1:\d+$/);
     const settings = await (
       await guard.request.get(root + "/api/ai/status")
     ).json();
-    assert.equal(settings.database, "/tmp/resolve-v2.db");
+    assert.equal(settings.database, "/tmp/resolve-v3.db");
     await guard.close();
     for (const width of [1280, 360]) {
       const c = await b.newContext({

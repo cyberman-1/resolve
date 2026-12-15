@@ -1,24 +1,37 @@
 import { $, api, dialog, esc, toast } from "./api.js";
 
-export function controls(m, key, action) {
+export function sourceLines(m) {
+  return m.cues?.length
+    ? m.cues
+    : (m.transcript || "")
+        .split("\n")
+        .filter((t) => t.trim())
+        .map((text) => ({ text }));
+}
+
+export function controls(m, key, action, lines) {
   const ref = m.notes?.refs?.[key] || {};
-  const line = ref.line;
+  const line =
+    Number.isInteger(ref.line) &&
+    ref.line > 0 &&
+    lines[ref.line - 1]?.text?.trim()
+      ? ref.line
+      : null;
+  const verified = line && ref.verified === true;
   const unassigned =
     action &&
     (!action.assignee ||
       /^(tbd|unknown|unassigned|someone|team)$/i.test(action.assignee));
-  const reason = unassigned
-    ? "Owner missing"
-    : action && !action.due_date
-      ? "Date missing"
-      : !line
-        ? "No source"
-        : !ref.verified
-          ? "Check source"
-          : "";
+  const reason = [
+    unassigned && "Owner missing",
+    action && !action.due_date && "Date missing",
+    !line ? "No source" : !verified && "Check source",
+  ]
+    .filter(Boolean)
+    .join(" · ");
   return `<span class="review-tools">
  ${action ? "" : `<span class="decision-state">${esc(ref.status || "proposed")}</span>`}
- ${line ? `<button data-line="${Number(line)}" aria-controls="transcript">${ref.verified ? "Line" : "Suggested"} ${String(line).padStart(2, "0")}</button>` : ""}
+ ${line ? `<button data-line="${Number(line)}" aria-controls="transcript">${verified ? '<svg class="proof-mark" aria-hidden="true"><use href="/assets/img/proof.svg#verified"/></svg><span class="sr">Verified source </span>Line' : "Suggested"} ${String(line).padStart(2, "0")}</button>` : ""}
  <button class="${reason ? "flag" : ""}" data-edit="${key}">${reason ? "Needs review · " + reason : "Edit"}</button></span>`;
 }
 
@@ -37,7 +50,7 @@ export function editRecord(m, key, lines, onSave) {
      ? `<div class="fields"><label>Owner<input name="assignee" maxlength="100" value="${esc(a.assignee)}"></label><label>Due date<input name="due_date" type="date" value="${esc(a.due_date)}"></label></div>`
      : `<label>Status<select name="status">${["proposed", "decided", "reversed"].map((v) => `<option ${v === (ref.status || "proposed") ? "selected" : ""}>${v}</option>`).join("")}</select></label>`
  }
- <label>Source line<input name="line" type="number" min="1" max="${lines.length}" value="${ref.line || ""}"></label>
+ <label>Source line (saving verifies this line)<input name="line" type="number" min="1" max="${lines.length}" value="${Number.isInteger(ref.line) && lines[ref.line - 1] ? ref.line : ""}"></label>
  <blockquote></blockquote><p role="alert"></p>
  <button class="primary">Save review</button></form>`,
   );

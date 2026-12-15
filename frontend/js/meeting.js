@@ -1,4 +1,4 @@
-import { controls, editRecord, issues } from "./review.js";
+import { controls, editRecord, issues, sourceLines } from "./review.js";
 import { highlight } from "../assets/js/ledger.js";
 import { $, api, dialog, esc, day, icon, state, toast } from "./api.js";
 import { tasks } from "./dashboard.js";
@@ -74,7 +74,8 @@ document.addEventListener("click", (e) => {
     link.querySelector("code").textContent + " download requested";
 });
 export function meeting(main, m, target) {
-  const s = m.summary;
+  const s = m.summary,
+    lines = sourceLines(m);
   main.innerHTML = `<header class="meeting-head">
     <div class="bar">
       <a href="#/meetings">‹ Meetings</a>
@@ -92,14 +93,14 @@ export function meeting(main, m, target) {
  ${
    s
      ? `<section class="sheet"><div class="bar section-head"><h2><span aria-hidden="true">01</span>Summary</h2><button class="plain" id="copy">Copy</button></div><p class="summary">${esc(s.summary_text)}</p>
- </section><section class="sheet"><div class="bar section-head"><h2><span aria-hidden="true">02</span>Decisions</h2></div>${s.key_decisions.map((item, i) => `<div class="decision entry" tabindex="-1" id="d${i}">${highlight(esc(item))}${controls(m, "d" + i)}</div>`).join("") || "<p>No decisions identified.</p>"}</section>
+ </section><section class="sheet"><div class="bar section-head"><h2><span aria-hidden="true">02</span>Decisions</h2></div>${s.key_decisions.map((item, i) => `<div class="decision entry" tabindex="-1" id="d${i}">${highlight(esc(item))}${controls(m, "d" + i, null, lines)}</div>`).join("") || "<p>No decisions identified.</p>"}</section>
  <section id="tasks"></section>${issues(m)}`
      : `<section class="sheet"><h2>Ready for analysis</h2><p>Find decisions, owners and deadlines in this transcript.</p><a class="primary" href="#/analyze/${m.id}">Analyze</a></section>`
  }</div>
  <section id="transcript"><div class="bar"><h2>Transcript</h2><button class="plain" id="copyText">Copy</button><button aria-label="Close transcript" id="collapse">×</button></div>
  <div class="controls"><input type="search" placeholder="Find in transcript" aria-label="Find in transcript"><code id="hits"></code><button aria-label="Previous match">↑</button><button aria-label="Next match">↓</button></div><article tabindex="0" aria-label="Transcript lines"></article></section></div>`;
   if (s) {
-    tasks($("#tasks"), m.action_items, () => {}, false, m);
+    tasks($("#tasks"), m.action_items, () => {}, false, m, lines);
     $("#print").onclick = () => window.print();
     $("#webhook").onclick = (e) => review(m, e.currentTarget);
     $("#copy").onclick = () => copy(s.summary_text);
@@ -171,12 +172,6 @@ export function meeting(main, m, target) {
   const search = $("#transcript input"),
     article = $("article"),
     hits = $("#hits");
-  const lines = m.cues?.length
-    ? m.cues
-    : m.transcript
-        .split("\n")
-        .filter((t) => t.trim())
-        .map((text) => ({ text }));
   let index = 0,
     marks = [];
   function move(delta) {

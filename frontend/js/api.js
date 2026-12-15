@@ -77,5 +77,6 @@ export function providerHelp() {
   const offline = s.status !== "online";
   return `<div class="notice"><strong>${offline ? "Ollama is offline" : "Model unavailable"}</strong>
  <p>${offline ? "Start Ollama in a terminal. You can still save and browse meetings." : "Install the configured model to analyze transcripts."}</p>
- <div class="controls"><code>${offline ? "ollama serve" : "ollama pull " + esc(s.model)}</code><button type="button" class="copy-command">Copy</button></div></div>`;
+ ${offline && (s.docker || s.host === "host.docker.internal") ? "<p>Run Ollama on the host. In Docker, set OLLAMA_BASE_URL to <code>http://host.docker.internal:11434</code> and recreate the container. Check that Docker can reach the host without exposing Ollama to your network.</p>" : ""}
+ <div class="controls"><code>${offline ? "ollama serve" : "ollama pull " + esc(s.model)}</code><button type="button" class="copy-command">Copy</button></div>${location.hash === "#/settings" ? "" : '<a href="#/settings">Check connection in Settings</a>'}</div>`;
 }

@@ -1,8 +1,6 @@
 /* Working pages use the same paper, type, rules and controls as the demo. */
 :root {
   --bar: 72px;
-  --rule: 1px solid var(--line);
-  --hover: color-mix(in srgb, var(--ink) 6%, transparent);
 }
 html {
   scroll-behavior: auto;
@@ -14,30 +12,17 @@ body {
   overflow-wrap: anywhere;
   letter-spacing: -0.012em;
 }
-body:after {
-  opacity: 0.018;
-}
-[hidden] {
-  display: none !important;
-}
-svg:not(.check svg, .highlight svg) {
-  width: 18px;
-  height: 18px;
-  flex: none;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.65;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  vertical-align: middle;
-}
 h1 {
-  font-size: clamp(40px, 4vw, 64px);
+  font-size: clamp(var(--page), 4vw, 64px);
+  font-variation-settings:
+    "opsz" 48,
+    "SOFT" 35,
+    "WONK" 1;
   line-height: 1.05;
   letter-spacing: -0.035em;
 }
 h2 {
-  font-size: clamp(27px, 2.1vw, 36px);
+  font-size: var(--section);
   line-height: 1.14;
 }
 h3,
@@ -58,8 +43,7 @@ main header p,
 }
 h3 {
   font-weight: 550;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0;
 }
 small {
   display: block;
@@ -76,11 +60,10 @@ button,
 .primary {
   justify-content: center;
   gap: 8px;
-  font-size: 14px;
+  font-size: var(--row);
   font-weight: 530;
   padding: 8px 14px;
   min-width: 44px;
-  transition: scale var(--tap) var(--out);
 }
 button:hover,
 .secondary:hover,
@@ -103,23 +86,6 @@ button:disabled {
 #webhook,
 .copy-command {
   border: 1px solid currentColor;
-}
-.primary {
-  background: var(--signal);
-  color: var(--black);
-  border-color: var(--black);
-  box-shadow: 2px 2px var(--black);
-  font-weight: 600;
-  padding-inline: 18px;
-}
-.primary:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--signal) 88%, var(--sheet));
-}
-.primary:active,
-.secondary:active,
-.download:active {
-  scale: 0.97;
-  box-shadow: none;
 }
 .plain,
 .stack .bar a,
@@ -149,7 +115,8 @@ textarea {
   padding: 10px 12px;
   min-height: 44px;
   width: 100%;
-  border-radius: 0;
+  border-radius: var(--radius);
+  border-color: var(--edge);
   color: var(--ink);
 }
 input::placeholder,
@@ -164,7 +131,7 @@ main:focus-visible {
 main [tabindex="-1"]:focus-visible,
 .quick:has(input:focus-visible),
 #drop:has(input:focus-visible) {
-  outline: 3px solid var(--signal);
+  outline: 3px solid var(--rust);
   outline-offset: 3px;
 }
 .bar,
@@ -279,13 +246,9 @@ kbd {
 #connection:not(.success) .status:before {
   background: var(--muted);
 }
-[data-theme="dark"] #theme svg:first-child,
-[data-theme="light"] #theme svg:last-child {
-  display: none;
-}
 main {
   padding-block: var(--s6) var(--s10);
-  width: min(89%, 1480px);
+  width: min(calc(100% - 2 * var(--gutter)), var(--measure));
   margin: auto;
 }
 main header {
@@ -328,7 +291,7 @@ textarea,
   position: relative;
 }
 .quick {
-  margin-bottom: var(--s5);
+  margin-bottom: var(--s4);
   padding: 16px 24px;
   gap: 24px;
 }
@@ -376,7 +339,7 @@ textarea,
 }
 .stack {
   display: grid;
-  gap: var(--s5);
+  gap: var(--s3);
 }
 .stack h2 {
   font-size: clamp(22px, 1.85vw, 30px);
@@ -392,7 +355,7 @@ textarea,
 .feed,
 .line {
   width: 100%;
-  padding: 14px 0;
+  padding: 10px 0;
   border-bottom: var(--rule);
   font-weight: 500;
 }
@@ -459,7 +422,7 @@ a.task-title {
   gap: 4px;
 }
 .source {
-  font: 400 11px var(--mono);
+  font: 400 12px var(--mono);
   color: var(--muted);
   display: flex;
   gap: 6px;
@@ -510,16 +473,6 @@ section.empty {
   padding: 8px 14px;
   gap: 8px;
   border: var(--rule);
-}
-.download svg,
-#webhook svg {
-  transition: transform var(--tap) var(--out);
-}
-.download:hover svg {
-  transform: translateY(2px);
-}
-#webhook:hover svg {
-  transform: translateX(3px);
 }
 .workspace.expanded {
   grid-template-columns: 1.42fr 1fr;
@@ -765,20 +718,11 @@ pre {
   color: var(--black);
 }
 .step.success b {
-  color: var(--signal);
+  color: var(--mark);
   border: 0;
 }
 .step.success svg {
-  stroke-width: 3;
-}
-.step.success path {
-  stroke-dasharray: 28;
-  animation: complete var(--fast) var(--out);
-}
-@keyframes complete {
-  from {
-    stroke-dashoffset: 28;
-  }
+  stroke-width: 1.5;
 }
 #analysis-note,
 .notice {
@@ -787,7 +731,7 @@ pre {
 .notice {
   background: var(--sheet);
   padding: 18px;
-  border-left: 3px solid var(--sage);
+  border-left: 3px solid var(--mark);
 }
 .notice a {
   text-decoration: underline;
@@ -812,26 +756,6 @@ pre {
   );
   width: 76%;
 }
-.skeleton:after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    100deg,
-    transparent,
-    color-mix(in srgb, var(--sheet) 68%, transparent),
-    transparent
-  );
-  animation: shimmer 1.6s linear infinite;
-}
-@keyframes shimmer {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(100%);
-  }
-}
 .bar input[type="search"] {
   max-width: 380px;
 }
@@ -853,7 +777,7 @@ dialog {
   background: var(--sheet);
   border: 1px solid var(--ink);
   color: var(--ink);
-  box-shadow: 4px 4px var(--line);
+  box-shadow: var(--float);
 }
 .options {
   position: fixed;
@@ -911,23 +835,6 @@ dialog .line + button {
 #toast button {
   margin-left: 14px;
   text-decoration: underline;
-}
-@media (prefers-reduced-motion: no-preference) {
-  dialog[open],
-  .options:popover-open,
-  #results,
-  .step.selected {
-    animation: appear var(--tap) var(--out);
-  }
-  .just-done .check path {
-    animation: ink-in var(--fast) var(--out);
-  }
-}
-@keyframes appear {
-  from {
-    transform: translateY(4px);
-    opacity: 0.4;
-  }
 }
 @media (max-width: 1200px) {
   #search span,
@@ -1017,7 +924,7 @@ dialog .line + button {
   }
   #sidebar .wrap,
   main {
-    width: 90%;
+    width: calc(100% - 32px);
   }
   #sidebar .wrap {
     gap: 0;
@@ -1096,7 +1003,10 @@ dialog .line + button {
     width: 24px;
   }
   .quick small {
-    font-size: 10px;
+    font-size: 11px;
+  }
+  .quick {
+    padding-inline: 10px;
   }
   #paste {
     font-size: 0;
@@ -1288,7 +1198,8 @@ dialog .line + button {
   }
 }
 .timeline {
-  max-height: 410px;
+  max-height: 320px;
+  scroll-padding-top: 58px;
   overflow: auto;
   scrollbar-width: thin;
 }
@@ -1299,7 +1210,7 @@ dialog .line + button {
   z-index: 1;
 }
 .timeline .feed code {
-  color: var(--rust);
+  color: var(--muted);
   min-width: 60px;
 }
 #matches button {
@@ -1348,7 +1259,7 @@ dialog .line + button {
 }
 .review-tools .flag {
   color: var(--rust);
-  background: color-mix(in srgb, var(--signal) 10%, var(--sheet));
+  background: var(--highlight);
   border-left: 2px solid var(--signal);
 }
 .question {
@@ -1366,7 +1277,7 @@ article .number {
   top: 15px;
 }
 article .evidence {
-  background: color-mix(in srgb, var(--signal) 18%, var(--sheet));
+  background: var(--highlight);
   box-shadow: inset 3px 0 var(--signal);
 }
 article .evidence .number {
@@ -1451,6 +1362,94 @@ article p:focus-visible {
     max-height: 300px;
   }
 }
+
+#pending {
+  width: 3ch;
+  text-align: center;
+}
+#connection {
+  justify-content: center;
+}
+@media (min-width: 981px) {
+  #connection {
+    width: 200px;
+  }
+  #connection small {
+    max-width: 90px;
+  }
+  #connection.success small {
+    max-width: 76px;
+  }
+}
+@media (min-width: 768px) and (max-width: 980px) {
+  #connection {
+    width: 100px;
+  }
+}
+@media (max-width: 767px) {
+  #pending {
+    display: none;
+  }
+  .quick small {
+    letter-spacing: -0.035em;
+  }
+}
+#matches :is(button, a):focus-visible,
+.timeline a:focus-visible {
+  outline-offset: -3px;
+}
+#matches .selected {
+  box-shadow: inset 3px 0 var(--mark);
+}
+.review-tools .flag {
+  height: auto;
+  text-align: left;
+  border-color: var(--mark);
+}
+.review-tools [data-line] {
+  gap: 4px;
+}
+.review-tools button:hover {
+  box-shadow: inset 0 -1px currentColor;
+}
+#results .highlight {
+  background: linear-gradient(transparent 76%, var(--highlight) 76%);
+}
+#results .highlight svg {
+  display: none;
+}
+#results .decision .review-tools {
+  margin-left: 0;
+  width: 100%;
+}
+#results .decision .decision-state {
+  padding-left: 0;
+}
+#tasks .rows h3 {
+  margin-top: 16px;
+}
+#tasks .rows .task {
+  border-bottom: var(--rule);
+}
+#tasks .task .entry {
+  border: 0;
+}
+#results .task .entry {
+  padding-block: 0;
+}
+#results .task {
+  gap: 2px 12px;
+  padding-block: 8px;
+}
+#results .task .review-tools {
+  padding-left: 32px;
+}
+#results .task .review-tools button {
+  padding-inline: 5px;
+}
+#results .check {
+  align-self: flex-start;
+}
 @media print {
   :root,
   :root[data-theme] {
@@ -1471,7 +1470,7 @@ article p:focus-visible {
   #transcript,
   #task-tabs,
   #owners,
-  body:after,
+  body:before,
   .skip {
     display: none !important;
   }

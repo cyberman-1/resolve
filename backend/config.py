@@ -15,9 +15,8 @@ DATABASE_URL = f"sqlite:///{DB_PATH}"
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "mistral")
 LOCAL = {"localhost", "127.0.0.1", "::1"}
-PROVIDERS = LOCAL | (
-    {"host.docker.internal"} if os.getenv("RESOLVE_DOCKER") == "1" else set()
-)
+DOCKER = os.getenv("RESOLVE_DOCKER") == "1"
+PROVIDERS = LOCAL | ({"host.docker.internal"} if DOCKER else set())
 REMOTE = urlsplit(OLLAMA_BASE_URL).hostname not in PROVIDERS
 WEBHOOK_SECRET = os.getenv("WEBHOOK_SECRET", "")
 WEBHOOK_URL = os.getenv("WEBHOOK_URL", "")

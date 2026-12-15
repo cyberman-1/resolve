@@ -12,7 +12,7 @@ async function shots() {
     const settings = await (
       await guard.request.get(root + "/api/ai/status")
     ).json();
-    assert.equal(settings.database, "/tmp/resolve-v2.db");
+    assert.equal(settings.database, "/tmp/resolve-v3.db");
     await guard.close();
     for (let width of [1280, 360, 768, 1920])
       for (let colorScheme of ["light", "dark"]) {

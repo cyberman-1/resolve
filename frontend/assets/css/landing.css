@@ -408,7 +408,11 @@ dialog::backdrop {
     font-size: 12px;
   }
   #network {
-    display: none;
+    font-size: 11px;
+  }
+  .bar {
+    gap: 12px;
+    flex-wrap: wrap;
   }
   .lead p {
     font-size: 17px;

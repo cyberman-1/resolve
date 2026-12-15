@@ -30,6 +30,7 @@ def status():
         signed=bool(config.WEBHOOK_SECRET),
         deliveries=attempts,
         **ai_service.check_ollama_status(),
+        docker=config.DOCKER,
         remote=config.REMOTE,
         host=urlsplit(config.OLLAMA_BASE_URL).hostname,
         webhook=urlsplit(config.WEBHOOK_URL).hostname
