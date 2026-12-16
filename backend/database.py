@@ -12,6 +12,7 @@ from backend.config import DATABASE_URL
 engine = create_engine(
     DATABASE_URL,
     connect_args={"check_same_thread": False},
+    hide_parameters=True,
     echo=False,  # Set True to see SQL queries in console (useful for debugging)
 )
 

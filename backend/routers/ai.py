@@ -27,6 +27,10 @@ active = ("queued", "running")
 def status():
     with delivery.lock:
         attempts = list(delivery.recent)
+    try:
+        receiver = urlsplit(config.WEBHOOK_URL).hostname
+    except ValueError:
+        receiver = None
     return dict(
         database=str(config.DB_PATH),
         signed=bool(config.WEBHOOK_SECRET),
@@ -35,9 +39,7 @@ def status():
         docker=config.DOCKER,
         remote=config.REMOTE,
         host=urlsplit(config.OLLAMA_BASE_URL).hostname,
-        webhook=urlsplit(config.WEBHOOK_URL).hostname
-        if urlsplit(config.WEBHOOK_URL).hostname in config.LOCAL
-        else None,
+        webhook=receiver if receiver in config.LOCAL else None,
     )
 
 

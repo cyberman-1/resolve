@@ -1,6 +1,7 @@
 import csv
 import io
 import json
+import re
 
 from backend.config import APP_TITLE, SUBTITLE
 from backend.schemas import MeetingDetailResponse
@@ -22,7 +23,7 @@ def payload(meeting):
 
 
 def safe_cell(value):
-    if str(value).lstrip().startswith(("=", "+", "-", "@")):
+    if re.match(r"^[\s\ufeff\x00-\x1f]*[=+@-]", str(value)):
         return "'" + str(value)
     return value
 
@@ -55,34 +56,47 @@ def report(m, fmt):
             )
         return out.getvalue()
     md = fmt == "md"
+
+    def field(value):
+        if not md:
+            return value
+        # Keep each field on one line and neutralize raw HTML, links and blocks.
+        return re.sub(
+            r"([\\`*_{}\[\]()<>#|~!&])", r"\\\1", " ".join(value.splitlines())
+        )
+
     h = "## " if md else ""
     lines = [
         ("# " if md else "") + APP_TITLE,
         SUBTITLE,
         "",
-        h + m.title,
+        h + field(m.title),
         str(m.meeting_date),
-        m.participants,
+        field(m.participants),
         "",
         h + "Executive summary",
         "",
-        m.summary.summary_text,
+        field(m.summary.summary_text),
         "",
         h + "Key decisions",
         "",
     ]
     for i, decision in enumerate(data["summary"]["key_decisions"]):
         ref = data["notes"].get("refs", {}).get(f"d{i}", {})
-        lines.append("- " + decision + " (" + ref.get("status", "proposed") + ")")
+        lines.append(
+            "- " + field(decision) + " (" + field(ref.get("status", "proposed")) + ")"
+        )
     for label in ["questions", "risks"]:
         items = data["notes"].get(label)
         if items:
-            lines.extend(["", h + label.capitalize(), *["- " + item for item in items]])
+            lines.extend(
+                ["", h + label.capitalize(), *["- " + field(item) for item in items]]
+            )
     lines.extend(["", h + "Action items", ""])
     for a in m.action_items:
         mark = "x" if a.status == "completed" else " "
         lines.append(
-            f"- [{mark}] {a.title} — {a.assignee or 'Unassigned'} ({a.due_date or 'No deadline'})"
+            f"- [{mark}] {field(a.title)} — {field(a.assignee or 'Unassigned')} ({a.due_date or 'No deadline'})"
         )
     return "\n".join(lines) + "\n"
 

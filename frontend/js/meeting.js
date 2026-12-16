@@ -139,7 +139,7 @@ export function meeting(main, m, target) {
                   " · " +
                   (a.due_date || "No date"),
               ),
-          ].join("\n"),
+          ].map((field) => field.replace(/[\r\n\u2028\u2029]+/g, " ")).join("\n"),
         );
       };
     $("#delete").onclick = () => {

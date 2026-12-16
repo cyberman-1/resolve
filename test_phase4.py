@@ -134,3 +134,125 @@ def test_invented_dates(phrase, expected):
         )
         == expected
     )
+
+
+def test_export_boundaries(client):
+    import csv, io
+
+    client.post("/api/meetings/sample")
+    text = "\ufeff =12\r\nATTENDEE:boom\n![pic](https://example.invalid/x)<b>raw</b>"
+    r = client.patch(
+        "/api/meetings/1/review/a/1",
+        json={"title": text, "assignee": "@name", "due_date": "2026-05-01"},
+    )
+    assert r.status_code == 200
+    path = "/api/meetings/1/download?format="
+    md = client.get(path + "md")
+    assert "<b>" not in md.text and "![" not in md.text and "\nATTENDEE" not in md.text
+    assert md.headers["content-disposition"] == 'attachment; filename="resolve-1.md"'
+    assert "\nATTENDEE:" not in client.get(path + "ics").text
+    row = list(csv.reader(io.StringIO(client.get(path + "csv").text)))[1]
+    assert row[2].startswith("'") and row[3].startswith("'")
+
+
+@pytest.mark.parametrize("prefix", ["=", "+", "-", "@", "\t=", "\ufeff+"])
+def test_csv_prefix(prefix):
+    from backend.services.reports import safe_cell
+
+    assert safe_cell(prefix + "a").startswith("'")
+
+
+def test_envelope(client):
+    assert (
+        client.post(
+            "/api/meetings/upload", content=iter([b"a" * 1050001] * 2)
+        ).status_code
+        == 413
+    )
+    assert (
+        client.post(
+            "/api/meetings/sample", headers={"content-length": "bad"}
+        ).status_code
+        == 400
+    )
+
+
+@pytest.mark.parametrize(
+    "value,code",
+    [
+        (b"", 400),
+        (b"\x00" * 20, 400),
+        (bytes(range(256)), 400),
+        ("\ufeffعربي: مرحبا بالعالم 👋\r\nAlex: hello".encode(), 201),
+        (b"x" * 1_000_000, 201),
+    ],
+)
+def test_files(client, value, code):
+    import io, zipfile
+
+    def post(name, data):
+        return client.post(
+            "/api/meetings/upload-file",
+            data={"title": "Test"},
+            files={"file": (name, data)},
+        )
+
+    assert post("../test.txt", value).status_code == code
+    if code == 201:
+        assert post("test.exe", value).status_code == 400
+        archive = io.BytesIO()
+        with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr("word/document.xml", b" " * 8_000_001)
+        assert post("example.docx", archive.getvalue()).status_code == 400
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://192.168.1.1",
+        "http://10.0.0.1",
+        "ftp://localhost",
+        "http://user@localhost",
+        "http://[::2]",
+    ],
+)
+def test_destination_rejected(client, monkeypatch, url):
+    import httpx
+    from backend import config
+
+    monkeypatch.setattr(config, "WEBHOOK_URL", url)
+    monkeypatch.setattr(
+        httpx.HTTPTransport,
+        "handle_request",
+        lambda *_: pytest.fail("unexpected transport"),
+    )
+    assert client.post("/api/meetings/webhook/test").status_code == 400
+
+
+def test_no_redirect_and_fresh_signature(client, monkeypatch):
+    import httpx
+    from backend import config
+    from backend.services import delivery
+
+    monkeypatch.setattr(config, "WEBHOOK_URL", "http://127.0.0.1/test")
+    monkeypatch.setattr(config, "WEBHOOK_SECRET", "temporary")
+    calls = []
+
+    def receive(self, request):
+        calls.append(request)
+        return httpx.Response(302, headers={"location": "http://localhost/elsewhere"})
+
+    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", receive)
+    assert client.post("/api/meetings/webhook/test").status_code == 502
+    assert len(calls) == 1
+    request = calls[0]
+    window = delivery.ReplayWindow()
+    assert not window.accept("temporary", request.headers, b"changed")
+    assert window.accept("temporary", request.headers, request.content)
+    assert not window.accept("temporary", request.headers, request.content)
+    monkeypatch.setattr(
+        delivery.time, "time", lambda: int(request.headers["X-Resolve-Timestamp"]) + 301
+    )
+    assert not delivery.ReplayWindow().accept(
+        "temporary", request.headers, request.content
+    )
