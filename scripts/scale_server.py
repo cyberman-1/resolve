@@ -1,6 +1,13 @@
+"""Run with PYTHONPATH=. python scripts/scale_server.py. Always use a fresh archive."""
+import os
+import tempfile
+from pathlib import Path
+
+temp = tempfile.TemporaryDirectory()
+os.environ["RESOLVE_DB"] = str(Path(temp.name) / "scale.db")
 from backend.main import app
 from backend.services.ai_service import AgenticAIService
-import json, uvicorn
+import uvicorn
 
 counts = {}
 

@@ -13,3 +13,9 @@ Text uploads and parsed text are capped at 2,000,000 bytes. The write guard chec
 ## Receiver verification
 
 With WEBHOOK_SECRET set, require X-Resolve-Signature-V2. It is sha256= followed by hex HMAC-SHA256 over the ASCII Unix timestamp, a dot, the lowercase 32-hex delivery ID, a dot and the exact request bytes. Read these values from X-Resolve-Timestamp and X-Resolve-Id. Retries keep the original ID and timestamp. Reject clock differences above 300 seconds. Use a constant-time comparison and atomically deduplicate successful deliveries before acting. Persist IDs through the entire acceptance window, including restarts, and acknowledge duplicates without processing them again. The example ReplayWindow in backend/services/delivery.py is single-process and memory-only. The legacy body signature alone cannot establish freshness. No receiver is bundled or automatically secured by the sender.
+
+## Phase 4 review
+
+The ordinary single-process configuration keeps WEBHOOK_SECRET in the process environment. Local users with access to .env, process metadata or Docker inspection can read it. Keep .env private. It is excluded from Git and image builds. Reports and the local API remain accessible to trusted processes without browser Origin headers. The normal server command disables access logs, validation errors omit request input and SQLAlchemy hides parameter values. Avoid debug logging, especially on the model or webhook service. The test relay does not inspect either host service's internal traffic.
+
+Model calls separate system instructions from JSON data. Some obvious instruction lines are excluded from inference, which may also omit legitimate content on the same line. No general prompt injection immunity is claimed. Review every result and check for omissions. The full rerun replaces the decision list, including edits. See [Phase 4 evidence](review/phase4-ledger.md).

@@ -259,9 +259,51 @@ def test_no_redirect_and_fresh_signature(client, monkeypatch):
 
 
 def test_site_qualifies_locality_and_suggestions(client):
-    page=client.get("/").text
-    assert "100% local" not in page+client.get("/js/app.js").text
+    page = client.get("/").text
+    assert "100% local" not in page + client.get("/js/app.js").text
     assert "cloud features disabled" in page and "speaker labels when present" in page
     assert "52-second" not in client.get("/changelog").text
     assert "Remote analysis blocked" in client.get("/js/upload.js").text
     assert "Sam will send invites by Friday." in page
+
+
+def test_date_calendar_properties():
+    from datetime import date, timedelta
+    from calendar import monthrange
+    from backend.services.evidence import normalize_due
+
+    # Exhaust all dates over four leap cycles, including weekends and rollovers.
+    for offset in range(5844):
+        day = date(2012, 1, 1) + timedelta(days=offset)
+        last = date.fromisoformat(normalize_due("end of month", day))
+        assert (
+            last.year == day.year
+            and last.month == day.month
+            and last.day == monthrange(day.year, day.month)[1]
+        )
+        assert normalize_due(day.isoformat(), day) == day.isoformat()
+        friday = date.fromisoformat(normalize_due("next Friday", day))
+        assert 1 <= (friday - day).days <= 7 and friday.weekday() == 4
+        assert date.fromisoformat(normalize_due("tomorrow", day)) == day + timedelta(
+            days=1
+        )
+    assert normalize_due("tomorrow", date.max) is None
+
+
+def test_origin_and_private_errors(client):
+    import uuid
+
+    sentinel = uuid.uuid4().hex
+    for origin in ["null", "http://localhost:8888", "https://example.invalid"]:
+        assert (
+            client.post("/api/meetings/sample", headers={"Origin": origin}).status_code
+            == 403
+        )
+    for path in ["/", "/app", "/api/meetings/history", "/assets/img/mark.svg"]:
+        r = client.get(path)
+        assert r.headers["cache-control"] == "no-store"
+        assert r.headers["referrer-policy"] == "no-referrer"
+        assert "frame-ancestors 'none'" in r.headers["content-security-policy"]
+    assert client.get("/app", headers={"Host": "example.invalid"}).status_code == 400
+    r = client.post("/api/meetings/upload", json={"transcript": sentinel})
+    assert r.status_code == 422 and sentinel not in r.text
