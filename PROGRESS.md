@@ -3,7 +3,7 @@
 1. **Research and thesis — complete**
 2. **Design system and UI — complete**
 3. **Revised art direction and motion — complete**
-4. **Proof — complete**
+4. **Proof and Phase 4b audit — complete**
 5. Launch film — pending
 
 ## Phase 1 · 2026-12-15
@@ -84,3 +84,5 @@ All 100 pairs matched within the section. The 4× traces had zero CLS, no long s
 - Kept the existing paper (#f3efe6), ink (#12110f), vermilion (#ff4a1c) and rust (#ad2e09) tokens with Fraunces headings, Geist text and Geist Mono source labels. The analysis layout reads [stage and part] → [cancel and open] → [recent draft excerpts]. A left-aligned ruled list keeps the same reading order on phones. Replaced the empty running placeholder as soon as excerpts arrive. Only a saved human check gets a tick.
 - Site and [claims audit](review/claims-audit.md) now report the development replay, exact item denominators and workload including unsupported items. [Inference freeze](review/phase4-eval.md#phase-4b-freeze) at 9886ba4. No application or scoring changes planned after the held pass. The original polling log has stage intervals only. Raw instrumented profiles, browser logs and captures stay under ignored review directories.
 - New [instrumented capacity runs](review/phase4-report.md#phase-4b-speed-and-progress) completed in 2,344.435 and 348.298 seconds. Both missed the pilot decision. Repeated captions dominate the fixture. All five Playwright flows passed in three engines, as did the matrix and browser regression checks. The fresh development pass is running.
+- Final [results](review/phase4-report.md#phase-4b-extraction-results). Fresh development matched the replay. Unmatched items fell from 10/28 to 0/22. Two flags caught the sole scored error, with 11 more suggestions separately unsupported. The contaminated six-case pass ran once. One of six findings went unmatched and unflagged. Only 2/4 decisions and 3/6 tasks matched. Nine proposals were unsupported. No inference or scoring changes after the freeze.
+- Final checks included 106 passing Python tests, 15 browser runs plus 24 matrix journeys, zero violations across the three recorded scan groups, a real cancellation with the saved report unchanged, and Docker privacy proof with no unexpected Python socket events. Lighthouse performance 98 on both routes loaded and idle. Test server stopped. No pushes. Phase 5 remains separate. Do not claim autonomous accuracy or general speed gains. A new independent evaluation is needed before making reliability claims.
