@@ -124,3 +124,65 @@ def test_action_ref_uses_saved_id(client, model):
     assert result["notes"]["refs"]["a3"]["quote"] == text.splitlines()[1]
     assert not result["notes"]["refs"]["a3"]["reasons"]
     assert "a0" not in result["notes"]["refs"]
+
+
+def test_score_distinguishes_bad_flags_from_missing_items():
+    from eval.score import measure, metrics
+
+    row = {
+        "decisions": ["Hire", "Wait"],
+        "actions": [],
+        "unsupported": [{"title": "Stop"}],
+        "refs": {
+            "d0": {
+                "line": 1,
+                "quote": "We decided to hire.",
+                "verified": False,
+                "reasons": [],
+            },
+            "d1": {
+                "line": 2,
+                "quote": "Wait.",
+                "verified": False,
+                "reasons": ["Check"],
+            },
+        },
+    }
+    truth = [
+        "Demo",
+        "2026-01-01",
+        ["We decided to hire.", "Wait."],
+        [["Hire", 1], ["Ship", 2]],
+        [],
+    ]
+    c = measure(row, truth)
+    assert c["flagged"] == c["wrong"] == c["caught"] == 1
+    assert metrics(c)["recall"] == metrics(c)["flag_rate"] == 50
+    assert metrics(c)["flag_precision"] == metrics(c)["catch"] == 100
+    assert metrics(c)["flags_plus_unsupported"] == pytest.approx(200 / 3)
+
+
+def test_separate_expansion():
+    from pathlib import Path
+    import json
+
+    rows = json.loads(Path("eval/dev-v2.json").read_text())
+    assert len(rows) == len({r[0] for r in rows}) == 10
+    for _, day, lines, decisions, actions in rows:
+        date.fromisoformat(day)
+        for item in decisions + actions:
+            assert 1 <= item[1] <= len(lines)
+        for _, _, _, due in actions:
+            if due:
+                date.fromisoformat(due)
+
+
+def test_recover_exact_final_choice_but_keep_failed_paraphrase_separate():
+    text = "Kim: Final decision: retire the blue badge."
+    r = ground(text, ["Discontinue the badge"], [], DAY)
+    assert r["key_decisions"] == ["retire the blue badge"]
+    assert r["refs"]["d0"]["quote"] == text
+    assert r["unsupported"][0]["title"] == "Discontinue the badge"
+    assert not ground(text + "\nKim: Final decision: keep the badge.", [], [], DAY)[
+        "key_decisions"
+    ]

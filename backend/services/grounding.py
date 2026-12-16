@@ -16,7 +16,7 @@ DIRECTIVE = re.compile(
 # neighboring speaker is insufficient even with a high lexical overlap score.
 CHOICE = re.compile(
     r"^(?:(?:we |also )?(?:agreed|decided)(?: to| on| that)?|"
-    r"(?:final )?decision(?: final hai)?[:,]|motion carried[.:]|"
+    r"(?:final )?decision(?: final(?: hai)?)?[:,]|motion carried[.:]|"
     r"we (?:approve|adopt|choose|accept)\b|acordamos)\s+(.+)",
     re.IGNORECASE,
 )
@@ -126,6 +126,7 @@ def clauses(text):
 def check_action(source, task, day):
     reasons = []
     owner = task.get("assignee") or source.owner
+    correction = CORRECTION.search(source.quote)
     if owner.casefold() in {
         "",
         "we",
@@ -146,9 +147,7 @@ def check_action(source, task, day):
     ):
         owner = ""
         reasons.append("Check owner")
-    elif (correction := CORRECTION.search(source.quote)) and correction[
-        1
-    ].casefold() != owner.casefold():
+    elif correction and correction[1].casefold() != owner.casefold():
         reasons.append("Conflicting speaker")
     mentions = DATE.findall(source.quote)
     due = None
@@ -210,8 +209,24 @@ def ground(text, decisions, actions, day):
             accept(kind, item, hits[0])
             used.add(key)
 
-    # Recover omitted, dated first-person promises directly from the transcript.
-    # Never promote a failed paraphrase or automatically revive an old decision.
+    # Recover direct quotes independently of a model paraphrase. Only a single
+    # explicitly final choice can be added without a matching model suggestion.
+    final_choices = [
+        (key, hits[0])
+        for key, hits in index.items()
+        if key[0] == "decision"
+        and key[1]
+        and len(hits) == 1
+        and re.match(
+            r"^(?:final decision|decision final)\b", hits[0].clause, re.IGNORECASE
+        )
+    ]
+    if len(final_choices) == 1:
+        key, src = final_choices[0]
+        if key not in used and len(src.title) <= 300:
+            accept("decision", {"title": src.title}, src)
+
+    # Only recover dated first-person promises with an unambiguous owner.
     for key, hits in index.items():
         if key in used or len(hits) != 1:
             continue
