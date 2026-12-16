@@ -62,3 +62,4 @@ All 100 pairs matched within the section. The 4× traces had zero CLS, no long s
 [Ledger](review/phase4-ledger.md). Working on a fresh clone of v3-art-direction because the initial working directory was the detached v1 comparison. No writes to that worktree. Sealed evaluation cases at 0082bfa. Each section runs the full Python suite.
 - 1. Native and container installation exercised on alternate ports. Added DB health probe, digest pin and tested resource limits. Fixed a stale webhook preview that could send unseen changes. No built-in secure erasure.
 - 2. [Privacy experiment](review/privacy-proof.md) passed on OrbStack using a network-disabled container with a restricted host relay.
+- 3. v1/v2 migration and offline restore, concurrent uploads and four SIGKILL recoveries passed. Added revision checks for conflicting tab reviews.

@@ -10,6 +10,8 @@ from typing import Literal
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
 from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
+from sqlalchemy.orm.attributes import flag_modified
+from sqlalchemy.orm.exc import StaleDataError
 from sqlalchemy.orm import Session, defer, selectinload
 
 from backend.database import get_db
@@ -211,6 +213,7 @@ def test_delivery():
 
 
 class Review(BaseModel):
+    revision: str | None = None
     title: str = Field(min_length=1, max_length=300)
     line: int | None = Field(default=None, ge=1)
     assignee: str = Field(default="", max_length=100)
@@ -233,6 +236,9 @@ def review(
         raise HTTPException(404, "No such record.")
     if m.job and m.job.state in ("queued", "running"):
         raise HTTPException(409, "Wait for analysis to finish.")
+    conflict = "Meeting changed in another tab. Reload before saving."
+    if change.revision is not None and change.revision != m.revision:
+        raise HTTPException(409, conflict)
     if not change.title.strip() or (change.line and change.line > len(lines(m))):
         raise HTTPException(400, "Check the title and transcript line.")
     ref = {"line": change.line, "verified": True}
@@ -252,5 +258,11 @@ def review(
         action.due_date = change.due_date
     notes = m.notes or {}
     m.notes = {**notes, "refs": {**notes.get("refs", {}), f"{kind}{item}": ref}}
-    db.commit()
+    # Bump the meeting version even if only a related title changed.
+    flag_modified(m, "notes")
+    try:
+        db.commit()
+    except StaleDataError:
+        db.rollback()
+        raise HTTPException(409, conflict) from None
     return m

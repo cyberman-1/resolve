@@ -45,6 +45,7 @@ def init_db():
 def _migrate_columns():
     """Add new columns to existing tables (existing SQLite archives)."""
     migrations = [
+        "ALTER TABLE meetings ADD COLUMN revision VARCHAR(32) NOT NULL DEFAULT 'initial'",
         "ALTER TABLE meetings ADD COLUMN notes JSON DEFAULT '{}'",
         "ALTER TABLE meetings ADD COLUMN cues JSON DEFAULT '[]'",
         "ALTER TABLE meetings ADD COLUMN participants TEXT DEFAULT ''",

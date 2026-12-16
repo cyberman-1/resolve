@@ -102,6 +102,9 @@ def save(db, m, result):
         "questions": result.get("questions", []),
         "risks": result.get("risks", []),
     }
+    from sqlalchemy.orm.attributes import flag_modified
+
+    flag_modified(m, "notes")
     m.job.state = "complete"
     db.commit()
     return GenerateSummaryResponse(

@@ -64,6 +64,7 @@ export function editRecord(m, key, lines, onSave) {
   f.onsubmit = async (e) => {
     e.preventDefault();
     const body = Object.fromEntries(new FormData(f));
+    body.revision = m.revision;
     body.line = Number(body.line) || null;
     if (a && !body.due_date) body.due_date = null;
     const button = $("button", f);

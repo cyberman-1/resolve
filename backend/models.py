@@ -3,6 +3,7 @@ SQLAlchemy database models.
 Meetings, summaries, actions and analysis progress.
 """
 
+from uuid import uuid4
 from datetime import date, datetime, timezone
 
 from sqlalchemy import JSON, Column, Date, DateTime, ForeignKey, Integer, String, Text
@@ -17,6 +18,11 @@ class Meeting(Base):
     __tablename__ = "meetings"
 
     id = Column(Integer, primary_key=True, index=True)
+    revision = Column(String(32), nullable=False)
+    __mapper_args__ = {
+        "version_id_col": revision,
+        "version_id_generator": lambda _: uuid4().hex,
+    }
     title = Column(String(200), nullable=False)
     notes = Column(JSON, default=dict)
     cues = Column(JSON, default=list)

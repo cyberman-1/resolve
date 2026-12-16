@@ -33,3 +33,20 @@ def test_stale_preview_cannot_send_new_content(client, monkeypatch):
     client.patch("/api/meetings/1/review/d/0", json={"title": "Private correction"})
     assert client.post(url, json=preview).status_code == 409
     assert calls == [preview]
+
+
+def test_two_tab_review(client):
+    original = client.post("/api/meetings/sample").json()
+    path = "/api/meetings/1/review/d/0"
+    body = {
+        "title": "First edit",
+        "line": 3,
+        "revision": original.get("revision", "initial"),
+    }
+    saved = client.patch(path, json=body)
+    assert saved.status_code == 200
+    body["title"] = "Stale edit"
+    assert client.patch(path, json=body).status_code == 409
+    assert client.get("/api/meetings/1").json()["summary"]["key_decisions"] == [
+        "First edit"
+    ]

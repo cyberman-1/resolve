@@ -71,6 +71,7 @@ class MeetingListItem(BaseModel):
 
 
 class MeetingDetailResponse(BaseModel):
+    revision: str
     notes: dict = Field(default_factory=dict)
     cues: list[dict] = Field(default_factory=list)
     id: int
