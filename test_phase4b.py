@@ -186,3 +186,35 @@ def test_recover_exact_final_choice_but_keep_failed_paraphrase_separate():
     assert not ground(text + "\nKim: Final decision: keep the badge.", [], [], DAY)[
         "key_decisions"
     ]
+
+
+def test_exact_repeat_compaction_keeps_changed_lines_and_original():
+    from backend.services.ai_service import compact_repeats
+    from scripts.profile_analysis import transcript
+
+    original = transcript()
+    compact = compact_repeats(original)
+    assert len(original.splitlines()) == 10000
+    assert len(compact) < len(original)
+    assert [line for line in compact.splitlines() if line.startswith("Batch ")] == [
+        f"Batch {i}." for i in range(1000)
+    ]
+    assert set(original.splitlines()) == set(compact.splitlines())
+    for line in (
+        "Eva: We decided to keep the pilot private.",
+        "Max: I'll send minutes tomorrow. Markerunique",
+    ):
+        assert compact.count(line) == 1
+    labelled = "Ali: Please read that back.\n" * 400
+    assert compact_repeats(labelled) == labelled
+    assert compact_repeats("Ack\n" * 10000).splitlines() == ["Ack"] * 8
+
+
+def test_short_inputs_unchanged_by_compaction():
+    import json
+    from pathlib import Path
+    from backend.services.ai_service import compact_repeats
+
+    for case in json.loads(Path("eval/dev.json").read_text()):
+        text = "\n".join(case[2])
+        assert compact_repeats(text) == text

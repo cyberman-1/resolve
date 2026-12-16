@@ -216,7 +216,7 @@ class AgenticAIService:
         transcript = "\n".join(
             line for line in transcript.split("\n") if not DIRECTIVE.search(line)
         )
-        parts = list(chunks(transcript)) if transcript.strip() else []
+        parts = list(chunks(compact_repeats(transcript))) if transcript.strip() else []
         if not parts:
             raise ValueError("Empty transcript")
 
@@ -282,6 +282,38 @@ class AgenticAIService:
                 ]
             ],
         )
+
+
+def compact_repeats(text, width=8):
+    """Suppress repeated runs of short, unlabelled captions only in model input.
+
+    Preserve every first occurrence, speaker-labelled turn and changed line.
+    The original text, including duplicates, remains authoritative for evidence.
+    """
+    if len(text) <= 3000 or text.count("\n") < 2 * width:
+        return text
+    lines = text.split("\n")
+    seen = {}
+    keep = []
+    run = 0
+    removed_until = 0
+    for end, line in enumerate(lines, 1):
+        run = run + 1 if 0 < len(line) <= 80 and ":" not in line else 0
+        if run < width:
+            continue
+        start = end - width
+        span = tuple(lines[start:end])
+        if span in seen:
+            if seen[span] <= start:
+                # Overlapping duplicate windows form one omitted block.
+                keep.extend(lines[removed_until:start])
+                removed_until = end
+        elif len(seen) < 32768:
+            seen[span] = end
+    if not removed_until:
+        return text
+    keep.extend(lines[removed_until:])
+    return "\n".join(keep)
 
 
 def chunks(text, limit=3000):
