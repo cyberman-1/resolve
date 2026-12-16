@@ -387,7 +387,18 @@ footer {
   margin-top: 12px;
 }
 #stage {
-  padding: 16px 0 40px;
+  padding: 16px 0;
+}
+.sample-note {
+  font-size: var(--row);
+  padding-bottom: 32px;
+  color: var(--muted);
+  max-width: none;
+}
+.sample-note a {
+  color: var(--rust);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .band {
   padding: 64px 0;
@@ -827,7 +838,7 @@ dialog::backdrop {
   background: var(--mark);
 }
 #stage {
-  min-height: 7em;
+  min-height: 5em;
 }
 #offline-note {
   margin-top: 16px;

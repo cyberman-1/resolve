@@ -84,7 +84,7 @@
         <div class="poster">
           <div class="edition mono">
             <span>Private meeting records</span>
-            <span>Launch review &nbsp; / &nbsp; Sample</span>
+            <span>Launch review · small sample (n=1)</span>
           </div>
           <div class="lockup">
             <h1>
@@ -320,6 +320,9 @@
           </section>
         </div>
         <p class="mono" id="stage" role="status"></p>
+        <p class="sample-note">This reviewed brief shows one meeting, a small sample (n=1).
+          <a href="#checks">See how suggestions were checked</a>
+        </p>
       </section>
       <section id="privacy" class="band split">
         <div>
@@ -423,6 +426,25 @@
               reviewed brief, so you can explore it without running a model.
             </p>
           </details>
+          <details id="checks">
+            <summary>How often do suggestions need review?</summary>
+            <p>
+              We replayed local qwen2.5-coder:7b results from the same
+              synthetic meetings used to develop the checks, a small sample (n=14).
+              Resolve flagged 2 of 22 supported items, or 9.09% (n=22).
+              Of the two flags, one caught a wrong owner and one marked missing details, a small sample (n=2).
+              Another 11 suggestions lacked a unique supporting commitment.
+              Counting both groups, 13 of 33 suggestions needed attention,
+              or 39.39% (n=33).
+            </p>
+            <p>
+              Before the checks, 10 of 28 items had no matching reference
+              answer, or 35.71% (n=28). Afterward, 0 of 22 supported items
+              went unmatched, or 0% (n=22). Matching compares words and can
+              miss mistakes. LLM-generated transcripts may flatter scores.
+              Check the source even when there’s no flag.
+            </p>
+          </details>
           <details>
             <summary>Which model should I use?</summary>
             <p>
@@ -456,7 +478,7 @@
           <details>
             <summary>Can I correct a decision?</summary>
             <p>
-              Choose Edit or Needs review in a meeting. You can change the
+              Choose Edit or Needs review in a meeting. Unsupported suggestions appear separately. You can change the
               wording, source and status independently. A verified source can
               still belong to a reversed decision.
             </p>

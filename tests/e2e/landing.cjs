@@ -58,6 +58,9 @@ const url = process.argv[2] || "http://127.0.0.1:8000";
         p.click("#save"),
       ]);
       assert.equal(await file.failure(), null);
+      await p.click(".sample-note a");
+      await p.waitForSelector("#checks[open] p");
+      assert.match(await p.innerText("#checks"), /39.39% \(n=33\)/);
       await p.keyboard.press("?");
       await p.waitForSelector("dialog[open]");
       await p.keyboard.press("Escape");

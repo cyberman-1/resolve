@@ -55,6 +55,13 @@ function network() {
 network();
 addEventListener("online", network);
 addEventListener("offline", network);
+const checks = $("#checks");
+function openChecks() {
+  if (location.hash === "#checks") checks.open = true;
+}
+window.addEventListener("hashchange", openChecks);
+openChecks();
+$(".sample-note a").onclick = () => { checks.open = true; };
 const slider = $("#reveal");
 const spread = $(".spread");
 function draw(move = true) {
@@ -67,7 +74,7 @@ function draw(move = true) {
       ? "Transcript"
       : v === 100
         ? "Meeting ledger"
-        : v + "% toward ledger",
+        : v + " of 100 toward ledger",
   );
   const message =
     v === 100

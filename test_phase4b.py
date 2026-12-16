@@ -331,3 +331,17 @@ def test_all_completed_parts_have_bounded_preview(model):
     ]
     assert all(len(p[3]) <= 400 for p in previews)
     assert previews[-1][-1] == ""
+
+
+def test_site_shows_measured_denominators_and_limitations(client):
+    import re
+
+    page = client.get("/").text
+    assert "small sample (n=1)" in page and "small sample (n=14)" in page
+    assert "LLM-generated transcripts may flatter scores" in page
+    assert "13 of 33" in page and "10 of 28" in page
+    body = page.split("<body", 1)[1]
+    rates = list(re.finditer(r"\d+(?:\.\d+)?%", body))
+    assert len(rates) >= 4
+    for match in rates:
+        assert re.match(r" \(n=\d+\)", body[match.end() :])
