@@ -2,7 +2,7 @@
 # Python 3.10+ required
 #
 # Install:  pip install -r requirements.txt
-# Run:      uvicorn backend.main:app --reload
+# Run:      uvicorn backend.main:app --no-access-log
 #
 # External dependency (not a pip package):
 #   Ollama — https://ollama.com
@@ -10,7 +10,7 @@
 
 # --- Web Framework ---
 fastapi>=0.109.0          # REST API framework
-uvicorn[standard]>=0.27.0 # ASGI server (runs the app)
+uvicorn>=0.27.0 # ASGI server (runs the app)
 
 # --- Database ---
 sqlalchemy>=2.0.25        # ORM for SQLite

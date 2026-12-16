@@ -5,7 +5,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 COPY requirements.txt ./
-RUN python -m pip install --no-cache-dir -r requirements.txt
+# Retain the accelerated HTTP and event loop implementations without
+# development reload, WebSocket or environment-loader extras.
+RUN python -m pip install --no-cache-dir -r requirements.txt httptools uvloop \
+    && python -m pip check \
+    && python -m pip uninstall -y pip
 
 RUN useradd --uid 1000 --create-home --user-group resolve \
     && install -d -o resolve -g resolve /app/database

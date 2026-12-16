@@ -11,6 +11,7 @@ Use Python 3.14 (tested) and a single Uvicorn worker. From the project root on m
 ```sh
 python3 -m venv .venv
 source .venv/bin/activate
+python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 python seed_data.py   # optional, only seeds an empty database
 uvicorn backend.main:app --no-access-log

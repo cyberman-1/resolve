@@ -9,6 +9,7 @@ unset RESOLVE_DB WEBHOOK_URL WEBHOOK_SECRET OLLAMA_BASE_URL
 export UVICORN_PORT=8874 RESOLVE_PORT=8875 COMPOSE_PROJECT_NAME="proof$$"
 python3 -m venv .venv
 source .venv/bin/activate
+python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 python seed_data.py
 uvicorn backend.main:app --no-access-log &

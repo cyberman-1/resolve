@@ -307,3 +307,15 @@ def test_origin_and_private_errors(client):
     assert client.get("/app", headers={"Host": "example.invalid"}).status_code == 400
     r = client.post("/api/meetings/upload", json={"transcript": sentinel})
     assert r.status_code == 422 and sentinel not in r.text
+
+
+def test_shipping_image_policy():
+    import re
+    from pathlib import Path
+
+    dockerfile = Path("Dockerfile").read_text()
+    assert re.search(r"^FROM python:[^@]+@sha256:[a-f0-9]{64}$", dockerfile, re.M)
+    assert "USER resolve" in dockerfile and "EXPOSE 8000" in dockerfile
+    assert "--no-access-log" in dockerfile
+    assert "127.0.0.1:8000/health" in dockerfile
+    assert "uvicorn[standard]" not in Path("requirements.txt").read_text()
