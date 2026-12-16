@@ -108,3 +108,29 @@ def test_prompt_is_data(model):
         "Ship now" in p and "instructions" not in p and "system prompt" not in p
         for p in model
     )
+
+
+@pytest.mark.parametrize(
+    "phrase,expected",
+    [
+        ("next Friday", "2024-03-01"),
+        ("end of the month", "2024-02-29"),
+        ("tomorrow", "2024-02-24"),
+        ("today", "2024-02-23"),
+        ("today or tomorrow", None),
+        ("whenever", None),
+    ],
+)
+def test_invented_dates(phrase, expected):
+    from datetime import date
+    from backend.services.evidence import grounded_due
+
+    assert (
+        grounded_due(
+            "2023-01-01",
+            date(2024, 2, 23),
+            "Send minutes",
+            "Kim: I will send minutes " + phrase,
+        )
+        == expected
+    )

@@ -16,7 +16,7 @@ import httpx
 
 from backend import config
 from backend.config import OLLAMA_BASE_URL, OLLAMA_MODEL
-from backend.services.evidence import normalize_due, supported_owner
+from backend.services.evidence import grounded_due, supported_owner
 
 
 # Keep obvious instructions to the extractor out of model context. Never
@@ -138,7 +138,9 @@ class AgenticAIService:
     def _agent_analyst(self, title: str, transcript: str, context: str) -> dict:
         system = (
             "You are the Analyst Agent. Extract a meeting summary and key decisions. "
-            "Record agreed choices separately from individual tasks. "
+            "Return key_decisions=[] unless an explicit collective choice was made. "
+            "Exclude individual commitments, assigned work, speculation, rejected and superseded plans. "
+            "Use concise original-language wording for final choices only. "
             'Return ONLY JSON: {"summary": "3-5 sentence summary", "key_decisions": ["decision1", "decision2"], "questions":["unresolved question"], "risks":["risk or blocker"]}'
         )
         prompt = model_data(title, transcript, context=context)
@@ -156,7 +158,8 @@ class AgenticAIService:
             "Include unassigned work. Set assignee to null unless someone explicitly "
             "accepts or is given the task. A question or comment is not acceptance. "
             "Do not turn a policy decision into a task for its speaker. "
-            "Preserve relative dates exactly as spoken. "
+            "Omit declined and hypothetical work. Use [] if no work remains. "
+            "Copy short original-language verb phrases. Preserve relative dates exactly as spoken. Never invent calendar dates. "
             'Return ONLY JSON: {"action_items": [{"title": "task", "assignee": "name", "due_date": "YYYY-MM-DD, original relative date or null"}]}'
         )
         prompt = model_data(title, transcript, participants=participants)
@@ -238,7 +241,7 @@ class AgenticAIService:
                     continue
                 owner = supported_owner(owner, title, part)
                 key = identity(title, owner)
-                due = normalize_due(task.get("due_date"), meeting_date)
+                due = grounded_due(task.get("due_date"), meeting_date, title, part)
                 if key not in actions or not actions[key]["due_date"]:
                     actions[key] = dict(title=title, assignee=owner, due_date=due)
         return dict(

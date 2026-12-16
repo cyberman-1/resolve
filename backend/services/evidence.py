@@ -1,6 +1,7 @@
 """Suggest, never certify, sources for an inference."""
 
 import re
+from calendar import monthrange
 from collections import Counter, defaultdict
 from datetime import date, timedelta
 
@@ -99,6 +100,10 @@ def normalize_due(raw, meeting_date):
         pass
     if not meeting_date:
         return None
+    if text in {"end of the month", "end of month", "month end"}:
+        return meeting_date.replace(
+            day=monthrange(meeting_date.year, meeting_date.month)[1]
+        ).isoformat()
     weekdays = "monday tuesday wednesday thursday friday saturday sunday".split()
     day = text.removeprefix("next ").removeprefix("this ")
     if day in weekdays:
@@ -113,3 +118,29 @@ def normalize_due(raw, meeting_date):
         return (meeting_date + timedelta(days=offset)).isoformat()
     except OverflowError:
         return None
+
+
+DATE_MENTION = re.compile(
+    r"\b(?:\d{4}-\d\d-\d\d|today|tomorrow|end of (?:the )?month|month end|"
+    r"(?:(?:next|this) )?(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b",
+    re.I,
+)
+
+
+def grounded_due(raw, day, title, part):
+    """Prefer a single explicit date on a uniquely matching commitment."""
+    terms = tokens(title) - {"the", "for", "and"}
+    matches = [
+        (len(terms & tokens(line)), line)
+        for line in part.splitlines()
+        if "?" not in line
+    ]
+    best = max((score for score, _ in matches), default=0)
+    winners = [line for score, line in matches if score == best]
+    if best >= 2 and len(winners) == 1:
+        mentions = DATE_MENTION.findall(winners[0])
+        if len(mentions) == 1:
+            return normalize_due(mentions[0], day)
+        if len(mentions) > 1 or str(raw or "").casefold() not in part.casefold():
+            return None
+    return normalize_due(raw, day)
