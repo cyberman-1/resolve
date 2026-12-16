@@ -76,3 +76,7 @@ All 100 pairs matched within the section. The 4× traces had zero CLS, no long s
 - 11 continued. Trimmed the runtime to 210,992,083 bytes. No known Python package findings on the installed list. A fresh installation verified qwen2.5-coder:7b as the available default in native and Compose modes.
 - 11 continued. Extra axe coverage caught invalid progress semantics, low contrast during undo, mobile target obstruction and a keyboard-inaccessible report preview. Fixed them. All 20 additional state checks passed.
 - 11. [Film gate and limits](review/phase4-report.md). GO for the reviewed example and local workflow. No accuracy or universal privacy claims. Keep raw evidence under ignored review/logs. Start Phase 5 in a new session. The clean film project needs its generated take.json. Leave the license and public destinations open until the owner decides.
+
+## Phase 4b · 2026-12-16
+
+- [Pre-change audit](review/phase4-ledger.md#phase-4b-pre-change-audit) replayed five evenly spaced rows. Timings and heap changed. The sealed file predates Phase 4 prompts but follows earlier tuning. Treat historical and repeated held results as contaminated. [Small-sample audit](review/phase4-report.md#phase-4-evidence-and-small-sample-audit) records single-pass denominators. Next, profile the baseline and check evidence on development data only.
