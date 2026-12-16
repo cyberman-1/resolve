@@ -1,62 +1,48 @@
-"""Invoke the actual pipeline, setting only temperature for the comparison."""
+"""Run the shipped pipeline once and retain every failure and unsupported item."""
 
-import sys, json, time
+import json
+import subprocess
+import sys
+import time
 from datetime import date
 from pathlib import Path
-from types import SimpleNamespace
-from unittest.mock import patch
-
-import httpx
 
 from backend.services.ai_service import AgenticAIService
-from backend.services.evidence import suggest
 
 
 def run(label, model):
-    split = "held" if label == "held" else "dev"
-    data = json.loads(Path(f"eval/{split}.json").read_text())
+    if label not in {"dev-4b", "held-4b"}:
+        raise ValueError("Use dev-4b or held-4b. Historical logs are read-only.")
+    split = label.split("-")[0]
+    path = Path(f"eval/{split}.json")
+    if split == "held":
+        blob = subprocess.check_output(["git", "hash-object", path], text=True).strip()
+        if blob != "1a2a572fb83c911977138b60b4113c7e5db295ca":
+            raise ValueError("Original held set changed")
     service = AgenticAIService()
     service.model = model
     output = Path(f"review/logs/{label}.jsonl")
-    post = httpx.Client.post
-
-    def deterministic(client, url, *, json):
-        if url.endswith("/generate"):
-            json["options"]["temperature"] = 0
-        return post(client, url, json=json)
-
-    with output.open("x") as log, patch.object(httpx.Client, "post", deterministic):
-        for n in range(3):
-            for i, (name, day, lines, *_) in enumerate(data):
-                started = time.monotonic()
-                text = "\n".join(lines)
-                try:
-                    r = service.analyze_transcript(
-                        name, text, meeting_date=date.fromisoformat(day)
-                    )
-                    tasks = [
-                        SimpleNamespace(id=j, **a)
-                        for j, a in enumerate(r["action_items"])
-                    ]
-                    meeting = SimpleNamespace(
-                        cues=[], transcript=text, action_items=tasks
-                    )
-                    refs = suggest(meeting, r["key_decisions"])
-                    row = dict(
-                        decisions=r["key_decisions"],
-                        actions=r["action_items"],
-                        refs=refs,
-                    )
-                except Exception as error:
-                    row = {"error": type(error).__name__}
-                row.update(
-                    model=model,
-                    run=n,
-                    case=i,
-                    seconds=round(time.monotonic() - started, 2),
+    output.parent.mkdir(exist_ok=True)
+    with output.open("x") as log:
+        for i, (name, day, lines, *_) in enumerate(json.loads(path.read_text())):
+            started = time.monotonic()
+            try:
+                result = service.analyze_transcript(
+                    name, "\n".join(lines), meeting_date=date.fromisoformat(day)
                 )
-                print(json.dumps(row, ensure_ascii=False), file=log, flush=True)
-                print(n, i, row["seconds"], row.get("error", "ok"), flush=True)
+                row = {
+                    "decisions": result["key_decisions"],
+                    "actions": result["action_items"],
+                    "refs": result["refs"],
+                    "unsupported": result["unsupported"],
+                }
+            except Exception as error:
+                row = {"error": type(error).__name__}
+            row.update(
+                model=model, run=0, case=i, seconds=round(time.monotonic() - started, 2)
+            )
+            print(json.dumps(row, ensure_ascii=False), file=log, flush=True)
+            print(i, row["seconds"], row.get("error", "ok"), flush=True)
 
 
 if __name__ == "__main__":

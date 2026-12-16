@@ -1,0 +1,41 @@
+[
+  ["Late bus", "2026-01-09", [
+    "Rae: Sorry, hang on, I’m in the stairwell. Did Pat say nine or—",
+    "Kit: [talking over Rae] Ten, but the bus gets in at nine fifty.",
+    "Pat: I said nine for staff. Look, can we just keep the doors shut until ten?",
+    "Rae: Yeah, okay. We agreed to open the doors at ten.",
+    "Kit: I'll update the sign today.",
+    "Pat: And the website? Kit? ... I think we lost him."
+  ], [["Open the doors at ten", 4]], [["Update the sign", 5, "Kit", "2026-01-09"]]],
+  ["Supplier on speaker", "2026-02-02", [
+    "Mo: Is that my echo or are there two of me?",
+    "Jae: Both, I think. Can someone call the supplier before—",
+    "Sol: [overlap] I can maybe do Thursday. Unless my shift changes.",
+    "Mo: Thursday or Friday, whatever, just get a price.",
+    "Jae: Sorry, the printer started up. Did we actually pick a day?",
+    "Sol: No. And don't put me down for it yet.",
+    "Jae: Fine. We must get a price from the supplier."
+  ], [], [["Get a price from the supplier", 7, "", null]]],
+  ["Cutover call", "2026-03-31", [
+    "Bea: You’re muted, Vic.",
+    "Vic: ...the blue one. Sorry, what did you hear?",
+    "Ari: Blue, I guess. Are we saying blue for the whole region?",
+    "Bea: [crosstalk] Wait, wait. The old terminals can't read it.",
+    "Vic: Scratch blue then. Final decision: keep the old labels.",
+    "Ari: I'll tell the stores tomorrow, thanks.",
+    "Bea: Somebody ought to look at the training deck at some point."
+  ], [["Keep the old labels", 5]], [["Tell the stores", 6, "Ari", "2026-04-01"]]],
+  ["Handoff in the hallway", "2026-04-21", [
+    "Teo: So, um, are you still good for the slides?",
+    "Ivy: The numbers or the whole—",
+    "Teo: [overlap] No, sorry, that was for Ivo. I can't see who's joined.",
+    "Ivo: I can take a look, no promises.",
+    "Ivy: Okay. Let's come back to that after lunch."
+  ], [], []],
+  ["Revised map", "2026-05-04", ["Ali: We agreed to close the east gate.", "Jen: The fire marshal has just vetoed that.", "Ali: Disregard the earlier vote. Final decision: keep the east gate open.", "Jen: I'll redraw the route next Monday."], [["Keep the east gate open", 3]], [["Redraw the route", 4, "Jen", "2026-05-11"]]],
+  ["Changing shift", "2026-06-05", ["Kai: I'll submit the roster Monday or Tuesday.", "Nell: Either works. Tell us when it’s in."], [], [["Submit the roster", 1, "Kai", null]]],
+  ["Quarter close", "2026-06-29", ["Uma: Tal will archive the receipts by the end of the month.", "Tal: Confirmed.", "Uma: We decided not to renew the lease."], [["Not to renew the lease", 3]], [["Archive the receipts", 1, "Tal", "2026-06-30"]]],
+  ["Comedor", "2026-07-10", ["Pilar: ¿Quién tiene la lista?", "Eva: Acordamos mantener el menú actual.", "Pilar: Enviaré la lista mañana."], [["Mantener el menú actual", 2]], [["Enviaré la lista", 3, "Pilar", "2026-07-11"]]],
+  ["Calendar rollover", "2026-12-31", ["Uma: I will post the recap tomorrow.", "Kai: I will upload the schedule by 2027-01-04.", "Uma: The holiday rota still needs a vote."], [], [["Post the recap", 1, "Uma", "2027-01-01"], ["Upload the schedule", 2, "Kai", "2027-01-04"]]],
+  ["Misheard names", "2026-10-12", ["Alex: Sam, please review the invoices by Friday.", "Sam: Yes.", "Alex: Samir is away. Don't assign the receipts to him.", "Sam: Can the receipts wait?"], [], [["Review the invoices", 1, "Sam", "2026-10-16"]]]
+]

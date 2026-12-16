@@ -23,6 +23,7 @@ def match(a, b):
 
 def measure(row, truth):
     c = Counter()
+    c["unsupported"] = len(row.get("unsupported", []))
     c["failures"] = int("error" in row)
     for kind, expected in zip(("decisions", "actions"), truth[3:]):
         predicted = row.get(kind, [])
@@ -45,6 +46,8 @@ def measure(row, truth):
             if i in links:
                 g = expected[links[i]]
                 good = ref.get("line") == g[1]
+                if "unsupported" in row:
+                    good = good and ref.get("quote") == truth[2][g[1] - 1]
                 c["line"] += good
                 if kind == "actions":
                     owner = pred["assignee"].strip().casefold() == g[2].casefold()
@@ -52,8 +55,11 @@ def measure(row, truth):
                     c["owner"] += owner
                     c["due"] += due
                     good = good and owner and due
-            flag = not ref.get("verified") or not ref.get("line")
-            if kind == "actions":
+            # Historical files predate automatic checks. All their refs were unverified.
+            flag = bool(ref.get("reasons")) or not ref.get("line")
+            if "unsupported" not in row:
+                flag = flag or not ref.get("verified")
+            if "unsupported" not in row and kind == "actions":
                 flag = (
                     flag
                     or not pred["due_date"]
@@ -81,21 +87,30 @@ def metrics(c):
         due=ratio(c["due"], a),
         evidence=ratio(c["line"], n),
         catch=ratio(c["caught"], c["wrong"]),
+        flag_precision=ratio(c["caught"], c["flagged"]),
+        flag_rate=ratio(c["flagged"], n),
+        flags_plus_unsupported=ratio(
+            c["flagged"] + c["unsupported"], n + c["unsupported"]
+        ),
+        action_recall=ratio(a, c["truth_actions"]),
         fine=ratio(c["fine_flagged"], c["flagged"]),
     )
 
 
 def score(label):
+    repeats = 1 if label in {"dev-4b", "held-4b"} else 3
     truth = json.loads(
-        Path("eval/" + ("held" if label == "held" else "dev") + ".json").read_text()
+        Path(
+            "eval/" + ("held" if label in {"held", "held-4b"} else "dev") + ".json"
+        ).read_text()
     )
     rows = list(
         map(json.loads, Path(f"review/logs/{label}.jsonl").read_text().splitlines())
     )
     assert [(r["run"], r["case"]) for r in rows] == [
-        (n, i) for n in range(3) for i in range(len(truth))
+        (n, i) for n in range(repeats) for i in range(len(truth))
     ]
-    runs = [Counter() for i in range(3)]
+    runs = [Counter() for i in range(repeats)]
     signatures = [set() for _ in truth]
     for r in rows:
         i = r["case"]
@@ -106,14 +121,18 @@ def score(label):
             )
     total = sum(runs, Counter())
     print(label, total)
-    print(
-        "identical",
-        sum(
-            len(s) == 1 and not any("error" in r for r in rows if r["case"] == i)
-            for i, s in enumerate(signatures)
-        ),
-        len(truth),
-    )
+    for i, counts in enumerate(runs):
+        print("pass", i + 1, dict(counts))
+    print("recorded seconds", round(sum(r["seconds"] for r in rows), 2))
+    if repeats > 1:
+        print(
+            "identical",
+            sum(
+                len(s) == 1 and not any("error" in r for r in rows if r["case"] == i)
+                for i, s in enumerate(signatures)
+            ),
+            len(truth),
+        )
     for name, value in metrics(total).items():
         values = [metrics(c)[name] for c in runs]
         print(
@@ -121,7 +140,9 @@ def score(label):
             round(value, 2) if value is not None else "NA",
             [round(x, 2) if x is not None else "NA" for x in values],
             "variance",
-            round(statistics.pvariance(values), 3) if None not in values else "NA",
+            round(statistics.pvariance(values), 3)
+            if repeats > 1 and None not in values
+            else "NA",
         )
 
 
