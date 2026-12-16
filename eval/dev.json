@@ -1,0 +1,16 @@
+[
+["Budget committee","2026-01-30",["Chair: We need a record before finance closes.","Lee: The reserve is sufficient.","Chair: Motion carried. Approve the reserve budget.","Lee: I will send the minutes tomorrow."],[["Approve the reserve budget",3]],[["Send the minutes",4,"Lee","2026-01-31"]]],
+["Standup","2026-02-27",["Bo: uh, staging? flaky again.","Dev: yeah I… hang on, audio.","Bo: I'll restart staging next Friday.","Dev: fine, ping if it breaks."],[],[["Restart staging",3,"Bo","2026-03-06"]]],
+["Overlapping handoff","2026-03-04",["Eva: On pricing we could—","Cam: [overlap] leave it?","Eva: Wait, yes. Agreed to freeze prices.","Cam: I'll notify sales today, sorry for cutting in."],[["Freeze prices",3]],[["Notify sales",4,"Cam","2026-03-04"]]],
+["Coffee","2026-03-20",["Lin: Lovely weather, how was the flight?","Pia: Delayed. Maybe we could revisit hiring sometime?","Lin: Perhaps. Nothing settled."],[],[]],
+["Venue change","2026-04-02",["Ken: We agreed on the rooftop.","Mel: That's closed for repairs.","Ken: Scrap the rooftop. Final decision: book the atrium.","Mel: I'll call the venue by Friday."],[["Book the atrium",3]],[["Call the venue",4,"Mel","2026-04-03"]]],
+["Nicknames","2026-04-17",["Ana: Alexandra goes by Lex. Can she handle QA?","Lex: Yes, I'll run the smoke tests Monday.","Ana: Thanks for doing that."],[],[["Run the smoke tests",2,"Lex","2026-04-20"]]],
+["Offline owner","2026-04-29",["Tia: Rory sent written acceptance just now.","Max: Rory will file the renewal by the end of the month.","Tia: Agreed to keep annual billing."],[["Keep annual billing",3]],[["File the renewal",2,"Rory","2026-04-30"]]],
+["Bad captions","2026-05-01",["Sam: The captions show Sam for both of us.","Sam: Actually this is Zoe speaking. I will update the roster tomorrow.","Sam: Thanks Zoe."],[],[["Update the roster",2,"Zoe","2026-05-02"]]],
+["Clock drift","2026-05-31",["Ade: The window opens at noon UTC.","Li: I'll deploy the patch tomorrow at 09:00 JST.","Ade: Use the local date on the ticket."],[],[["Deploy the patch",2,"Li","2026-06-01"]]],
+["Release sync","2026-06-12",["Ravi: Client ko update chahiye.","Dia: Main release notes Monday tak bhejungi.","Ravi: Theek hai. Decision final hai, beta private rakhenge."],[["Beta private rakhenge",3]],[["Release notes bhejungi",2,"Dia","2026-06-15"]]],
+["Almacén","2026-06-30",["Luz: ¿Hay espacio para otros pedidos?","Paz: No. Acordamos cerrar el almacén.","Luz: Enviaré el aviso mañana."],[["Cerrar el almacén",2]],[["Enviaré el aviso",3,"Luz","2026-07-01"]]],
+["Unassigned","2026-07-01",["Roy: We must replace the lock. No owner yet.","Mo: I might have a contact, but no promises.","Roy: No deadline either."],[],[["Replace the lock",1,"",null]]],
+["Data retention","2026-07-31",["Gus: We agreed to delete expired logs.","Kim: Also agreed to retain audit records.","Gus: I'll publish the policy by 2026-08-04.","Kim: I'll update the handbook tomorrow."],[["Delete expired logs",1],["Retain audit records",2]],[["Publish the policy",3,"Gus","2026-08-04"],["Update the handbook",4,"Kim","2026-08-01"]]],
+["Hiring discussion","2026-08-09",["Sid: Can Lila proofread the job description?","Lila: Sorry, no bandwidth.","Sid: Okay. We decided to pause hiring."],[["Pause hiring",3]],[]]
+]

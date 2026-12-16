@@ -1,0 +1,8 @@
+[
+["Board vote","2026-10-30",["Mae: Quorum confirmed. We have two proposals.","Gil: The second costs more than we can afford.","Mae: Unanimous decision to renew the lease.","Gil: I'll send the contract next Friday."],[["Renew the lease",3]],[["Send the contract",4,"Gil","2026-11-06"]]],
+["Hallway","2026-11-07",["Neo: um… train running late?","Jin: [overlapping] twenty minutes.","Neo: Should we talk about a retreat next week?","Jin: Maybe. Let's see how the week goes."],[],[]],
+["Hours change","2026-11-29",["Sol: We picked the morning shift last time.","Uma: That conflicts with the inspection.","Sol: Reversing that. Agreed on the evening shift.","Uma: I'll update the schedule by the end of the month."],[["Evening shift",3]],[["Update the schedule",4,"Uma","2026-11-30"]]],
+["Design check","2026-12-11",["Tom: Bea is short for Beatriz. Is she on the line?","Bea: Yes. I will check the icons Monday at noon CET.","Tom: Thanks. The color is still open."],[],[["Check the icons",2,"Bea","2026-12-14"]]],
+["Planning","2026-12-31",["Yves: Le budget est confirmé.","Ève: Nous avons décidé de fermer la boutique.","Yves: Je préviendrai les clients demain."],[["Fermer la boutique",2]],[["Préviendrai les clients",3,"Yves","2027-01-01"]]],
+["Warehouse","2026-09-18",["Mira: Cartons kam hain, what about shipping?","Jay: Final decision, delay shipping.","Mira: We need to count the cartons. Nobody assigned yet.","Jay: I'll call the supplier today."],[["Delay shipping",2]],[["Count the cartons",3,"",null],["Call the supplier",4,"Jay","2026-09-18"]]]
+]
