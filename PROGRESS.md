@@ -64,3 +64,4 @@ All 100 pairs matched within the section. The 4× traces had zero CLS, no long s
 - 2. [Privacy experiment](review/privacy-proof.md) passed on OrbStack using a network-disabled container with a restricted host relay.
 - 3. v1/v2 migration and offline restore, concurrent uploads and four SIGKILL recoveries passed. Added revision checks for conflicting tab reviews.
 - 4. Measured 7B and 9B through Docker. Addressed injection, invalid generations and cooperative cancellation. Live repeat follows with date changes.
+- 5. [Evaluation](review/phase4-eval.md) held-out precision 60%, recall 75%, every emission flagged. Inference frozen. No held-out tuning.
