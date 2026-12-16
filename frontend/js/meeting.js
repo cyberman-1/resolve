@@ -172,48 +172,82 @@ export function meeting(main, m, target) {
   const search = $("#transcript input"),
     article = $("article"),
     hits = $("#hits");
-  let index = 0,
-    marks = [];
+  // Keep the complete source for search and copying. Materialize nearby
+  // blocks only, preserving their measured heights when they leave view.
+  const blockSize = 80;
+  const large = lines.length > 600;
+  let observer, blocks, pattern, matches, index;
+  function paragraph({ start, text }, number) {
+    const speaker = !search.value.includes(":") && text.match(/^([^:\n]{1,35}):\s+/);
+    const highlight = (t) =>
+      (pattern ? t.split(pattern) : [t])
+        .map((part, i) => i % 2 ? "<mark>" + esc(part) + "</mark>" : esc(part))
+        .join("");
+    const speech = speaker
+      ? `<strong>${highlight(speaker[1])}</strong> ${highlight(text.slice(speaker[0].length))}`
+      : highlight(text);
+    return `<p tabindex="-1" id="line-${number + 1}"><code class="number">${String(number + 1).padStart(2, "0")}</code>${start ? `<code>${esc(start)}</code> ` : ""}${speech}</p>`;
+  }
+  function materialize(block) {
+    if (!block || block.firstChild) return;
+    const start = Number(block.dataset.start);
+    block.style.height = "";
+    block.innerHTML = lines.slice(start, start + blockSize)
+      .map((line, i) => paragraph(line, start + i)).join("");
+  }
+  function source(number) {
+    if (large) materialize(blocks[Math.floor((number - 1) / blockSize)]);
+    return document.getElementById("line-" + number);
+  }
   function move(delta) {
-    if (!marks.length) {
+    if (!matches.length) {
       hits.textContent = search.value ? "0" : "";
       return;
     }
-    marks[index].classList.remove("current");
-    index = (index + delta + marks.length) % marks.length;
-    marks[index].classList.add("current");
-    hits.textContent = index + 1 + "/" + marks.length;
-    const mark = marks[index];
-    const paragraph = mark.closest("p");
-    article.scrollTop =
-      mark.offsetTop - paragraph.offsetTop < article.clientHeight - 48
-        ? paragraph.offsetTop - 12
-        : mark.offsetTop - 40;
+    article.querySelector("mark.current")?.classList.remove("current");
+    index = (index + delta + matches.length) % matches.length;
+    hits.textContent = index + 1 + "/" + matches.length;
+    const [number, offset] = matches[index];
+    const line = source(number);
+    const mark = line.querySelectorAll("mark")[offset];
+    if (!mark) return;
+    mark.classList.add("current");
+    article.scrollTop = line.offsetTop +
+      (mark.offsetTop < article.clientHeight - 48 ? -12 : mark.offsetTop - 40);
   }
   function render() {
     const q = search.value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const re = q ? new RegExp("(" + q + ")", "ig") : null;
-    article.innerHTML = lines
-      .map(({ start, text }, number) => {
-        const speaker =
-          !text.toLowerCase().includes(search.value.toLowerCase()) ||
-          !search.value.includes(":")
-            ? text.match(/^([^:\n]{1,35}):\s+/)
-            : null;
-        const highlight = (t) =>
-          (re ? t.split(re) : [t])
-            .map((part, i) =>
-              i % 2 ? "<mark>" + esc(part) + "</mark>" : esc(part),
-            )
-            .join("");
-        const speech = speaker
-          ? `<strong>${highlight(speaker[1])}</strong> ${highlight(text.slice(speaker[0].length))}`
-          : highlight(text);
-        return `<p tabindex="-1" id="line-${number + 1}"><code class="number">${String(number + 1).padStart(2, "0")}</code>${start ? `<code>${esc(start)}</code> ` : ""}${speech}</p>`;
-      })
-      .join("");
-    marks = article.querySelectorAll("mark");
+    pattern = q ? new RegExp("(" + q + ")", "ig") : null;
     index = 0;
+    matches = [];
+    if (pattern) lines.forEach(({ text }, i) => {
+      const count = text.match(pattern)?.length || 0;
+      for (let j = 0; j < count; j++) matches.push([i + 1, j]);
+    });
+    if (!large) article.innerHTML = lines.map(paragraph).join("");
+    else {
+      observer?.disconnect();
+      observer = new IntersectionObserver((entries) => {
+        for (const {target, isIntersecting} of entries) {
+          if (isIntersecting) materialize(target);
+          else if (target.offsetHeight && target.firstChild &&
+                   !target.querySelector(":focus, .evidence, .current")) {
+            target.style.height = target.offsetHeight + "px";
+            target.replaceChildren();
+          }
+        }
+      }, {root:article, rootMargin:"900px 0px"});
+      blocks = [];
+      for (let i = 0; i < lines.length; i += blockSize) {
+        const block = document.createElement("div");
+        block.dataset.start = i;
+        block.style.height = Math.min(blockSize, lines.length - i) * 74 + "px";
+        blocks.push(block);
+        observer.observe(block);
+      }
+      article.replaceChildren(...blocks);
+      materialize(blocks[0]);
+    }
     move(0);
   }
   render();
@@ -251,7 +285,7 @@ export function meeting(main, m, target) {
     if (!line) return;
     show(true);
     article.querySelector(".evidence")?.classList.remove("evidence");
-    const sentence = document.getElementById("line-" + line);
+    const sentence = source(Number(line));
     if (!sentence) return;
     sentence.classList.add("evidence");
     sentence.focus({ preventScroll: true });
