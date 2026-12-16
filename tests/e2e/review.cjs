@@ -1,5 +1,5 @@
 // Requires an explicitly chosen disposable instance. Remove only our own sample.
-const { chromium } = require("playwright"),
+const { browser: chromium, engine, clipboard } = require("./engine.cjs"),
   assert = require("node:assert/strict");
 const root = process.argv[2];
 assert.match(root, /^http:\/\/127\.0\.0\.1:\d+$/);
@@ -46,7 +46,7 @@ assert.match(root, /^http:\/\/127\.0\.0\.1:\d+$/);
           await p.mouse.move(0, 0);
           await p.waitForSelector("#line-3.preview", { state: "detached" });
           await p.focus("#d0 [data-edit]");
-          await p.keyboard.press("Shift+Tab");
+          await p.keyboard.press(engine==="webkit" ? "Alt+Shift+Tab" : "Shift+Tab");
           await p.waitForSelector("#line-3.preview");
           assert.equal(await p.locator(".evidence").count(), 0);
         }

@@ -1,4 +1,4 @@
-const { chromium } = require("playwright");
+const { browser: chromium, engine, clipboard } = require("./engine.cjs");
 const assert = require("node:assert/strict");
 const root = "http://127.0.0.1:8712";
 (async () => {

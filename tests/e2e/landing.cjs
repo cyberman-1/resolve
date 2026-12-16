@@ -1,4 +1,4 @@
-const { chromium } = require("playwright");
+const { browser: chromium, engine, clipboard } = require("./engine.cjs");
 const assert = require("node:assert/strict");
 const url = process.argv[2] || "http://127.0.0.1:8000";
 (async () => {
@@ -8,8 +8,8 @@ const url = process.argv[2] || "http://127.0.0.1:8000";
       const c = await b.newContext({
         viewport: { width, height: 900 },
         reducedMotion: "reduce",
-        permissions: ["clipboard-read", "clipboard-write"],
       });
+      await clipboard(c);
       const p = await c.newPage(),
         errors = [];
       p.on("pageerror", (e) => errors.push(e.message));

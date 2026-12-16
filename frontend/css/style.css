@@ -1932,3 +1932,31 @@ article p:focus-visible {
 .review-tools [data-line].confirmed {
   text-decoration: none;
 }
+
+/* A narrow task column can also occur at high page zoom. */
+.ledger #tasks {
+  container-type: inline-size;
+}
+@container (max-width: 410px) {
+  .ledger .headings {
+    grid-template-columns: minmax(0, var(--margin)) 1fr;
+  }
+  .ledger .headings span:nth-child(n + 3) {
+    display: none;
+  }
+  .ledger .task .entry {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .ledger .task .task-title {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, var(--margin)) minmax(0, 1fr);
+  }
+}
+input[type="date"]:focus {
+  outline: 3px solid var(--rust);
+  outline-offset: 3px;
+}
+/* WebKit can defer the text of focused content-visibility rows. */
+article p:is(.preview, .evidence, :focus, :has(mark.current)) {
+  content-visibility: visible;
+}

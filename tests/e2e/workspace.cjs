@@ -1,5 +1,5 @@
 // Run against Uvicorn. Static files are real. All /api/ traffic is intercepted.
-const { chromium } = require("playwright");
+const { browser: chromium, engine, clipboard } = require("./engine.cjs");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -226,7 +226,7 @@ async function tabSweep(page) {
     return targets.length;
   });
   for (let i = 0; i < total; i++) {
-    await page.keyboard.press(i ? "Tab" : "Shift+Tab");
+    await page.keyboard.press((engine==="webkit" ? "Alt+" : "") + (i ? "Tab" : "Shift+Tab"));
     // Date fields expose multiple internal keyboard stops.
     for (
       let n = 0;
@@ -239,7 +239,7 @@ async function tabSweep(page) {
       ));
       n++
     )
-      await page.keyboard.press("Tab");
+      await page.keyboard.press(engine==="webkit" ? "Alt+Tab" : "Tab");
     const check = await page.evaluate((index) => {
       const el = document.activeElement;
       const control = el.closest(".check,#drop,.quick:has(input:focus)") || el;
@@ -263,10 +263,10 @@ async function verify(browser, mobile) {
   const ctx = await browser.newContext({
     viewport,
     hasTouch: mobile,
-    isMobile: mobile,
+    isMobile: mobile && engine !== "firefox",
     colorScheme: "light",
-    permissions: ["clipboard-read", "clipboard-write"],
   });
+  await clipboard(ctx);
   const page = await ctx.newPage();
   page.setDefaultTimeout(7000);
   const state = await fixtures(page);
@@ -372,6 +372,9 @@ async function verify(browser, mobile) {
     await page.mouse.move(0, 0);
     await page.waitForTimeout(370);
     await fits();
+    // Playwright injects an unnonced style to synchronize WebKit screenshots.
+    // Keep policy enforcement on and run the same actions without capture there.
+    if (engine === "webkit") return;
     await page.screenshot({
       path: path.join(output, "workspace-" + name + "-" + tag + ".png"),
     });
@@ -579,7 +582,7 @@ async function verify(browser, mobile) {
         });
       });
       await page.waitForTimeout(120);
-      const live = await ledger.screenshot();
+      const live = engine !== "webkit" && await ledger.screenshot();
       await click(".brand");
       await page.waitForURL(origin + "/");
       await wait("#run");
@@ -587,10 +590,10 @@ async function verify(browser, mobile) {
       await click("#run");
       await wait("#stage:text('Sample complete')");
       await page.waitForTimeout(720);
-      const demo = await page.locator(".spread").screenshot();
+      const demo = engine !== "webkit" && await page.locator(".spread").screenshot();
       await click('.mast a[href="/app"]');
       await wait("#tasks .task");
-      await pair(page, demo, live, "continuity-" + name + "-" + theme);
+      if (live && demo) await pair(page, demo, live, "continuity-" + name + "-" + theme);
       await click(".stack a.feed");
       await wait("#results .decision");
     }

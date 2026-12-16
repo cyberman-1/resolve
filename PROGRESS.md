@@ -67,3 +67,4 @@ All 100 pairs matched within the section. The 4× traces had zero CLS, no long s
 - 5. [Evaluation](review/phase4-eval.md) held-out precision 60%, recall 75%, every emission flagged. Inference frozen. No held-out tuning.
 - 6. Bounded streamed requests and escaped report fields. Added timestamped HMAC and receiver replay example, tested retries and Settings against loopback.
 - 7. Windowed long transcripts after measuring slow DOM work. API and UI tests used 10k lines, fixed model replies only.
+- 8. Cross-engine journey passed at all 24 combinations. Addressed WebKit focus and text rendering, zoom overflow and screenshot CSP interference. Full suites repeated at the gate.

@@ -5,14 +5,14 @@ Start from the repository root with the virtual environment active. The design r
 ```sh
 export RESOLVE_DB=/tmp/resolve-v3.db
 python seed_data.py
-RESOLVE_DEV=1 uvicorn backend.main:app --host 127.0.0.1 --port 8712
+RESOLVE_DEV=1 uvicorn backend.main:app --host 127.0.0.1 --port 8712 --no-access-log
 ```
 
 Use the standard eight-meeting seed, including Launch review as meeting 8. Never point these tools at an archive. Review creates and deletes a sample, landing writes the sample command to the browser clipboard and screenshots contain meeting names. Install the test tools once outside the shipped application.
 
 ```sh
 npm install --prefix verification/tools --no-save --no-package-lock playwright@1.66.0 axe-core@4.14.1 lighthouse@12.8.2
-verification/tools/node_modules/.bin/playwright install chromium
+verification/tools/node_modules/.bin/playwright install chromium firefox webkit
 export NODE_PATH="$PWD/verification/tools/node_modules"
 export PATH="$NODE_PATH/.bin:$PATH"
 python tests/e2e/contrast.py
@@ -35,6 +35,7 @@ The audit writes screenshots and Lighthouse JSON to review/local. It injects axe
 With the same seed and NODE_PATH as above, install ffmpeg and ImageMagick on the test host. Run each command separately while the machine is idle.
 
 ```sh
+node tests/e2e/edition.cjs 4
 node tests/e2e/motion.cjs 4
 node tests/e2e/motion-trace.cjs
 ```
@@ -58,3 +59,17 @@ node tests/e2e/howitworks.cjs http://127.0.0.1:8713
 The sheets use ImageMagick. Each frame advances the viewport center by 5% of section height. Read across then down, 25 frames from −10% to 110% and 25 returning. Inspect all four `review/howitworks-after-*.png` files. Stills, timing samples and Chrome traces stay in the ignored `review/howitworks/` folder.
 
 The trace uses 4× CPU and unpaused synthetic wheel input. Frame counts come from Chrome trace events within the marked gestures. Repeats compare consecutive scroll positions during motion, excluding stationary endpoints. Event Timing covers opening and dismissing keyboard help separately. The boundary test checks computed styles and geometry on both passes, emulates reduced motion, and simulates a missing timeline feature by excluding its CSS enhancement.
+
+## Phase 4
+
+On the disposable seed, with NODE_PATH set as above, run `node tests/e2e/matrix.cjs` and `node tests/e2e/preferences.cjs`. Run the four longer suites with each engine as well.
+
+```sh
+for engine in chromium firefox webkit; do
+  for suite in landing review states workspace; do
+    RESOLVE_BROWSER="$engine" node "tests/e2e/$suite.cjs" http://127.0.0.1:8712 || exit 1
+  done
+done
+```
+
+On macOS WebKit, use Option+Tab for full control traversal. WebKit's screenshot synchronization injects an inline stylesheet blocked by the application policy. That suite omits WebKit screenshots. Clipboard reads use a memory shim outside Chromium. The Firefox mobile context uses a narrow viewport with touch. The separate preferences test simulates CSS zoom and doubles computed font sizes. Hardware screen readers and physical displays require separate testing.
