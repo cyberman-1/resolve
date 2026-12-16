@@ -3,7 +3,7 @@
 1. **Research and thesis — complete**
 2. **Design system and UI — complete**
 3. **Revised art direction and motion — complete**
-4. Proof — in progress
+4. **Proof — complete**
 5. Launch film — pending
 
 ## Phase 1 · 2026-12-15
@@ -75,3 +75,4 @@ All 100 pairs matched within the section. The 4× traces had zero CLS, no long s
 - 11 continued. Concurrent long analysis exposed dashboard date formatting costs. Reused one calendar formatter and one local date per list pass. Lighthouse recovered to 99/98 both under load and idle.
 - 11 continued. Trimmed the runtime to 210,992,083 bytes. No known Python package findings on the installed list. A fresh installation verified qwen2.5-coder:7b as the available default in native and Compose modes.
 - 11 continued. Extra axe coverage caught invalid progress semantics, low contrast during undo, mobile target obstruction and a keyboard-inaccessible report preview. Fixed them. All 20 additional state checks passed.
+- 11. [Film gate and limits](review/phase4-report.md). GO for the reviewed example and local workflow. No accuracy or universal privacy claims. Keep raw evidence under ignored review/logs. Start Phase 5 in a new session. The clean film project needs its generated take.json. Leave the license and public destinations open until the owner decides.
