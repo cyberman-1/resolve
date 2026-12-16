@@ -26,12 +26,16 @@ export const esc = (value) =>
         c
       ],
   );
-export const day = (d) =>
-  new Date(d + "T12:00:00").toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
+// Reuse the locale formatter across dates in the ledger.
+const dateLabel = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+});
+export const day = (d) => {
+  const value = new Date(d + "T12:00:00");
+  return Number.isNaN(value.getTime()) ? "Invalid date" : dateLabel.format(value);
+};
 export const today = () => new Date().toLocaleDateString("sv-SE");
 export const state = {
   meetings: [],

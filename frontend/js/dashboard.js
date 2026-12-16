@@ -15,8 +15,8 @@ import {
 } from "./api.js";
 import { segments, picker } from "./filters.js";
 
-const late = (a) =>
-  a.status !== "completed" && a.due_date && a.due_date < today();
+const late = (a, date) =>
+  a.status !== "completed" && a.due_date && a.due_date < date;
 const shortDate = (date) => day(date).split(",")[0];
 
 export function tasks(
@@ -96,7 +96,7 @@ export function tasks(
             All: true,
             Open: a.status === "pending",
             Done: a.status === "completed",
-            Overdue: late(a),
+            Overdue: late(a, date),
             Upcoming: a.status === "pending" && a.due_date >= date,
           }[filter],
       )
@@ -110,7 +110,7 @@ export function tasks(
       visible
         .map((a) => {
           const done = a.status === "completed",
-            over = late(a),
+            over = late(a, date),
             due = a.due_date;
           const label = done
             ? "Done"
@@ -254,6 +254,7 @@ export function dashboard(main, items) {
     };
   const set = meetings.length ? tasks($("#tasks"), items, stats, true) : null;
   function stats() {
+    const date = today();
     for (const node of main.querySelectorAll("[data-open-count]")) {
       const count = items.filter(
         (a) =>
@@ -268,7 +269,7 @@ export function dashboard(main, items) {
     const counters = [...document.querySelectorAll(".stats code")];
     $(".stats").innerHTML = [
       ["open", items.filter((a) => a.status === "pending").length],
-      ["overdue", items.filter(late).length],
+      ["overdue", items.filter((a) => late(a, date)).length],
       ["ready", pending.length],
       ["meetings", meetings.length],
     ]
