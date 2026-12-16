@@ -256,3 +256,12 @@ def test_no_redirect_and_fresh_signature(client, monkeypatch):
     assert not delivery.ReplayWindow().accept(
         "temporary", request.headers, request.content
     )
+
+
+def test_site_qualifies_locality_and_suggestions(client):
+    page=client.get("/").text
+    assert "100% local" not in page+client.get("/js/app.js").text
+    assert "cloud features disabled" in page and "speaker labels when present" in page
+    assert "52-second" not in client.get("/changelog").text
+    assert "Remote analysis blocked" in client.get("/js/upload.js").text
+    assert "Sam will send invites by Friday." in page

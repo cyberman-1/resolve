@@ -6,7 +6,7 @@
     <title>Resolve — Private meeting decisions and action tracker</title>
     <meta
       name="description"
-      content="Turn team transcripts into decisions, owners and deadlines on your own machine. Try a meeting brief offline and run Resolve locally with Docker."
+      content="Review suggested decisions, owners and deadlines on your own machine. Try a meeting brief offline and run Resolve locally with Docker."
     />
     <meta name="color-scheme" content="light dark" />
     <meta
@@ -16,7 +16,7 @@
     <meta property="og:type" content="website" />
     <meta
       property="og:description"
-      content="A private decision log for your team. From transcript to deadline, on your machine."
+      content="A local decision log for your meetings. From transcript to deadline, on your machine."
     />
     <meta property="og:image" content="/assets/img/social.png" />
     <meta
@@ -69,7 +69,7 @@
           height="32"
         />Resolve</a
       >
-      <span class="status mono">100% local</span>
+      <span class="status mono">Local AI</span>
       <nav aria-label="Page">
         <a href="#demo">Demo</a><a href="#how">How it works</a
         ><a href="#privacy">Privacy</a><a href="#faq">FAQ</a>
@@ -123,8 +123,8 @@
           </div>
           <div class="lead">
             <p>
-              Turn transcripts into decisions, owners and deadlines. Resolve
-              runs on your machine, with local AI and no cloud.
+              Review suggested decisions, owners and deadlines. Resolve
+              runs on your machine with local Ollama.
             </p>
             <div class="actions">
               <a class="primary" href="/app"
@@ -168,14 +168,14 @@
             <li>
               <h3><span class="mono">01</span> Reader</h3>
               <p>
-                Paste a transcript. Resolve sorts the conversation into numbered
-                lines by speaker.
+                Paste a transcript. Resolve numbers the lines and shows
+                speaker labels when present.
               </p>
             </li>
             <li>
               <h3><span class="mono">02</span> Analyst</h3>
               <p>
-                Trace a proposed decision to the line that supports it. You
+                Check suggested decisions against the transcript. You
                 verify the source.
               </p>
             </li>
@@ -296,7 +296,7 @@
               <small class="mono">01 decision · 02 actions</small>
             </h3>
             <p class="summary">
-              The team agreed on a small beta. Invitations go out this week.
+              The team agreed on a small beta. Sam will send invites by Friday.
             </p>
             <div class="record">
               <svg class="stamp" aria-hidden="true">
@@ -353,11 +353,11 @@
         <div>
           <p class="summary">
             Your meetings live in a SQLite file on your machine. You can see its
-            location, the Ollama host and the active model in Settings.
+            location, the Ollama host and the selected model in Settings.
           </p>
           <p>
-            Resolve accepts local analysis only. There’s no account or
-            analytics. Downloads stay in your hands. Optional webhooks send a
+            Use a trusted local Ollama with cloud features disabled. Resolve
+            has no account or analytics. Downloads stay in your hands. Optional webhooks send a
             report to a configured local receiver after you confirm.
           </p>
           <p id="offline-note">

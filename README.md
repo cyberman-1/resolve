@@ -2,11 +2,11 @@
 
 Private Meeting Decisions & Action Tracker
 
-Turn meeting transcripts into summaries, decisions and assigned work. Resolve runs as a single-user FastAPI application with local SQLite storage, Ollama analysis and a zero-build browser interface. Fraunces, Geist and Geist Mono are bundled with their [open font licenses](frontend/assets/fonts/LICENSES.md).
+Draft summaries, decisions and action items from transcripts. Check every suggestion against the original. Resolve runs as a single-user FastAPI application with local SQLite storage, Ollama analysis and a zero-build browser interface. Fraunces, Geist and Geist Mono are bundled with their [open font licenses](frontend/assets/fonts/LICENSES.md).
 
 ## Run locally
 
-Use Python 3.10+ and a single Uvicorn worker. From the project root on macOS or Linux run
+Use Python 3.14 (tested) and a single Uvicorn worker. From the project root on macOS or Linux run
 
 ```sh
 python3 -m venv .venv
@@ -16,7 +16,7 @@ python seed_data.py   # optional, only seeds an empty database
 uvicorn backend.main:app --no-access-log
 ```
 
-Stop the server with Ctrl+C before continuing to Docker or tests. On Windows use `py -m venv .venv` and `.venv\Scripts\Activate.ps1` in PowerShell. Open [Resolve](http://127.0.0.1:8000) or go straight to the [workspace](http://127.0.0.1:8000/app). Check [health](http://127.0.0.1:8000/health) or inspect [API metadata](http://127.0.0.1:8000/openapi.json).
+Stop the server with Ctrl+C before continuing to Docker or tests. For an untested Windows setup use `py -m venv .venv` and `.venv\Scripts\Activate.ps1` in PowerShell. Open [Resolve](http://127.0.0.1:8000) or go straight to the [workspace](http://127.0.0.1:8000/app). Check [health](http://127.0.0.1:8000/health) or inspect [API metadata](http://127.0.0.1:8000/openapi.json).
 
 For local analysis start Ollama and install a model with `ollama pull mistral`, or set `OLLAMA_MODEL` to an installed tag from `ollama list` before starting Uvicorn. Saving, browsing, exporting existing reports and tracking tasks work without inference.
 
@@ -50,11 +50,11 @@ the source and rerun `docker compose up -d --build`.
 
 ## Working in Resolve 4.0
 
-- Launch the landing example, show line 03 and drag the comparison slider. The bundled sample also runs from an ordinary static server rooted at frontend/. The app, repository guide and changelog routes require FastAPI.
-- Dashboard links the latest decisions to the originating meetings. Filter actions by owner and deadline, complete an item and undo with the toast. In an empty archive choose Open sample meeting for a fully worked brief without a model.
+- Launch the landing example, show line 03 and drag the comparison slider. The example uses a reviewed brief. It does not run a model.
+- Dashboard links the latest decisions to the originating meetings. Filter actions by owner and deadline, complete an item and undo with the toast. In an empty archive choose Open sample meeting for a reviewed example without a model.
 - Drop one file or paste text. Import UTF-8 TXT, MD, VTT, SRT or DOCX main-body text up to 2 MB. The saved meeting keeps transcript text and subtitle cues, not the original file.
 - Settings shows the database path, installed local model selector, appearance and diagnostics. Theme and model preference are saved in this browser. Reader, Analyst and Tracker run in sequence. Progress survives navigation. Review model output. A full rerun replaces decisions and summary, keeps actions and may add similar actions.
-- Suggested line numbers are lexical matches. Model owners absent from the passage or missing from matching non-question lines are cleared. A missing owner can be suggested from one matching “I’ll” or “I will” line. Review split replies manually. Click to inspect the original and use Edit or Needs review to set the correct source, wording, owner, due date or decision status. Unverified decisions default to proposed. An orange review flag calls out missing fields and uncertain sources. The action date parser uses the meeting date as its reference.
+- Suggested line numbers are lexical matches. Owner checks use name and word overlap. They can miss assignments or accept a wrong speaker. A missing owner can be suggested from one matching “I’ll” or “I will” line. Review split replies manually. Click to inspect the original and use Edit or Needs review to set the correct source, wording, owner, due date or decision status. Unverified decisions default to proposed. Every new automatic suggestion starts unverified. Review flags can also indicate missing owners and dates. Omitted work will have no flag. The action date parser uses the meeting date as its reference.
 - Press **Cmd/Ctrl K** for titles, decisions, actions and transcript text. Type New meeting, Toggle theme or Export .ics on an analyzed record. Use arrows, Enter and Escape. Press **?** for help and Cmd/Ctrl Enter in the upload editor to save and analyze.
 - Download Markdown, TXT, CSV, JSON or ICS. Calendar events are all-day dates for open actions only. Clear filters before Print brief to include every action, then choose Save as PDF in your browser. Meeting options include Copy email recap and confirmed deletion.
 - Configure the server with RESOLVE_DB, OLLAMA_MODEL (default mistral), OLLAMA_BASE_URL (loopback or the Docker host alias in Compose), WEBHOOK_URL and WEBHOOK_SECRET. Use a local-only model. See [Ollama’s local settings](https://docs.ollama.com/faq) for disabling cloud features.
@@ -70,4 +70,4 @@ python -m pytest -q
 
 The suite uses temporary databases and mocked inference and webhook delivery. See [implementation notes](docs/PROJECT_DOCUMENTATION.md) for the route map and data lifecycle.
 
-See [browser verification](tests/e2e/README.md) for Playwright, axe and Lighthouse and [Line 03](film/README.md) for the editable launch film, review frames and render commands.
+See [browser verification](tests/e2e/README.md) for Playwright, axe and Lighthouse and [Line 03](film/README.md) for earlier film tooling. Captures are generated separately.

@@ -11,7 +11,7 @@ export function upload(main, sample) {
  <textarea aria-label="Transcript" name="transcript" disabled hidden required minlength="10" placeholder="Paste your meeting notes or transcript…"></textarea>
  <div class="bar"><code id="count"></code><button type="button" class="plain" id="remove" hidden>Remove file</button></div>
  <p id="error" class="danger" role="alert"></p>
- <div class="bar"><span class="muted">${icon("shield")} ${state.status.remote ? "Remote analysis on " + esc(state.status.host) : "Saved locally on this device"}</span>
+ <div class="bar"><span class="muted">${icon("shield")} ${state.status.remote ? "Remote analysis blocked for " + esc(state.status.host) : "Saved locally on this device"}</span>
  <div class="controls"><button>Save only</button><button class="primary">${icon("Analyze")}Save &amp; Analyze</button></div></div>
  <details hidden><summary>Preview transcript</summary><pre></pre></details>
  </form>`;

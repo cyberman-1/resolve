@@ -22,7 +22,7 @@ Leo: We need a second pair of eyes before it goes out."""
         word_count=len(text.split()),
         transcript=text,
         summary=Summary(
-            summary_text="The team agreed on a small beta. Invitations go out this week.",
+            summary_text="The team agreed on a small beta. Sam will send invites by Friday.",
             key_decisions=json.dumps(["Limit the beta to 50 readers."]),
         ),
         action_items=[

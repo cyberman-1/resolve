@@ -113,7 +113,7 @@ async function connection() {
       : s.status === "online"
         ? "needs setup"
         : "offline");
-  const label = s.remote ? "Remote AI" : !s.host ? "Unavailable" : "100% local";
+  const label = s.remote ? "Remote AI" : !s.host ? "Unavailable" : "Local AI";
   const detail = s.model_available
     ? s.model
     : s.status === "online"
