@@ -73,3 +73,4 @@ All 100 pairs matched within the section. The 4× traces had zero CLS, no long s
 - 11. Gate in progress. Second clone, privacy rerun and all twelve main browser suites passed. A slow run exposed transient stamp contrast and a fixed-delay fallback assertion.
 - 11 continued. Isolated Ollama shutdown, cancellation, 60 rapid navigations, full browser reruns and contrast regression checked. Long inference and idle performance measurements pending.
 - 11 continued. Concurrent long analysis exposed dashboard date formatting costs. Reused one calendar formatter and one local date per list pass. Remeasuring under load and idle.
+- 11 continued. Trimmed the runtime to 210,992,083 bytes. No known Python package findings on the installed list. A fresh installation verified qwen2.5-coder:7b as the available default in native and Compose modes.
