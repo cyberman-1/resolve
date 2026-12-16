@@ -8,6 +8,20 @@ const {chromium} = require('playwright'), assert=require('node:assert/strict');
     for (const route of ['/','/app#/meetings/8']) {
       const res=await p.goto(origin+route);
       await p.waitForSelector('h1');
+      if(route==='/'){
+        // Sample the stamp transition itself. A settled screenshot missed
+        // a muted intermediate label that axe caught on a slower run.
+        const opacity=await p.locator('.imprint').evaluate(el=>{
+          const animation=el.getAnimations().find(a=>a.animationName==='impression');
+          if(!animation) return null;
+          const {delay,duration}=animation.effect.getTiming();
+          animation.pause();
+          animation.currentTime=delay+duration*.12;
+          return getComputedStyle(el).opacity;
+        });
+        assert.equal(opacity,'1');
+        console.log('stamp opacity',opacity);
+      }
       console.log(route,res.headers()['content-security-policy']);
       const blocked=await p.evaluate(async()=>{
         const events=[];

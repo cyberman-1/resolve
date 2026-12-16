@@ -70,3 +70,4 @@ All 100 pairs matched within the section. The 4× traces had zero CLS, no long s
 - 8. Cross-engine journey passed at all 24 combinations. Addressed WebKit focus and text rendering, zoom overflow and screenshot CSP interference. Full suites repeated at the gate.
 - 9. [Claims audit](review/claims-audit.md) links the landing page, FAQ, comparison, setup and release claims to evidence or corrections.
 - 10. Three green 73-test runs, 92% backend statement coverage. Patched film semver lock, recorded pip limitation and ignored take.json prerequisite. No bundled capture added.
+- 11. Gate in progress. Second clone, privacy rerun and all twelve main browser suites passed. A slow run exposed transient stamp contrast and a fixed-delay fallback assertion.

@@ -124,7 +124,12 @@ async function checkPrint(page, mode) {
       }),
   );
   assert.deepEqual(fade.map(Number), [0.75, 1]);
-  await page.waitForTimeout(250);
+  // A fixed sleep races Web Animations under concurrent browser load.
+  await page.waitForFunction(
+    () => document.querySelector(".process").getAnimations({ subtree: true }).length === 0,
+    null,
+    { timeout: 3000 },
+  );
   const print = await page.locator(".process").evaluate((el) => ({
     sticky: getComputedStyle(el.parentElement).position,
     visible: [
