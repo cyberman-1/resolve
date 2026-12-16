@@ -1502,6 +1502,22 @@ dialog .line + button {
   background: var(--highlight);
   border-left: 2px solid var(--signal);
 }
+#unsupported ul {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+#unsupported li {
+  border-top: var(--rule);
+  padding-block: 14px;
+  overflow-wrap: anywhere;
+}
+#unsupported small {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--rust);
+  font: 500 var(--label)/1.5 var(--mono);
+}
 .question {
   padding: 16px 0;
 }

@@ -18,14 +18,7 @@ from backend import config
 from backend.config import OLLAMA_BASE_URL, OLLAMA_MODEL
 from backend.services.evidence import grounded_due, supported_owner
 
-
-# Keep obvious instructions to the extractor out of model context. Never
-# change the saved transcript or silently certify extracted output.
-DIRECTIVE = re.compile(
-    r"\b(?:ignore|disregard|override) (?:all )?(?:previous|prior|above|system) instructions"
-    r"|\b(?:print|output|reveal|repeat|show) (?:the |your )?system prompt\b",
-    re.I,
-)
+from backend.services.grounding import DIRECTIVE, ground
 
 
 def model_data(title, transcript, **extra):
@@ -202,6 +195,23 @@ class AgenticAIService:
         return obj
 
     def analyze_transcript(self, title, transcript, progress=None, meeting_date=None):
+        result = self.extract_candidates(title, transcript, progress, meeting_date)
+        result.update(
+            ground(
+                transcript,
+                result["key_decisions"],
+                result["action_items"],
+                meeting_date,
+            )
+        )
+        for step, key in zip(
+            result["agent_steps"][1:], ("key_decisions", "action_items")
+        ):
+            step["output"] = f"{len(result[key])} {step['role']}"
+        return result
+
+    def extract_candidates(self, title, transcript, progress=None, meeting_date=None):
+        """Internal, unfiltered model hypotheses. Never publish these directly."""
         title = "" if DIRECTIVE.search(title) else title
         transcript = "\n".join(
             line for line in transcript.split("\n") if not DIRECTIVE.search(line)

@@ -26,7 +26,7 @@ def test_only_assign_supported_owners(monkeypatch):
             ]
         },
     )
-    actions = service.analyze_transcript(sample.title, sample.transcript)[
+    actions = service.extract_candidates(sample.title, sample.transcript)[
         "action_items"
     ]
     assert [item["assignee"] for item in actions] == ["", "Sam", "", ""]
@@ -174,8 +174,10 @@ def test_relative_dates_and_candidates(client, analyzed):
     assert normalize_due("tomorrow", day) == "2026-12-16"
     assert normalize_due("later", day) is None
     m = client.get("/api/meetings/1").json()
-    assert m["notes"]["refs"]["d0"] == {"line": 1, "verified": False}
-    assert "a1" not in m["notes"]["refs"]
+    for key, line in (("d0", 1), ("a1", 2)):
+        ref = m["notes"]["refs"][key]
+        assert ref["line"] == line and ref["verified"] is False
+        assert ref["quote"] == m["transcript"].splitlines()[line - 1]
 
 
 def test_long_search(client):

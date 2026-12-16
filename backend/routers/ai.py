@@ -14,7 +14,6 @@ from backend.models import ActionItem, AnalysisJob, Meeting, Summary
 from backend.schemas import GenerateSummaryResponse, SummaryResponse
 from backend.services import delivery
 from backend.services.ai_service import AgenticAIService, ai_service, identity
-from backend.services.evidence import suggest
 
 router = APIRouter(prefix="/ai", tags=["Analysis"])
 lock = Lock()
@@ -77,9 +76,11 @@ def save(db, m, result):
     m.participants = result["participants"]
     existing = {identity(a.title, a.assignee): a for a in m.action_items}
     # Merge additions. Never silently remove prior commitments or reopen completed work.
+    linked = []
     for item in result["action_items"]:
         key = identity(item["title"], item.get("assignee", ""))
         if key in existing:
+            linked.append(existing[key])
             continue
         due = item.get("due_date")
         action = ActionItem(
@@ -89,10 +90,17 @@ def save(db, m, result):
         )
         m.action_items.append(action)
         existing[key] = action
+        linked.append(action)
     db.flush()
     decisions = result["key_decisions"]
-    refs = suggest(m, decisions)
+    # The service uses zero-based positions. Persist the assigned action IDs.
+    refs = {
+        (f"a{linked[int(key[1:])].id}" if key.startswith("a") else key): ref
+        for key, ref in result["refs"].items()
+    }
     for key, ref in (m.notes or {}).get("refs", {}).items():
+        if key.startswith("a") and key not in refs:
+            refs[key] = ref
         if not ref.get("verified"):
             continue
         if key.startswith("d"):
@@ -103,6 +111,7 @@ def save(db, m, result):
         refs[key] = ref
     m.notes = {
         "refs": refs,
+        "unsupported": result["unsupported"],
         "questions": result.get("questions", []),
         "risks": result.get("risks", []),
     }
@@ -116,6 +125,7 @@ def save(db, m, result):
         summary=m.summary,
         action_items=m.action_items,
         participants=m.participants,
+        notes=m.notes,
         agent_steps=result.get("agent_steps", []),
         message="Analysis complete",
     )

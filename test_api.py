@@ -101,7 +101,7 @@ def test_chunks(model):
     transcript = "word " * 700 + "x" * 6100 + "\nLast detail"
     parts = list(chunks(transcript))
     assert "".join(parts) == transcript and max(map(len, parts)) <= 3000
-    result = AgenticAIService().analyze_transcript("test", transcript)
+    result = AgenticAIService().extract_candidates("test", transcript)
     assert len(model) == 3 * len(parts)
     assert sum("Last detail" in call for call in model) == 3
     assert result["key_decisions"] == ["Ship now"]
@@ -113,7 +113,10 @@ def test_chunks(model):
 def analyzed(client, model):
     meeting = client.post(
         "/api/meetings/upload",
-        json={"title": "Review", "transcript": "Alice: Ship now!"},
+        json={
+            "title": "Review",
+            "transcript": "Alice: We decided to ship now!\nAlice: I will =launch by 2026-01-01.",
+        },
     )
     assert meeting.status_code == 201
     r = client.post("/api/ai/generate/1")

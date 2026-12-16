@@ -22,13 +22,18 @@ export function controls(m, key, action, lines) {
     action &&
     (!action.assignee ||
       /^(tbd|unknown|unassigned|someone|team)$/i.test(action.assignee));
-  const reason = [
-    unassigned && "Owner missing",
-    action && !action.due_date && "Date missing",
-    !line ? "No source" : !verified && "Check source",
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  // Human verification and automated checks have distinct meanings.
+  // Older archives have only a suggested line, with no checked quote.
+  const checked =
+    line && ref.quote === lines[line - 1].text && Array.isArray(ref.reasons);
+  const reasons = checked
+    ? ref.reasons
+    : [
+        unassigned && "Owner missing",
+        action && !action.due_date && "Date missing",
+        !line ? "No source" : !verified && "Check source",
+      ].filter(Boolean);
+  const reason = reasons.map(esc).join(" · ");
   return `<span class="review-tools">
  ${action ? "" : `<span class="decision-state">${esc(ref.status || "proposed")}</span>`}
  ${line ? `<button data-line="${Number(line)}" aria-controls="transcript">${verified ? '<svg class="proof-mark" aria-hidden="true"><use href="/assets/img/proof.svg#verified"/></svg><span class="sr">Verified source </span>Line' : "Suggested"} ${String(line).padStart(2, "0")}</button>` : ""}
@@ -89,6 +94,14 @@ export function editRecord(m, key, lines, onSave) {
 export function issues(m) {
   const notes = m.notes || {};
   const list = [...(notes.questions || []), ...(notes.risks || [])];
-  if (!list.length) return "";
-  return `<section class="sheet"><div class="bar section-head"><h2><span aria-hidden="true">04</span>Questions &amp; risks</h2></div>${list.map((q) => `<p class="question">${esc(q)}</p>`).join("")}</section>`;
+  const skipped = notes.unsupported || [];
+  const questions = list.length
+    ? `<section class="sheet"><div class="bar section-head"><h2><span aria-hidden="true">04</span>Questions &amp; risks</h2></div>${list.map((q) => `<p class="question">${esc(q)}</p>`).join("")}</section>`
+    : "";
+  if (!skipped.length) return questions;
+  return questions + `<section class="sheet" id="unsupported">
+    <div class="bar section-head"><h2>Unsupported</h2><code>${skipped.length}</code></div>
+    <p>These suggestions lack a unique supporting commitment. They stay out of the decision log, tasks and calendar.</p>
+    <ul>${skipped.map((item) => `<li><small>${item.kind === "action" ? "Action" : "Decision"} · ${esc(item.reasons.join(" · "))}</small>${esc(item.title)}</li>`).join("")}</ul>
+    </section>`;
 }

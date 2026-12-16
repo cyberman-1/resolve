@@ -98,6 +98,7 @@ class AgentStep(BaseModel):
 
 
 class GenerateSummaryResponse(BaseModel):
+    notes: dict = Field(default_factory=dict)
     meeting_id: int
     summary: SummaryResponse
     action_items: list[ActionItemResponse]

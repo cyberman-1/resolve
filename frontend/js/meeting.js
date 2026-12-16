@@ -92,10 +92,10 @@ export function meeting(main, m, target) {
  <div class="workspace"><div id="results">
  ${
    s
-     ? `<section class="sheet"><div class="bar section-head"><h2><span aria-hidden="true">01</span>Summary</h2><button class="plain" id="copy">Copy</button></div><p class="summary">${esc(s.summary_text)}</p>
+     ? `<section class="sheet"><div class="bar section-head"><h2><span aria-hidden="true">01</span>${m.notes?.unsupported ? "Draft summary" : "Summary"}</h2><button class="plain" id="copy">Copy</button></div><p class="summary">${esc(s.summary_text)}</p>
  </section><section class="sheet"><div class="bar section-head"><h2><span aria-hidden="true">02</span>Decisions</h2></div>${s.key_decisions.map((item, i) => `<div class="decision entry" tabindex="-1" id="d${i}">${highlight(esc(item))}${controls(m, "d" + i, null, lines)}</div>`).join("") || "<p>No decisions identified.</p>"}</section>
  <section id="tasks"></section>${issues(m)}`
-     : `<section class="sheet"><h2>Ready for analysis</h2><p>Find decisions, owners and deadlines in this transcript.</p><a class="primary" href="#/analyze/${m.id}">Analyze</a></section>`
+     : `<section class="sheet"><h2>Ready for analysis</h2><p>Look for decisions, owners and deadlines in this transcript.</p><a class="primary" href="#/analyze/${m.id}">Analyze</a></section>`
  }</div>
  <section id="transcript"><div class="bar"><h2>Transcript</h2><button class="plain" id="copyText">Copy</button><button aria-label="Close transcript" id="collapse">×</button></div>
  <div class="controls"><input type="search" placeholder="Find in transcript" aria-label="Find in transcript"><code id="hits"></code><button aria-label="Previous match">↑</button><button aria-label="Next match">↓</button></div><article tabindex="0" aria-label="Transcript lines"></article></section></div>`;
