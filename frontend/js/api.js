@@ -48,8 +48,8 @@ export function toast(message, undo) {
   const el = $("#toast");
   el.hidden = false;
   feedback(el, [
-    { transform: "translateY(8px)", opacity: 0.4 },
-    { transform: "none", opacity: 1 },
+    { transform: "translateY(8px)" },
+    { transform: "none" },
   ]);
   el.textContent = message;
   if (undo) {

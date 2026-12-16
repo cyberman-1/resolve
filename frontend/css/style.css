@@ -1345,6 +1345,10 @@ dialog .line + button {
   .section-head {
     min-height: 58px;
   }
+  /* Keep Copy with the summary as the next section scrolls into view. */
+  .section-head:has(#copy) {
+    position: static;
+  }
   #results #task-tabs button {
     padding-inline: 8px;
   }

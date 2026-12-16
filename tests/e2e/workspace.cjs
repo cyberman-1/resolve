@@ -269,6 +269,19 @@ async function verify(browser, mobile) {
   await clipboard(ctx);
   const page = await ctx.newPage();
   page.setDefaultTimeout(7000);
+  const auditStates = process.env.RESOLVE_AXE === "1";
+  if (auditStates) await page.addInitScript({ path: require.resolve("axe-core") });
+  async function audit(label) {
+    if (!auditStates) return;
+    const failures = await page.evaluate(async () => {
+      const { violations } = await window.axe.run(document, {
+        runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
+      });
+      return violations.map(({ id, nodes }) => [id, nodes.map(n => [n.target, n.failureSummary])]);
+    });
+    console.log("axe", name, label, JSON.stringify(failures));
+    assert.deepEqual(failures, [], label);
+  }
   const state = await fixtures(page);
   const errors = [],
     responses = new Map(),
@@ -412,6 +425,7 @@ async function verify(browser, mobile) {
     await fonts();
     await fits();
     await wait(".empty a");
+    await audit("empty archive");
     await click(".empty a");
     await wait("textarea:enabled");
     assert.match(await page.inputValue("textarea"), /SQLite/);
@@ -426,6 +440,7 @@ async function verify(browser, mobile) {
       buffer: Buffer.from("bad"),
     });
     assert.match(await page.innerText("#error"), /TXT/);
+    await audit("invalid file");
     for (const ext of ["txt", "vtt", "srt"]) {
       await upload(ext);
       if (ext === "txt") {
@@ -441,10 +456,12 @@ async function verify(browser, mobile) {
     }
     await page.waitForSelector("#toast", { state: "hidden" });
     await snap("upload");
+    await audit("file ready");
     state.failJob = true;
     await click("form .primary");
     await wait("#analysis-note [role=alert]");
     assert.match(await page.innerText("#analysis-note"), /saved/);
+    await audit("failed analysis");
     await page.waitForSelector("#toast", { state: "hidden" });
     tabs += await tabSweep(page);
     state.failJob = false;
@@ -453,6 +470,7 @@ async function verify(browser, mobile) {
     await wait("#steps .selected");
     await wait("#elapsed:not([hidden])");
     await snap("pipeline");
+    await audit("running analysis");
     await wait("#results .decision");
     assert.deepEqual(state.uploads, [
       "paste",
@@ -478,6 +496,7 @@ async function verify(browser, mobile) {
     await click("#a11 input");
     await wait("#a11.done");
     assert.equal(state.actions[0].status, "completed");
+    await audit("undo notification");
     await click("#toast button");
     await wait("#a11:not(.done)");
     assert.equal(state.actions[0].status, "pending");
@@ -517,6 +536,17 @@ async function verify(browser, mobile) {
       !("transcript" in JSON.parse(await page.innerText("dialog pre"))),
     );
     assert.equal(state.deliveries, 0);
+    if (auditStates) {
+      await page.focus("#close");
+      await page.keyboard.press("Tab");
+      assert.ok(await page.locator("dialog pre:focus-visible").count());
+      await page.keyboard.press("PageDown");
+      await page.waitForFunction(() => {
+        const el = document.querySelector("dialog pre");
+        return el.scrollHeight <= el.clientHeight || el.scrollTop > 0;
+      });
+    }
+    await audit("delivery preview");
     await click("#confirm");
     await wait("#export-feedback:text('Report sent')");
     assert.deepEqual(errors, []);
@@ -524,6 +554,7 @@ async function verify(browser, mobile) {
     await click("#webhook");
     await click("#confirm");
     await wait('dialog .feedback:text("Delivery failed")');
+    await audit("delivery failure");
     await page.waitForTimeout(150);
     state.failHook = false;
     await click("#confirm");
@@ -649,6 +680,7 @@ async function verify(browser, mobile) {
     }
     await click("#refresh");
     await wait(".notice code");
+    await audit("offline settings");
     assert.equal(await page.innerText(".notice code"), "ollama serve");
     await click(".copy-command");
     await page.waitForTimeout(150);
@@ -658,6 +690,7 @@ async function verify(browser, mobile) {
     );
     await page.keyboard.press("Control+k");
     await wait("#matches a");
+    await audit("palette suggestions");
     await page.keyboard.press("Escape");
     await click("#theme");
     await nav("dashboard");

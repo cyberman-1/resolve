@@ -102,8 +102,8 @@ export function rememberRows(root, { sorting = false } = {}) {
       feedback(
         row,
         [
-          { transform: `translateY(${shift}px)`, opacity: full ? 1 : 0.55 },
-          { transform: "none", opacity: 1 },
+          { transform: `translateY(${shift}px)` },
+          { transform: "none" },
         ],
         full ? "--underline" : "--fast",
       );

@@ -68,7 +68,7 @@ export function analyze(main, id) {
  <div class="bar"><code>${esc(state.status.model)} · ${esc(state.status.host)}</code><code id="elapsed" data-meeting="${m.id}" title="Elapsed time observed in this tab" hidden>00:00</code></div>
  <div id="steps" role="group" aria-label="Analysis progress"></div></div>
  <div id="analysis-note"></div><div data-provider>${providerHelp()}</div>
- <div class="skeleton" aria-label="Preparing results" hidden></div><div class="controls"><button class="primary" id="run">${icon("Analyze")}${m.has_summary ? "Analyze again" : "Analyze"}</button><a href="${link(m.id)}">Open meeting</a></div></section></div>`;
+ <div class="skeleton" aria-hidden="true" hidden></div><div class="controls"><button class="primary" id="run">${icon("Analyze")}${m.has_summary ? "Analyze again" : "Analyze"}</button><a href="${link(m.id)}">Open meeting</a></div></section></div>`;
   picker(
     $("#picker"),
     "Transcript",

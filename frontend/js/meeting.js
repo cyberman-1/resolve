@@ -44,7 +44,7 @@ async function review(m, button) {
   if (!button.isConnected || d.open) return;
   dialog(
     "Send to " + hook,
-    `<p>Review the report below. The raw transcript field is excluded. Reports may quote speech.</p><pre>${esc(JSON.stringify(report, null, 2))}</pre><button id="confirm" class="primary">Send report</button><p class="feedback" role="status"></p>`,
+    `<p>Review the report below. The raw transcript field is excluded. Reports may quote speech.</p><pre tabindex="0" role="region" aria-label="Report preview">${esc(JSON.stringify(report, null, 2))}</pre><button id="confirm" class="primary">Send report</button><p class="feedback" role="status"></p>`,
   );
   const confirm = $("#confirm"),
     message = $(".feedback", d);

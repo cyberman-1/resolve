@@ -63,14 +63,15 @@ All 100 pairs matched within the section. The 4× traces had zero CLS, no long s
 - 1. Native and container installation exercised on alternate ports. Added DB health probe, digest pin and tested resource limits. Fixed a stale webhook preview that could send unseen changes. No built-in secure erasure.
 - 2. [Privacy experiment](review/privacy-proof.md) passed on OrbStack using a network-disabled container with a restricted host relay.
 - 3. v1/v2 migration and offline restore, concurrent uploads and four SIGKILL recoveries passed. Added revision checks for conflicting tab reviews.
-- 4. Measured 7B and 9B through Docker. Addressed injection, invalid generations and cooperative cancellation. Live repeat follows with date changes.
+- 4. Measured 7B and 9B through Docker. Addressed injection, invalid generations and cooperative cancellation. Both models repeated after the changes.
 - 5. [Evaluation](review/phase4-eval.md) held-out precision 60%, recall 75%, every emission flagged. Inference frozen. No held-out tuning.
 - 6. Bounded streamed requests and escaped report fields. Added timestamped HMAC and receiver replay example, tested retries and Settings against loopback.
-- 7. Windowed long transcripts after measuring slow DOM work. API and UI tests used 10k lines, fixed model replies only.
+- 7. Windowed long transcripts after measuring slow DOM work. 10k lines exercised with fixed replies and a separate 42-minute real 7B run.
 - 8. Cross-engine journey passed at all 24 combinations. Addressed WebKit focus and text rendering, zoom overflow and screenshot CSP interference. Full suites repeated at the gate.
 - 9. [Claims audit](review/claims-audit.md) links the landing page, FAQ, comparison, setup and release claims to evidence or corrections.
-- 10. Three green 73-test runs, 92% backend statement coverage. Patched film semver lock, recorded pip limitation and ignored take.json prerequisite. No bundled capture added.
-- 11. Gate in progress. Second clone, privacy rerun and all twelve main browser suites passed. A slow run exposed transient stamp contrast and a fixed-delay fallback assertion.
-- 11 continued. Isolated Ollama shutdown, cancellation, 60 rapid navigations, full browser reruns and contrast regression checked. Long inference and idle performance measurements pending.
-- 11 continued. Concurrent long analysis exposed dashboard date formatting costs. Reused one calendar formatter and one local date per list pass. Remeasuring under load and idle.
+- 10. Three green 74-test runs on the final suite, 92% backend statement coverage. Patched film semver lock, recorded pip limitation and ignored take.json prerequisite. No bundled capture added.
+- 11. Second clone, privacy rerun and all twelve main browser suites passed. A slow run exposed transient stamp contrast and a fixed-delay fallback assertion.
+- 11 continued. Isolated Ollama shutdown, cancellation, 60 rapid navigations, full browser reruns and contrast regression checked.
+- 11 continued. Concurrent long analysis exposed dashboard date formatting costs. Reused one calendar formatter and one local date per list pass. Lighthouse recovered to 99/98 both under load and idle.
 - 11 continued. Trimmed the runtime to 210,992,083 bytes. No known Python package findings on the installed list. A fresh installation verified qwen2.5-coder:7b as the available default in native and Compose modes.
+- 11 continued. Extra axe coverage caught invalid progress semantics, low contrast during undo, mobile target obstruction and a keyboard-inaccessible report preview. Fixed them. All 20 additional state checks passed.

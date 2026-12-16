@@ -73,3 +73,7 @@ done
 ```
 
 On macOS WebKit, use Option+Tab for full control traversal. WebKit's screenshot synchronization injects an inline stylesheet blocked by the application policy. That suite omits WebKit screenshots. Clipboard reads use a memory shim outside Chromium. The Firefox mobile context uses a narrow viewport with touch. The separate preferences test simulates CSS zoom and doubles computed font sizes. Hardware screen readers and physical displays require separate testing.
+
+For ten extra axe scans on each of two Chromium viewports, run
+`RESOLVE_AXE=1 node tests/e2e/workspace.cjs http://127.0.0.1:8712`.
+The mock API makes failed and running analysis, an invalid upload, undo, delivery preview, failed delivery and offline settings reproducible.
