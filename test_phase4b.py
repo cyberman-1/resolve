@@ -218,3 +218,116 @@ def test_short_inputs_unchanged_by_compaction():
     for case in json.loads(Path("eval/dev.json").read_text()):
         text = "\n".join(case[2])
         assert compact_repeats(text) == text
+
+
+def test_preview_then_cancel_without_writing_drafts(client, monkeypatch):
+    import json
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Event
+
+    from backend.routers import ai
+    from backend.services.ai_service import AgenticAIService
+
+    old = client.post("/api/meetings/sample").json()
+    started, release = Event(), Event()
+
+    def reply(self, prompt, system):
+        if "Reader" in system:
+            return json.dumps({"participants": [], "context": "Review in progress"})
+        started.set()
+        assert release.wait(timeout=10)
+        return json.dumps({"summary": "Not saved", "key_decisions": []})
+
+    monkeypatch.setattr(AgenticAIService, "_call_ollama", reply)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        future = pool.submit(ai.background, 1, None, ai.reserve(1, False))
+        try:
+            assert started.wait(timeout=10)
+            job = client.get("/api/ai/jobs").json()[0]
+            assert job["stage"] == "Analyst" and (job["completed"], job["total"]) == (
+                1,
+                3,
+            )
+            assert job["previews"] == [
+                {"stage": "Reader", "number": 1, "text": "Review in progress"}
+            ]
+            assert client.get("/api/meetings/1").json() == old
+            assert client.delete("/api/ai/jobs/1").status_code == 202
+            stopping = client.get("/api/ai/jobs").json()[0]
+            assert stopping["cancelling"] and not stopping["previews"]
+        finally:
+            release.set()
+        future.result(timeout=10)
+    job = client.get("/api/ai/jobs").json()[0]
+    assert "cancelled" in job["error"] and "previews" not in job
+    assert client.get("/api/meetings/1").json() == old
+    assert not ai.runs
+
+
+def test_queued_cancel_cannot_race_retry(client, model):
+    from backend.routers import ai
+
+    client.post("/api/meetings/sample")
+    old = ai.reserve(1, False)
+    assert "cancelled" in client.delete("/api/ai/jobs/1").json()["message"]
+    new = ai.reserve(1, False)
+    ai.background(1, None, old)
+    assert not model
+    assert client.get("/api/ai/jobs").json()[0]["state"] == "queued"
+    ai.background(1, None, new)
+    assert len(model) == 3
+    assert client.get("/api/ai/jobs").json()[0]["state"] == "complete"
+    assert not ai.runs
+
+
+@pytest.mark.parametrize("finish", ["done", "cancel", "truncated", "length"])
+def test_stream_contract(monkeypatch, finish):
+    from threading import Event
+    import json
+    import httpx
+    from backend.services.ai_service import AgenticAIService
+
+    service = AgenticAIService()
+    service.stop = Event()
+
+    class Frames(httpx.SyncByteStream):
+        def __iter__(self):
+            yield b'{"response":"hel","done":false}\n'
+            if finish == "cancel":
+                service.stop.set()
+            if finish != "truncated":
+                yield (
+                    json.dumps(
+                        {"response": "lo", "done": True, "done_reason": finish}
+                    ).encode()
+                    + b"\n"
+                )
+                pytest.fail("Read past end of response")
+
+    def handle(self, request):
+        if request.url.path == "/api/show":
+            return httpx.Response(200, json={"model_info": {"example": True}})
+        assert json.loads(request.content)["stream"] is True
+        return httpx.Response(200, stream=Frames())
+
+    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", handle)
+    if finish == "done":
+        assert service._call_ollama("prompt") == "hello"
+    else:
+        with pytest.raises(InterruptedError if finish == "cancel" else ValueError):
+            service._call_ollama("prompt")
+
+
+def test_all_completed_parts_have_bounded_preview(model):
+    from backend.services.ai_service import AgenticAIService
+
+    previews = []
+    service = AgenticAIService()
+    service.analyze_transcript(
+        "Meeting", "x" * 3001, partial=lambda *args: previews.append(args)
+    )
+    assert [p[:3] for p in previews] == [
+        (stage, i, 2) for stage in ("Reader", "Analyst", "Tracker") for i in (1, 2)
+    ]
+    assert all(len(p[3]) <= 400 for p in previews)
+    assert previews[-1][-1] == ""

@@ -908,6 +908,37 @@ pre {
 .split .sheet {
   padding-top: 12px;
 }
+#draft {
+  margin-top: var(--s4);
+  border-top: 1px solid var(--ink);
+  padding-top: var(--s2);
+}
+#draft .bar {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#draft progress {
+  width: 100%;
+  height: 8px;
+  margin-top: 12px;
+  accent-color: var(--mark);
+}
+#excerpts {
+  padding: 0;
+  list-style: none;
+}
+#excerpts li {
+  padding-block: 12px;
+  border-bottom: var(--rule);
+  overflow-wrap: anywhere;
+}
+#excerpts small {
+  color: var(--rust);
+  font: 500 var(--label)/1.5 var(--mono);
+}
+#cancel-analysis[aria-disabled=true] {
+  cursor: wait;
+}
 .pipeline {
   position: sticky;
   top: var(--bar);

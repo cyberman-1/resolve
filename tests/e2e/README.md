@@ -77,3 +77,7 @@ On macOS WebKit, use Option+Tab for full control traversal. WebKit's screenshot 
 For ten extra axe scans on each of two Chromium viewports, run
 `RESOLVE_AXE=1 node tests/e2e/workspace.cjs http://127.0.0.1:8712`.
 The mock API makes failed and running analysis, an invalid upload, undo, delivery preview, failed delivery and offline settings reproducible.
+
+### Phase 4b analysis
+
+With the same disposable eight-meeting seed on port 8712, run `node tests/e2e/analysis.cjs` under each RESOLVE_BROWSER. It intercepts jobs and the meeting response, checks two viewports, source validity, progress changes across reload, keyboard cancellation and safe rendering. For an actual local run use `RESOLVE_LIVE=1 node tests/e2e/analysis.cjs` with the server configured for an installed model. It creates a disposable sample, stops after the first excerpt, compares the saved report and removes the sample. Avoid other inference during benchmarks.

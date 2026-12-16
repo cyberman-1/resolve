@@ -3,7 +3,8 @@
 import json
 import httpx
 from datetime import date
-from threading import Lock
+from threading import Event, Lock
+from dataclasses import dataclass, field
 from urllib.parse import urlsplit
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException
@@ -18,7 +19,20 @@ from backend.services.ai_service import AgenticAIService, ai_service, identity
 router = APIRouter(prefix="/ai", tags=["Analysis"])
 lock = Lock()
 worker = Lock()
-cancelled = set()
+
+
+@dataclass
+class Run:
+    stop: Event = field(default_factory=Event)
+    previews: list = field(default_factory=list)
+    completed: int = 0
+    total: int = 0
+
+
+# Keep draft text out of SQLite. The object identity also protects a retry
+# from a queued worker that has since been cancelled.
+runs: dict[int, Run] = {}
+CANCELLED = "Analysis cancelled. Retry when ready."
 active = ("queued", "running")
 
 
@@ -43,7 +57,8 @@ def status():
 
 
 def recover():
-    with SessionLocal() as db:
+    with lock, SessionLocal() as db:
+        runs.clear()
         db.query(AnalysisJob).filter(AnalysisJob.state.in_(active)).update(
             {"state": "failed", "error": "Server restarted. Retry analysis."}
         )
@@ -63,6 +78,8 @@ def reserve(mid, allow_remote):
             AnalysisJob(meeting_id=mid, state="queued", stage="", progress="", error="")
         )
         db.commit()
+        run = runs[mid] = Run()
+        return run
 
 
 def save(db, m, result):
@@ -137,40 +154,62 @@ def cancel(mid: int):
         job = db.get(AnalysisJob, mid)
         if not job or job.state not in active:
             raise HTTPException(409, "No active analysis.")
-        cancelled.add(mid)
-        return {"message": "Stopping after the current model request."}
+        run = runs[mid]
+        run.stop.set()
+        run.previews.clear()
+        if job.state == "queued":
+            job.state, job.error = "failed", CANCELLED
+            db.commit()
+            runs.pop(mid)
+            return {"message": CANCELLED}
+        return {"message": "Stopping analysis. Your last saved report is unchanged."}
 
 
-def check_cancelled(mid):
-    if mid in cancelled:
-        raise InterruptedError
+def execute(mid, model=None, run=None, *, streaming=False):
+    def check():
+        if run.stop.is_set():
+            raise InterruptedError
 
-
-def execute(mid, model=None):
     def progress(stage, part):
         with lock, SessionLocal() as db:
-            check_cancelled(mid)
+            check()
             job = db.get(AnalysisJob, mid)
             job.state, job.stage, job.progress = "running", stage, part
             db.commit()
 
+    def partial(stage, number, total, excerpt):
+        with lock:
+            check()
+            run.completed += 1
+            run.total = 3 * total
+            run.previews = run.previews[-2:] + [
+                {"stage": stage, "number": number, "text": excerpt}
+            ]
+
     with worker:
+        with lock:
+            run = run or runs.get(mid)
+            if not run or runs.get(mid) is not run:
+                raise HTTPException(409, CANCELLED)
         try:
             with SessionLocal() as db:
                 m = db.get(Meeting, mid)
                 title, text, day = m.title, m.transcript, m.meeting_date
-            service = ai_service
+            service = AgenticAIService()
             if model:
-                service = AgenticAIService()
                 service.model = model
-            result = service.analyze_transcript(title, text, progress, day)
+            if streaming:
+                service.stop = run.stop
+            result = service.analyze_transcript(title, text, progress, day, partial)
             with lock, SessionLocal() as db:
-                check_cancelled(mid)
+                check()
                 return save(db, db.get(Meeting, mid), result)
         except Exception as exc:
             with lock, SessionLocal() as db:
-                if mid in cancelled:
-                    message = "Analysis cancelled. Retry when ready."
+                if runs.get(mid) is not run:
+                    raise HTTPException(409, CANCELLED) from None
+                if run.stop.is_set():
+                    message = CANCELLED
                 elif isinstance(exc, httpx.TimeoutException):
                     message = (
                         "Ollama timed out. Try a smaller model or shorter transcript."
@@ -179,17 +218,21 @@ def execute(mid, model=None):
                     message = "Invalid or incomplete model output. Retry with another installed local model."
                 else:
                     message = "Check Ollama and the selected model, then retry. Your transcript is saved."
-                cancelled.discard(mid)
                 job = db.get(AnalysisJob, mid)
                 job.state = "failed"
                 job.error = message
                 db.commit()
             raise HTTPException(503, message) from None
 
+        finally:
+            with lock:
+                if runs.get(mid) is run:
+                    runs.pop(mid)
 
-def background(mid, model):
+
+def background(mid, model, run):
     try:
-        execute(mid, model)
+        execute(mid, model, run, streaming=True)
     except HTTPException:
         pass  # Failure is persisted for the polling client.
 
@@ -206,18 +249,33 @@ def start(
         or model not in ai_service.check_ollama_status().get("available_models", [])
     ):
         raise HTTPException(400, "Choose an installed local model.")
-    reserve(mid, allow_remote)
-    tasks.add_task(background, mid, model)
+    run = reserve(mid, allow_remote)
+    tasks.add_task(background, mid, model, run)
     return {"state": "queued"}
 
 
 @router.get("/jobs")
 def jobs():
-    with SessionLocal() as db:
-        return db.query(AnalysisJob).all()
+    with lock, SessionLocal() as db:
+        results = []
+        for job in db.query(AnalysisJob).all():
+            row = {
+                k: getattr(job, k)
+                for k in ("meeting_id", "stage", "state", "progress", "error")
+            }
+            run = runs.get(job.meeting_id)
+            if run and job.state in active:
+                row.update(
+                    cancelling=run.stop.is_set(),
+                    previews=list(run.previews),
+                    completed=run.completed,
+                    total=run.total,
+                )
+            results.append(row)
+        return results
 
 
 @router.post("/generate/{meeting_id}", response_model=GenerateSummaryResponse)
 def generate_summary(meeting_id: int, allow_remote: bool = False):
-    reserve(meeting_id, allow_remote)
-    return execute(meeting_id)
+    run = reserve(meeting_id, allow_remote)
+    return execute(meeting_id, run=run)

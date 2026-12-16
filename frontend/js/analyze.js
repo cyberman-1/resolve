@@ -68,7 +68,13 @@ export function analyze(main, id) {
  <div class="bar"><code>${esc(state.status.model)} · ${esc(state.status.host)}</code><code id="elapsed" data-meeting="${m.id}" title="Elapsed time observed in this tab" hidden>00:00</code></div>
  <div id="steps" role="group" aria-label="Analysis progress"></div></div>
  <div id="analysis-note"></div><div data-provider>${providerHelp()}</div>
- <div class="skeleton" aria-hidden="true" hidden></div><div class="controls"><button class="primary" id="run">${icon("Analyze")}${m.has_summary ? "Analyze again" : "Analyze"}</button><a href="${link(m.id)}">Open meeting</a></div></section></div>`;
+ <div class="controls"><button class="secondary" id="cancel-analysis" hidden>Cancel analysis</button><button class="primary" id="run">${icon("Analyze")}${m.has_summary ? "Analyze again" : "Analyze"}</button><a href="${link(m.id)}">Open meeting</a></div>
+ <div id="draft" hidden>
+   <div class="bar"><h3>Draft excerpts</h3><code id="completed"></code></div>
+   <progress aria-label="Completed analysis parts" hidden></progress>
+   <ol id="excerpts"></ol>
+   <div class="skeleton" aria-hidden="true" hidden></div>
+ </div></section></div>`;
   picker(
     $("#picker"),
     "Transcript",
@@ -77,6 +83,25 @@ export function analyze(main, id) {
     (id) => (location.hash = "/analyze/" + id),
   );
   const run = $("#run");
+  const cancel = $("#cancel-analysis");
+  let stopping = false;
+  cancel.onclick = async () => {
+    if (stopping || !running) return;
+    stopping = true;
+    cancel.setAttribute("aria-disabled", "true");
+    cancel.textContent = "Stopping…";
+    try {
+      const result = await api("ai/jobs/" + m.id, "DELETE");
+      if (cancel.isConnected && running)
+        $("#announcer").textContent = result.message;
+    } catch (error) {
+      stopping = false;
+      if (cancel.isConnected) {
+        update();
+        toast(error.message);
+      }
+    }
+  };
   let running = state.started === m.id;
   state.started = null;
   let lastEntry;
@@ -88,23 +113,45 @@ export function analyze(main, id) {
       location.hash = link(m.id);
       return;
     }
+    const lastFocus = document.activeElement === cancel;
     running = active(job);
-    run.disabled = running;
+    run.disabled = run.hidden = running;
+    if (!running) stopping = false;
+    const pending = stopping || job?.cancelling;
+    cancel.hidden = !running;
+    cancel.setAttribute("aria-disabled", String(!!pending));
+    cancel.textContent = pending ? "Stopping…" : "Cancel analysis";
     const names = ["Reader", "Analyst", "Tracker"],
       at = names.indexOf(job?.stage);
     const failed = job?.state === "failed";
-    $("#elapsed").hidden = $(".skeleton").hidden = !running;
+    const cancelled = failed && job.error?.startsWith("Analysis cancelled");
+    $("#elapsed").hidden = !running;
+    $("#draft").hidden = !running || pending;
+    const previews = running && !pending ? job?.previews || [] : [];
+    $(".skeleton").hidden = !running || !!previews.length;
+    const meter = $("#draft progress");
+    meter.hidden = !running || !job?.total;
+    $("#completed").textContent = "";
+    if (!meter.hidden) {
+      meter.max = job.total;
+      meter.value = job.completed;
+      $("#completed").textContent = job.completed + " of " + job.total + " parts done";
+    }
+    $("#excerpts").innerHTML = previews.slice().reverse().map((p) =>
+      `<li><small>${esc(p.stage)} · Part ${esc(p.number)}</small><p>${esc(p.text || "No excerpt for this part.")}</p></li>`,
+    ).join("");
     tick();
-    const status =
-      job?.state === "queued"
+    const status = pending
+      ? "Stopping analysis"
+      : job?.state === "queued"
         ? "Queued for analysis"
         : running
           ? `${job.stage} processing part ${job.progress}`
           : failed
-            ? "Analysis failed"
+            ? (cancelled ? "Analysis cancelled" : "Analysis failed")
             : "";
-    $("#announcer").textContent = status;
     if (lastEntry !== status) {
+      $("#announcer").textContent = status;
       $("#steps").innerHTML = names
         .map((name, i) => {
           const done =
@@ -115,20 +162,24 @@ export function analyze(main, id) {
             : current
               ? "Part " + esc(job.progress)
               : failed && i === at
-                ? "Failed"
+                ? (cancelled ? "Stopped" : "Failed")
                 : ["Read transcript", "Find decisions", "Assign tasks"][i];
           return `<div class="step ${done ? "success" : current ? "selected" : ""}" ${current ? 'aria-current="step"' : ""}><b>${done ? icon("check") : i + 1}</b><div>${name}<small>${detail}</small></div></div>`;
         })
         .join("");
       lastEntry = status;
     }
-    $("#analysis-note").innerHTML = failed
-      ? `<p role="alert" class="danger">Analysis stopped. <code>${esc(job.error)}</code></p>`
-      : running
-        ? "You can leave this page while analysis runs."
-        : m.has_summary
-          ? "Running again replaces the summary and decisions. Existing tasks are kept."
-          : "";
+    $("#analysis-note").innerHTML = cancelled
+      ? '<p role="status">Analysis cancelled. Your saved meeting is unchanged.</p>'
+      : failed
+        ? `<p role="alert" class="danger">Analysis stopped. <code>${esc(job.error)}</code></p>`
+        : running
+          ? pending
+            ? "Waiting for the current model response to stop."
+            : "You can leave this page. Drafts update as parts finish and may change before saving."
+          : m.has_summary
+            ? "Running again replaces the summary and decisions. Existing tasks are kept."
+            : "";
     run.innerHTML =
       icon("Analyze") +
       (failed
@@ -138,9 +189,11 @@ export function analyze(main, id) {
           : m.has_summary
             ? "Analyze again"
             : "Analyze");
+    if (cancelled && lastFocus) run.focus({ preventScroll: true });
   }
   run.onclick = async () => {
     run.disabled = true;
+    stopping = false;
     try {
       if ((await start(m.id)) && run.isConnected) {
         running = true;

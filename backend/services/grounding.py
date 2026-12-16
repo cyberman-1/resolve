@@ -167,7 +167,7 @@ def check_action(source, task, day):
     return {"title": task["title"], "assignee": owner, "due_date": due}, reasons
 
 
-def ground(text, decisions, actions, day):
+def ground(text, decisions, actions, day, *, recover=True):
     """Index original quotes once. Never use truth labels or a model's line number."""
     index = defaultdict(list)
     for kind, source in clauses(text):
@@ -209,6 +209,15 @@ def ground(text, decisions, actions, day):
             accept(kind, item, hits[0])
             used.add(key)
 
+    result = {
+        "key_decisions": supported,
+        "action_items": tasks,
+        "unsupported": unsupported,
+        "refs": refs,
+    }
+    if not recover:
+        return result
+
     # Recover direct quotes independently of a model paraphrase. Only a single
     # explicitly final choice can be added without a matching model suggestion.
     final_choices = [
@@ -235,9 +244,4 @@ def ground(text, decisions, actions, day):
             item, reasons = check_action(src, {"title": src.title}, day)
             if not reasons:
                 accept("action", item, src)
-    return {
-        "key_decisions": supported,
-        "action_items": tasks,
-        "unsupported": unsupported,
-        "refs": refs,
-    }
+    return result
