@@ -36,3 +36,5 @@ The Reader identifies speakers and context. The Analyst extracts summaries and d
 Use one server process. A worker lock serializes local model runs. Progress survives a page reload. Jobs interrupted by server restart are marked failed for manual retry. Results are saved together after successful analysis. Failed analysis leaves the previous report available.
 
 The UI uses same-origin requests. CORS allows only localhost and IPv4 loopback on port 8000 for cross-origin requests. Production multi-user hosting would require authentication, authorization and operational changes.
+
+DELETE /api/ai/jobs/{id} requests cancellation of an active job. This is API-only. The worker discards the result after the in-flight model request returns or times out. Poll the job until it reports cancellation before retrying. Progress describes stage and chunk, without a token stream. Send the meeting detail revision in PATCH review requests to reject stale edits.

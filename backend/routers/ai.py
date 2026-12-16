@@ -1,6 +1,7 @@
 """Single-process local analysis queue, with durable progress."""
 
 import json
+import httpx
 from datetime import date
 from threading import Lock
 from urllib.parse import urlsplit
@@ -18,6 +19,7 @@ from backend.services.evidence import suggest
 router = APIRouter(prefix="/ai", tags=["Analysis"])
 lock = Lock()
 worker = Lock()
+cancelled = set()
 active = ("queued", "running")
 
 
@@ -117,9 +119,25 @@ def save(db, m, result):
     )
 
 
+@router.delete("/jobs/{mid}", status_code=202)
+def cancel(mid: int):
+    with lock, SessionLocal() as db:
+        job = db.get(AnalysisJob, mid)
+        if not job or job.state not in active:
+            raise HTTPException(409, "No active analysis.")
+        cancelled.add(mid)
+        return {"message": "Stopping after the current model request."}
+
+
+def check_cancelled(mid):
+    if mid in cancelled:
+        raise InterruptedError
+
+
 def execute(mid, model=None):
     def progress(stage, part):
-        with SessionLocal() as db:
+        with lock, SessionLocal() as db:
+            check_cancelled(mid)
             job = db.get(AnalysisJob, mid)
             job.state, job.stage, job.progress = "running", stage, part
             db.commit()
@@ -134,17 +152,27 @@ def execute(mid, model=None):
                 service = AgenticAIService()
                 service.model = model
             result = service.analyze_transcript(title, text, progress, day)
-            with SessionLocal() as db:
+            with lock, SessionLocal() as db:
+                check_cancelled(mid)
                 return save(db, db.get(Meeting, mid), result)
         except Exception as exc:
-            with SessionLocal() as db:
+            with lock, SessionLocal() as db:
+                if mid in cancelled:
+                    message = "Analysis cancelled. Retry when ready."
+                elif isinstance(exc, httpx.TimeoutException):
+                    message = (
+                        "Ollama timed out. Try a smaller model or shorter transcript."
+                    )
+                elif isinstance(exc, (ValueError, TypeError)):
+                    message = "Invalid or incomplete model output. Retry with another installed local model."
+                else:
+                    message = "Check Ollama and the selected model, then retry. Your transcript is saved."
+                cancelled.discard(mid)
                 job = db.get(AnalysisJob, mid)
                 job.state = "failed"
-                job.error = "Check Ollama and the selected model, then retry. Your transcript is saved."
+                job.error = message
                 db.commit()
-            raise HTTPException(
-                503, "Analysis failed. Check Ollama and retry."
-            ) from exc
+            raise HTTPException(503, message) from None
 
 
 def background(mid, model):
