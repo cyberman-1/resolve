@@ -16,21 +16,21 @@ python seed_data.py   # optional, only seeds an empty database
 uvicorn backend.main:app --no-access-log
 ```
 
-On Windows use `py -m venv .venv` and `.venv\Scripts\Activate.ps1` in PowerShell. Open [Resolve](http://127.0.0.1:8000) or go straight to the [workspace](http://127.0.0.1:8000/app). Check [health](http://127.0.0.1:8000/health) or inspect [API metadata](http://127.0.0.1:8000/openapi.json).
+Stop the server with Ctrl+C before continuing to Docker or tests. On Windows use `py -m venv .venv` and `.venv\Scripts\Activate.ps1` in PowerShell. Open [Resolve](http://127.0.0.1:8000) or go straight to the [workspace](http://127.0.0.1:8000/app). Check [health](http://127.0.0.1:8000/health) or inspect [API metadata](http://127.0.0.1:8000/openapi.json).
 
 For local analysis start Ollama and install a model with `ollama pull mistral`, or set `OLLAMA_MODEL` to an installed tag from `ollama list` before starting Uvicorn. Saving, browsing, exporting existing reports and tracking tasks work without inference.
 
 ## Docker / Client Deployment
 
 Use Docker with Compose v2 supporting optional env files, and run Ollama on the host.
-From the project root, pull the model and create the settings file on first setup.
+From the project root, choose an installed local model and create the settings file only on first setup. If needed, install a model first with `ollama pull mistral`.
 
 ```sh
-ollama pull mistral
-cp .env.example .env
+ollama list
+cp -n .env.example .env
 ```
 
-Compose defaults to a new `database/resolve.db`. To reuse an existing
+Set OLLAMA_MODEL in .env to the installed tag. Stop native Resolve before reusing port 8000, or set RESOLVE_PORT in .env to another free port and use that port in the links below. Unset any native RESOLVE_DB override in the shell first. Compose defaults to a new `database/resolve.db`. To reuse an existing
 `database/agentic_meetings.db`, stop native Resolve, back up the file and set
 `RESOLVE_DB=/app/database/agentic_meetings.db` in `.env` before starting.
 
@@ -40,11 +40,10 @@ docker compose up -d --build
 
 Open [Resolve](http://127.0.0.1:8000/) or check [health](http://127.0.0.1:8000/health).
 The published port is loopback-only. Parsed transcripts and reports persist in
-`./database` mounted at `/app/database`. The `./uploads` mount at `/app/uploads`
-is reserved. Original files are not retained. On Linux, ensure the container user
-(UID 1000) can write to both folders and the selected SQLite file.
+`./database` mounted at `/app/database`. Original files are not retained. On Linux, ensure the container user
+(UID 1000) can write to the database folder and the selected SQLite file.
 
-Stop with `docker compose down`. To update, stop, back up the database, update
+Stop with `docker compose down`. Even with -v this retains the bind-mounted SQLite file. There is no erase-all command. For a disposable install, after stopping all writers, remove only its own database file and any same-name -wal, -shm and -journal companions. This cannot securely erase backups, downloads or disk remnants. To update, stop, back up the database, update
 the source and rerun `docker compose up -d --build`.
 
 **Cannot reach Ollama?** Check the local service and model with `ollama list`. Docker must be able to reach the host’s Ollama service. Avoid exposing Ollama to the LAN. Saving and reviewing work offline after setup. Initial builds and model downloads need access to the relevant packages unless cached.

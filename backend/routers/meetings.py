@@ -193,11 +193,16 @@ def delete_meeting(meeting_id: int, db: Session = Depends(get_db)):
 
 
 @router.post("/{meeting_id}/webhook")
-def deliver(meeting_id: int, db: Session = Depends(get_db)):
+def deliver(
+    meeting_id: int, preview: dict | None = None, db: Session = Depends(get_db)
+):
     meeting = db.get(Meeting, meeting_id)
     if not meeting or not meeting.summary:
         raise HTTPException(400, "Select an analyzed meeting.")
-    return delivery.send(payload(meeting))
+    report = payload(meeting)
+    if preview is not None and preview != report:
+        raise HTTPException(409, "Report changed. Close and preview it again.")
+    return delivery.send(report)
 
 
 @router.post("/webhook/test")

@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Run from the branch root. Only the generated clone receives data.
+set -euo pipefail
+tmp=$(mktemp -d)
+echo "Test root $tmp"
+git clone --no-local -b v3-art-direction . "$tmp"
+cd "$tmp"
+unset RESOLVE_DB WEBHOOK_URL WEBHOOK_SECRET OLLAMA_BASE_URL
+export RESOLVE_PORT=8875 COMPOSE_PROJECT_NAME="proof$$"
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python seed_data.py
+uvicorn backend.main:app --no-access-log --port 8874 &
+pid=$!
+trap 'kill "$pid" 2>/dev/null || true' EXIT
+for i in {1..100}; do
+  kill -0 "$pid"
+  if curl -fsS 127.0.0.1:8874/health; then break; fi
+  sleep .2
+done
+curl -fsS 127.0.0.1:8874/openapi.json >/dev/null
+kill "$pid"
+wait "$pid" || true
+trap - EXIT
+ollama list
+cp -n .env.example .env
+docker compose build --no-cache
+time docker compose up -d --build --wait
+docker compose exec -T resolve id
+docker compose down
+python -m pip install pytest
+python -m pytest -q

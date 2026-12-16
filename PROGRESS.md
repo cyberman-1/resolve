@@ -3,7 +3,7 @@
 1. **Research and thesis — complete**
 2. **Design system and UI — complete**
 3. **Revised art direction and motion — complete**
-4. Repeat verification after revised Phase 3 — next in a fresh session
+4. Proof — in progress
 5. Launch film — pending
 
 ## Phase 1 · 2026-12-15
@@ -56,3 +56,8 @@ Run `/new` before Phase 4. Use the disposable seed and repeat verification with 
 [Final review](review/howitworks-pass-4.md) covers UI commit `5382e05` and the smaller response in `9f0d56b`. Native sticky scrolling now unwinds the transcript, carries one line under the source and stamps solid checks after the rules finish. Aligned outer layers removed the recurring layout work. Reduced motion, unsupported timelines and short screens get the completed drawing. The four final sheets and both traces stay untracked.
 
 All 100 pairs matched within the section. The 4× traces had zero CLS, no long scrolling tasks, 96/80ms lab keyboard INP at 1440/390 and 26 partial frame updates. The reported duplicate rate remains unconfirmed. 34 pytest tests and Playwright passed. All 56 axe checks found zero violations. Lighthouse scored 99/100/100/100 on the homepage, with a median 912ms FCP and 2112ms LCP. The isolated container serves the fixed build at [127.0.0.1 port 8713](http://127.0.0.1:8713/). Phase 4 remains separate.
+
+## Phase 4 · 2026-12-16
+
+[Ledger](review/phase4-ledger.md). Working on a fresh clone of v3-art-direction because the initial working directory was the detached v1 comparison. No writes to that worktree. Sealed evaluation cases at 0082bfa. Each section runs the full Python suite.
+- 1. Native and container installation exercised on alternate ports. Added DB health probe, digest pin and tested resource limits. Fixed a stale webhook preview that could send unseen changes. No built-in secure erasure.

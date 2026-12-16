@@ -13,7 +13,9 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from backend import config
-from backend.database import init_db
+from backend.database import SessionLocal, init_db
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 from backend.routers import ai, dashboard, meetings
 
 
@@ -73,6 +75,11 @@ for router in (meetings.router, ai.router, dashboard.router):
 
 @app.get("/health")
 def health_check():
+    try:
+        with SessionLocal() as db:
+            db.execute(text("SELECT id FROM meetings LIMIT 1"))
+    except SQLAlchemyError:
+        raise HTTPException(503, "Check database availability.") from None
     return {"status": "healthy", "app": config.APP_TITLE, "version": config.APP_VERSION}
 
 
