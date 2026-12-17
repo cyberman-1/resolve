@@ -1,299 +1,387 @@
-import {
-  AbsoluteFill,
-  Img,
-  staticFile,
-  useCurrentFrame,
-  useVideoConfig,
-} from "remotion";
-import { B, p, S, serif, mono } from "./brand";
+import { AbsoluteFill, Img, staticFile, useVideoConfig } from "remotion";
+import { B, S, p, mono, serif } from "./brand";
 import type { Caption } from "@remotion/captions";
-import subtitles from "./captions.json";
-import capture from "./take.json";
-
-type Rect = [number, number, number, number];
-type Point = [number, number];
-const data: Record<string, { path: string; box: Record<string, number[]> }> =
-  capture;
-const captions: Caption[] = subtitles;
-const starts = [0, 150, 390, 660, 900, 1080, 1260, 1560, 1830, 2100, 2340];
-const ink = "#14191e";
-const at = (shot: string, id: string): Point => {
-  const [x, y, w, h] = data[shot].box[id];
-  return [x + w * 0.53, y + h * 0.55];
+import labels from "./captions.json";
+import take from "./take.json";
+type Plate = {
+  box: Record<string, number[]>;
+  path: string;
+  pointer?: number[];
 };
-const mix = (a: number, b: number, t: number) => a + (b - a) * t;
-const blend = (a: Rect, b: Rect, t: number) =>
-  a.map((n, i) => mix(n, b[i], t)) as Rect;
-
-// Zoom and pointer have independent time curves. A still stands for every
-// unchanged browser frame. The two live wipes advance through all 85 samples.
-function shot(n: number, f: number, s: boolean) {
-  let plate = "hero",
-    box: Rect = [0, 0, 1200, 754],
-    key = "",
-    pulse = -100,
-    pointer: Point | undefined;
-  function move(
-    to: Point,
-    start: number,
-    click: number,
-    from: Point = [to[0] - 145, to[1] + 68],
-  ) {
-    const k = S(f, start, click - 8);
-    pointer = [
-      mix(from[0], to[0], k),
-      mix(from[1], to[1], k) - Math.sin(k * Math.PI) * 19,
-    ];
-    pulse = f - click;
-    if (f < start - 8 || f > click + 22) pointer = undefined;
-  }
-  switch (n) {
-    case 1:
-      plate = f < 164 ? "hero" : "trace";
-      box = blend(
-        s ? [36, 186, 595, 502] : [0, 0, 1200, 765],
-        [632, 154, 568, 555],
-        S(f, 57, 126),
-      );
-      move(at("hero", "source"), 123, 164);
-      break;
-    case 2:
-      plate = f < 65 ? "before" : "wipe" + Math.min(84, f - 65);
-      box = blend([40, 270, 1120, 574], [66, 291, 690, 465], S(f, 69, 118));
-      move(at("before", "run"), 16, 65);
-      break;
-    case 3:
-      plate = f < 160 ? "record" : "evidence";
-      box = blend(
-        s ? [37, 249, 646, 291] : [0, 75, 1200, 715],
-        [37, 382, 646, 147],
-        S(f, 17, 95),
-      );
-      move(at("record", "line"), 105, 160);
-      break;
-    case 4:
-      plate = "evidence";
-      box = blend([709, 250, 454, 603], [709, 389, 454, 297], S(f, 0, 55));
-      break;
-    case 5:
-      plate = "evidence";
-      box = blend([37, 535, 646, 364], [39, 767, 642, 124], S(f, 26, 79));
-      move([358, 863], 87, 165, [555, 808]);
-      break;
-    case 6:
-      plate =
-        f < 32
-          ? "editor"
-          : f < 40
-            ? "letterL"
-            : f < 48
-              ? "lettere"
-              : f < 94
-                ? "lettero"
-                : f < 180
-                  ? "filled"
-                  : "saved";
-      box = f < 180 ? [320, 233, 560, 494] : [37, 592, 646, 125];
-      if (f < 130) move(at("editor", "due"), 47, 94, at("editor", "owner"));
-      else if (f < 180)
-        move(at("editor", "save"), 124, 178, at("editor", "due"));
-      break;
-    case 7: {
-      const letters = Math.min(7, Math.max(0, Math.floor((f - 48) / 6)));
-      plate =
-        f < 22
-          ? "ink"
-          : f < 165
-            ? letters
-              ? "key" + letters
-              : "palette"
-            : "hit";
-      box =
-        f < 22
-          ? [37, 535, 646, 364]
-          : f < 165
-            ? letters < 3
-              ? [320, 154, 560, 311]
-              : [320, 298, 560, 364]
-            : [37, 526, 646, 255];
-      if (f >= 17 && f < 101) key = "⌘ K";
-      if (f >= 155 && f < 202) key = "Return";
-      break;
-    }
-    case 8:
-      plate = "dashboard";
-      box = blend(
-        s ? [753, 334, 447, 469] : [0, 0, 1200, 761],
-        [792, 355, 390, 316],
-        S(f, 75, 153),
-      );
-      move(at("dashboard", "first"), 166, 250, [1103, 655]);
-      break;
-    case 9: {
-      const steps = [25, 66, 107, 149];
-      const targets = ["md", "csv", "ics", "hook"].map((id) =>
-        at("exports", id),
-      );
-      const i = steps.filter((t) => f >= t).length;
-      plate = ["exports", "md", "csv", "ics", "webhook"][i];
-      box = i === 4 ? [320, 202, 560, 172] : [629, 146, 553, 105];
-      if (i < 4) {
-        move(
-          targets[i],
-          i === 0 ? -8 : steps[i - 1] + 20,
-          steps[i],
-          i ? targets[i - 1] : [650, 215],
-        );
-        if (i && f - steps[i - 1] < 20) {
-          pointer = targets[i - 1];
-          pulse = f - steps[i - 1];
-        }
-      }
-      break;
-    }
-    case 10:
-      plate = f < 86 ? "offline" : "off" + Math.min(84, f - 86);
-      box = blend(
-        [890, 173, 292, 91],
-        s ? [66, 291, 690, 465] : [42, 169, 1118, 670],
-        S(f, 41, 85),
-      );
-      if (!s) move(at("offline", "run"), 66, 86);
-      break;
-  }
-  return { plate, box, pointer, pulse, key };
-}
-function Cursor({ x, y, age }: { x: number; y: number; age: number }) {
-  const t = p(age, 0, 27);
+type Point = [number, number];
+type Rect = [number, number, number, number];
+const captions: Caption[] = labels;
+const mid = ([x, y, w, h]: number[]): Point => [x + w / 2, y + h / 2];
+const interp = (from: number[], to: number[], t: number) =>
+  from.map((n, i) => n + (to[i] - n) * t);
+const pad = ([x, y, w, h]: number[], a = 10, b = a): Rect => [
+  x - a,
+  y - b,
+  w + 2 * a,
+  h + 2 * b,
+];
+const span = ([x, y, w, h]: number[], [a, b, c, d]: number[]): Rect => [
+  Math.min(x, a),
+  Math.min(y, b),
+  Math.max(x + w, a + c) - Math.min(x, a),
+  Math.max(y + h, b + d) - Math.min(y, b),
+];
+function Pointer({ x, y, age }: { x: number; y: number; age: number }) {
+  const t = p(age, 0, 28);
   return (
-    <div style={{ position: "absolute", left: x, top: y }}>
-      {age >= 0 && age < 27 ? (
+    <svg
+      width="140"
+      height="140"
+      viewBox="-70 -70 140 140"
+      style={{
+        position: "absolute",
+        left: x - 70,
+        top: y - 70,
+        overflow: "visible",
+      }}
+    >
+      {age >= 0 && (
+        <circle
+          r={9 + 42 * t}
+          fill="none"
+          stroke={B.signal}
+          strokeWidth={6}
+          opacity={1 - t}
+        />
+      )}
+      <path
+        transform={`scale(${age >= 0 ? 0.84 + 0.16 * p(age, 0, 11) : 1})`}
+        d="M0 0L4 44L15 32L25 52L34 48L24 28L41 27Z"
+        fill={B.ink}
+        stroke={B.sheet}
+        strokeWidth={3}
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+function Keycaps() {
+  return (
+    <div style={{ display: "flex", gap: 12 }}>
+      {["cmd", "K"].map((k) => (
         <div
+          key={k}
           style={{
-            position: "absolute",
-            width: 118,
-            height: 118,
-            left: -59,
-            top: -59,
-            borderRadius: "50%",
-            border: "5px solid " + B.signal,
-            scale: 0.12 + t,
-            opacity: 1 - t,
+            ...mono,
+            fontSize: 41,
+            letterSpacing: 0,
+            display: "grid",
+            placeItems: "center",
+            background: B.paper,
+            color: B.ink,
+            width: 70,
+            height: 65,
+            borderRadius: 9,
+            boxShadow: "0 5px #aaa393",
           }}
-        />
-      ) : null}
-      <svg
-        width="55"
-        height="67"
-        viewBox="0 0 50 60"
-        style={{
-          position: "absolute",
-          top: -4,
-          left: -4,
-          scale: age >= 0 && age < 12 ? 0.84 + 0.16 * p(age, 0, 12) : 1,
-          filter: "drop-shadow(0 3px 3px #0006)",
-        }}
-      >
-        <path
-          d="M4 4L8 48L19 36L29 56L38 52L28 32L45 31Z"
-          stroke="white"
-          strokeWidth="3"
-          strokeLinejoin="round"
-          fill="#14191e"
-        />
-      </svg>
+        >
+          {k === "K" ? (
+            k
+          ) : (
+            <svg width="35" height="35" viewBox="0 0 36 36">
+              <path
+                d="M12 12H7A5 5 0 1 1 12 7V29A5 5 0 1 1 7 24H29A5 5 0 1 1 24 29V7A5 5 0 1 1 29 12Z"
+                stroke={B.ink}
+                strokeWidth={3}
+                fill="none"
+              />
+            </svg>
+          )}
+        </div>
+      ))}
     </div>
   );
 }
-export function Camera({ n }: { n: number }) {
-  const f = useCurrentFrame(),
-    { width: w, height: h, fps } = useVideoConfig(),
-    s = w < h;
-  const {
-    plate,
-    box: [x, y, width, height],
-    pointer,
-    pulse,
-    key,
-  } = shot(n, f, s);
-  const dark = n >= 7 && n <= 9;
-  const side = !s && [4, 6, 7, 8].includes(n);
-  const large = n === 1 || n === 2 || n === 8 || n === 10;
-  const opening = n === 8 && !s ? 1 - S(f, 61, 153) : 0;
+export function Camera({ f }: { f: number }) {
+  const { width: w, height: h, id } = useVideoConfig(),
+    v = h > w;
+  const data = v ? (h > 1500 ? take.tall : take.feed) : take.wide;
+  const plates: Record<string, Plate> = data.plates,
+    W = data.width,
+    H = data.height;
+  const box = (name: string) => plates[name].box;
+  const cap = captions.find(
+    (c) => f >= c.startMs * 0.06 && f < c.endMs * 0.06,
+  )!;
+  const start = Math.round(cap.startMs * 0.06),
+    t = f - start,
+    dark = f >= 1620 && f < 2040;
+  let key = "hero",
+    rect: Rect = [0, 0, W, H],
+    age = -1,
+    pointer: Point | undefined;
+  function press(target: number[], at: number, from?: Point, lead = 30) {
+    const end = mid(target),
+      a = from ?? [end[0] - 100, end[1] + 42];
+    const u = S(f, at - lead, at - 3);
+    if (f < at - lead || f > at + 21) return;
+    pointer = interp(a, end, u) as Point;
+    pointer[1] -= Math.sin(Math.PI * u) * 12;
+    age = f - at;
+  }
+
+  const top = (r: number[], height: number) =>
+    [r[0], r[1], r[2], height] as Rect;
+  const entry = box("record");
+  const side = !v && [660, 1350, 1620, 1890].includes(start);
+  if (start === 300) {
+    const r = box("hero");
+    rect = interp(
+      [0, 0, W, r.gesture[1] + r.gesture[3]],
+      pad(r.gesture, 10, 0),
+      S(f, 365, 456),
+    ) as Rect;
+  } else if (start === 480) {
+    key = f < 540 ? "paper" : "context";
+    const b = box(key);
+    if (f < 540) {
+      rect = pad(b.gesture, 10, 0);
+      press(b.press, 540);
+    } else {
+      const tight = v
+        ? b.context
+        : top([b.line[0], b.context[1], 572], b.context[3]);
+      rect =
+        f < 575 ? pad(span(b.gesture, b.context), 10, 0) : pad(tight, 8, 0);
+    }
+  } else if (start === 660) {
+    key = "record";
+    rect = pad(span(entry.summary, entry.decision), 15, 8);
+  } else if (start === 840) {
+    key = f < 870 ? "drag" : "drop";
+    const { zone, submit } = box(key);
+    rect = pad(span(zone, submit), 7, 2);
+    if (f < 893) press(zone, 870, undefined, 28);
+    else press([submit[0] + 10, submit[1] + 27, 8, 8], 923, mid(zone));
+  } else if (start === 930) {
+    const ramp = S(f, 910, 1080);
+    key = ramp < 0.17 ? "Reader" : ramp < 0.68 ? "Analyst" : "Tracker";
+    const b = box(key);
+    rect = pad(b.steps, 5, 3);
+  } else if (start === 1050) {
+    key = "unsupported";
+    const b = box(key);
+    rect = pad(top(b.section, b.first[1] + b.first[3] - b.section[1]), 14, 0);
+  } else if (start === 1140) {
+    if (f < 1200) {
+      key = "record";
+      rect = pad(span(entry.summary, entry.actions), 14, 0);
+      press(entry.ref, 1200, [entry.ref[0] + 155, entry.ref[1] + 24]);
+    } else {
+      key = "evidence";
+      rect = pad(box(key).line, 10, 70);
+    }
+  } else if (start === 1260) {
+    key = "flag";
+    const b = box(key);
+    rect = pad(b.task, 10, 1);
+    press(b.flag, 1350);
+  } else if (start === 1350) {
+    key =
+      f < 1374
+        ? "edit"
+        : f < 1382
+          ? "typeL"
+          : f < 1390
+            ? "typee"
+            : f < 1410
+              ? "typeo"
+              : f < 1470
+                ? "filled"
+                : "saved";
+    const b = box(key);
+    if (key === "saved") {
+      rect = pad(b.task, 8, 1);
+    } else {
+      rect = pad(b.dialog, 0);
+      if (v && h < 1500) rect = pad(span(b.owner, b.save), 8, 29);
+      if (f < 1428) press(b.due, 1410, mid(b.owner), 18);
+      else press(b.save, 1470, mid(b.due));
+    }
+  } else if (start === 1500) {
+    key = f < 1560 ? "check" : "checked";
+    const b = box(key);
+    rect = pad(b.task, 10, 0);
+    press(b.check, 1560, [b.check[0] + 120, b.check[1] + 18]);
+  } else if (start === 1620) {
+    key =
+      f < 1660
+        ? "palette"
+        : f < 1670
+          ? "query5"
+          : f < 1740
+            ? "query50"
+            : "found";
+    const b = box(key);
+    rect = b.decision
+      ? pad(b.decision)
+      : top(
+          b.panel,
+          b.hit
+            ? b.hit[1] + b.hit[3] - b.panel[1] + 2
+            : b.input[1] + b.input[3] - b.panel[1] + 10,
+        );
+    if (b.hit) press(b.hit, 1740);
+  } else if (start === 1770) {
+    const taps = [1790, 1825, 1860, 1890],
+      i = taps.filter((n) => n <= f).length;
+    key = ["exports", "md", "csv", "ics"][i];
+    if (i && f - taps[i - 1] > 13) key = "exports";
+    const b = box(key),
+      buttons = [b.md, b.csv, b.ics, b.hook];
+    rect = pad(b.rail, 9, 22);
+    if (i && f - taps[i - 1] < 14) press(buttons[i - 1], taps[i - 1]);
+    else
+      press(
+        buttons[i],
+        taps[i],
+        i ? mid(buttons[i - 1]) : [b.md[0] + 72, b.md[1] + 21],
+        i ? 22 : 20,
+      );
+  } else if (start === 1890) {
+    key = f < 1966 ? "send" : "log";
+    const b = box(key);
+    if (key === "send") {
+      rect = pad(b.dialog, 0);
+      if (!v) rect[3] -= 20;
+      press(
+        [
+          b.confirm[0] + b.confirm[2] - 12,
+          b.confirm[1] + b.confirm[3] - 10,
+          4,
+          4,
+        ],
+        1965,
+        [b.confirm[0] + 209, b.confirm[1] + 20],
+      );
+    } else {
+      rect = pad(span(b.sign, b.attempt), 10, 2);
+      if (!v) rect[2] = 505;
+    }
+  } else {
+    const i = Math.min(72, Math.max(0, f - 2100));
+    key = f < 2100 ? "offline" : f <= 2172 ? "slide" + i : "brief";
+    const b = box("offline"),
+      r = span(b.bar, b.spread);
+    rect = f < 2096 ? pad(b.bar, 5, 3) : pad(r, 4);
+    if (f >= 2190) rect = pad(box("brief").decision, v ? 22 : 8, 2);
+    if (f >= 2100 && f <= 2172) pointer = plates[key].pointer as Point;
+  }
+  const [x, y, rw, rh] = rect;
+  const capArea = side ? 665 : 0,
+    available = w - capArea - (v ? 128 : 182);
   const scale = Math.min(
-    (side ? 1050 + 660 * opening : w - (s ? 128 : large ? 136 : 218)) / width,
-    (h - (s ? 480 : side ? 134 : n === 1 ? 96 : 284)) / height,
-    s ? 2.5 : 2.95,
+    available / rw,
+    (h - (v ? 465 : side ? 178 : 388)) / rh,
+    data.dsf,
   );
-  const aw = width * scale,
-    ah = height * scale;
-  const left = (side ? 1290 - 330 * opening : w / 2) - aw / 2,
-    top = (h - ah) / 2 + (side || n === 1 ? 0 : s ? (n === 9 ? -80 : 102) : 86);
-  const cap =
-    captions.find(
-      (c) =>
-        c.startMs <= ((starts[n] + f) / fps) * 1000 + 0.01 &&
-        c.endMs > ((starts[n] + f) / fps) * 1000 + 0.01,
-    ) ?? captions[n - 1];
-  const intro = p(f, 0, 25);
-  const bg = dark ? "#101417" : B.paper;
+  const zoom =
+    1 +
+    (start === 300 || start === 1500 || start === 1620 ? 0 : 0.045) *
+      S(t, 0, (cap.endMs - cap.startMs) * 0.06);
+  const aw = rw * scale,
+    ah = rh * scale;
+  const left = capArea + (w - capArea - aw) / 2;
+  const topY =
+    start === 1620
+      ? v
+        ? h * 0.45
+        : 340
+      : (h - ah) / 2 + (side ? 0 : v ? 122 : 104);
+  const counter = plates[f < 1560 ? "count" : "done"],
+    stat = v ? pad(counter.box.stats, 12, 3) : counter.box.stats;
+  const ratio = Math.min((w - 170) / stat[2], v ? 2.1 : 2.4);
+  const bg = dark ? "#14191e" : B.paper,
+    fg = dark ? B.paper : B.ink;
+  const capY = side
+    ? 360
+    : v
+      ? start === 1500
+        ? h * 0.14
+        : start === 1620
+          ? h * 0.22
+          : Math.max(94, topY - 296)
+      : start === 300
+        ? 94
+        : Math.min(147, topY - 185);
   return (
-    <AbsoluteFill style={{ background: bg, color: dark ? B.paper : B.ink }}>
-      {n !== 1 ? (
+    <AbsoluteFill style={{ background: bg, color: fg }}>
+      <div
+        style={{
+          position: "absolute",
+          left: v ? 80 : 94,
+          top: capY,
+          width: side ? 548 : w - (v ? 160 : 190),
+          ...serif,
+          fontSize: side ? 105 : v ? 73 : 92,
+          lineHeight: 1.04,
+          letterSpacing: "-.018em",
+          wordSpacing: ".03em",
+          textWrap: "balance",
+          opacity: p(t, -9, 16),
+          translate: `0 ${18 * (1 - p(t, 0, 22))}px`,
+        }}
+      >
+        {id === "Short" && start === 1140 ? captions[0].text : cap.text}
+        <div
+          style={{
+            height: 7,
+            width: side ? 236 : 164,
+            background: dark ? B.signal : B.rust,
+            marginTop: 24,
+            scale: `${S(t, -8, 24)} 1`,
+            transformOrigin: "left",
+          }}
+        />
+      </div>
+      {start === 1500 && (
         <div
           style={{
             position: "absolute",
-            width: side ? 650 : w - 156,
-            left: side ? 92 : 78,
-            ...(side
-              ? { top: 0, height: h }
-              : { bottom: s ? h / 2 + 365 : h - top + 39 }),
-            display: "flex",
-            flexDirection: "column",
-            alignItems: side ? "flex-start" : "center",
-            justifyContent: "center",
-            textAlign: side ? "left" : "center",
-            ...serif,
-            fontSize: side ? 121 : s ? 81 : 98,
-            lineHeight: 1.05,
-            letterSpacing: "-.025em",
-            wordSpacing: ".018em",
-            textWrap: "balance",
-            opacity: intro * (1 - opening),
-            translate: "0 " + (1 - intro) * 32 + "px",
+            width: stat[2] * ratio,
+            height: stat[3] * ratio,
+            left: (w - stat[2] * ratio) / 2,
+            top: topY - ah / 2 - stat[3] * ratio + 74,
+            overflow: "hidden",
           }}
         >
-          <div>{cap.text}</div>
-          {side ? (
-            <svg
-              width={320}
-              height={44}
-              viewBox="0 0 320 44"
-              style={{ marginTop: 30 }}
-            >
-              <path
-                d="M2 27Q117 3 307 17L154 31"
-                fill="none"
-                strokeWidth="7"
-                stroke={B.signal}
-                pathLength="1"
-                strokeDasharray="1"
-                strokeDashoffset={1 - S(f, 20, 59)}
-              />
-            </svg>
-          ) : null}
+          <Img
+            src={staticFile(counter.path)}
+            style={{
+              position: "absolute",
+              width: W * ratio,
+              height: H * ratio,
+              left: -stat[0] * ratio,
+              top: -stat[1] * ratio,
+            }}
+          />
         </div>
-      ) : null}
+      )}
+      {start === 1620 && f < 1740 && (
+        <div
+          style={{
+            position: "absolute",
+            top: v ? capY - 99 : 679,
+            right: v ? 80 : undefined,
+            left: v ? undefined : 98,
+          }}
+        >
+          <Keycaps />
+        </div>
+      )}
       <div
         style={{
           position: "absolute",
           left,
-          top,
+          top: topY + (start === 1500 ? 124 : 0),
           width: aw,
           height: ah,
-          scale: 0.975 + 0.025 * intro,
-          boxShadow: "0 3px 4px #100b0622,0 28px 60px -20px #08030046",
-          borderRadius: 10,
+          scale: zoom,
         }}
       >
         <div
@@ -301,63 +389,29 @@ export function Camera({ n }: { n: number }) {
             position: "absolute",
             inset: 0,
             overflow: "hidden",
-            borderRadius: 10,
-            outline: "1px solid " + (dark ? "#ffffff52" : "#23160750"),
+            outline: `1px solid ${dark ? "#f3efe677" : "#12110f55"}`,
+            boxShadow: "0 20px 40px -23px #12110f60",
           }}
         >
           <Img
-            src={staticFile(data[plate].path)}
+            src={staticFile(plates[key].path)}
             style={{
               position: "absolute",
-              width: 1200 * scale,
-              height: 960 * scale,
+              width: W * scale,
+              height: H * scale,
               left: -x * scale,
               top: -y * scale,
             }}
           />
         </div>
-        {pointer &&
-        pointer[0] > x &&
-        pointer[0] < x + width - 12 &&
-        pointer[1] > y &&
-        pointer[1] < y + height - 12 ? (
-          <Cursor
+        {pointer && (
+          <Pointer
             x={(pointer[0] - x) * scale}
             y={(pointer[1] - y) * scale}
-            age={pulse}
+            age={age}
           />
-        ) : null}
+        )}
       </div>
-      {key ? (
-        <div
-          style={{
-            position: "absolute",
-            left: side ? 92 : 0,
-            width: side ? 300 : w,
-            display: "flex",
-            justifyContent: side ? "flex-start" : "center",
-            bottom: side ? 180 : s ? h / 2 - 530 : 53,
-            gap: 15,
-          }}
-        >
-          {key.split(" ").map((k) => (
-            <div
-              key={k}
-              style={{
-                ...mono,
-                background: B.sheet,
-                color: ink,
-                borderRadius: 12,
-                boxShadow: "0 6px 0 #aea89f",
-                fontSize: 43,
-                padding: "10px 24px",
-              }}
-            >
-              {k}
-            </div>
-          ))}
-        </div>
-      ) : null}
     </AbsoluteFill>
   );
 }

@@ -11,3 +11,4 @@ Config.setRspack(true);
 Config.setVideoImageFormat("jpeg");
 Config.setOverwriteOutput(true);
 Config.setDefaultPremountInSeconds(0);
+Config.setPublicDir("../out/line03");

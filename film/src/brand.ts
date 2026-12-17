@@ -31,7 +31,7 @@ for (const [family, file] of [
     url: staticFile("fonts/" + file + ".woff2"),
     weight: "100 900",
   });
-export const out = Easing.bezier(0.16, 1, 0.3, 1),
+export const out = Easing.bezier(0.2, 0.8, 0.2, 1),
   smooth = Easing.bezier(0.65, 0, 0.35, 1);
 export const p = (frame: number, a: number, b: number, easing = out) =>
   interpolate(frame, [a, b], [0, 1], {

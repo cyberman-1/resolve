@@ -4,87 +4,131 @@ import {
   Track,
   staticFile,
   useCurrentFrame,
+  useVideoConfig,
 } from "remotion";
 import { Audio } from "@remotion/media";
 import { B, S } from "./brand";
-import { Hook, Local, Close } from "./Print";
+import { Hook, Pathway, Close, EndCardDocker } from "./Print";
 import { Camera } from "./Camera";
-function Binding() {
-  const f = useCurrentFrame();
-  const cut = [150, 660, 1560, 2340, 2610, 2850].find(
-    (c) => f >= c - 11 && f <= c + 11,
+import { z } from "zod";
+import cues from "../cues.json";
+export const schema = z.object({ grain: z.number().min(0).max(0.04) });
+type Props = z.infer<typeof schema>;
+function Page({ f }: { f: number }) {
+  return f < 300 ? (
+    <Hook f={f} />
+  ) : f < 2250 ? (
+    <Camera f={f} />
+  ) : f < 2580 ? (
+    <Pathway f={f} />
+  ) : (
+    <Close f={f} />
   );
-  if (!cut) return null;
-  const across = [150, 900, 1560, 2340, 2850].includes(cut);
-  const a = S(f, cut - 11, cut),
-    b = S(f, cut, cut + 11);
+}
+function Picture({
+  offset,
+  short = false,
+}: {
+  offset: number;
+  short?: boolean;
+}) {
+  const { fps } = useVideoConfig();
+  const f = offset + (useCurrentFrame() * 60) / fps;
+  const cut = short
+    ? undefined
+    : [300, 840, 1140, 1620, 2250, 2580].find((n) => f >= n - 14 && f < n + 14);
+  if (!cut) return <Page f={f} />;
+  const u = S(f, cut - 14, cut + 14),
+    x = u * 128 - 8;
+  const wide = cut === 300 || cut === 1620;
+  return (
+    <>
+      <Page f={Math.min(cut - 1, f)} />
+      <AbsoluteFill
+        style={{ clipPath: `polygon(0 0,${x}% 0,${x - 8}% 100%,0 100%)` }}
+      >
+        <Page f={Math.max(f, cut)} />
+      </AbsoluteFill>
+      <AbsoluteFill
+        style={{
+          background: wide ? B.signal : B.paper,
+          clipPath: `polygon(${x - (wide ? 10 : 4)}% 0,${x + 1}% 0,${x - 7}% 100%,${x - (wide ? 18 : 12)}% 100%)`,
+        }}
+      />
+      <AbsoluteFill
+        style={{
+          background: B.ink,
+          clipPath: `polygon(${x + 1}% 0,${x + 1.3}% 0,${x - 6.7}% 100%,${x - 7}% 100%)`,
+        }}
+      />
+    </>
+  );
+}
+function Stock({ grain }: { grain: number }) {
   return (
     <AbsoluteFill
       style={{
-        background: across
-          ? B.signal
-          : cut >= 1830 && cut <= 2100
-            ? "#14191e"
-            : B.sheet,
-        clipPath: across
-          ? `inset(0 ${(1 - a) * 100}% 0 ${b * 100}%)`
-          : `inset(${(1 - a) * 100}% 0 ${b * 100}% 0)`,
+        backgroundImage: "url(" + staticFile("grain.png") + ")",
+        opacity: grain,
+        pointerEvents: "none",
       }}
     />
   );
 }
-export function Film() {
+export function Film({ grain }: Props) {
+  const { fps } = useVideoConfig();
   return (
     <AbsoluteFill style={{ background: B.paper, fontFamily: B.ui }}>
       <Track name="Line 03">
-        <Sequence name="Forty-five" from={0} durationInFrames={150}>
-          <Hook />
+        <Sequence name="Knot" from={0} durationInFrames={5 * fps}>
+          <Picture offset={0} />
         </Sequence>
-        <Sequence name="Hero" from={150} durationInFrames={240}>
-          <Camera n={1} />
+        <Sequence name="Proof" from={5 * fps} durationInFrames={9 * fps}>
+          <Picture offset={300} />
         </Sequence>
-        <Sequence name="Compare" from={390} durationInFrames={270}>
-          <Camera n={2} />
+        <Sequence name="Workspace" from={14 * fps} durationInFrames={20 * fps}>
+          <Picture offset={840} />
         </Sequence>
-        <Sequence name="Decision" from={660} durationInFrames={240}>
-          <Camera n={3} />
+        <Sequence name="Trust" from={34 * fps} durationInFrames={9 * fps}>
+          <Picture offset={2040} />
         </Sequence>
-        <Sequence name="Proof" from={900} durationInFrames={180}>
-          <Camera n={4} />
-        </Sequence>
-        <Sequence name="Owner missing" from={1080} durationInFrames={180}>
-          <Camera n={5} />
-        </Sequence>
-        <Sequence name="Edit" from={1260} durationInFrames={300}>
-          <Camera n={6} />
-        </Sequence>
-        <Sequence name="Search" from={1560} durationInFrames={270}>
-          <Camera n={7} />
-        </Sequence>
-        <Sequence name="Log" from={1830} durationInFrames={270}>
-          <Camera n={8} />
-        </Sequence>
-        <Sequence name="Export" from={2100} durationInFrames={240}>
-          <Camera n={9} />
-        </Sequence>
-        <Sequence name="Offline" from={2340} durationInFrames={270}>
-          <Camera n={10} />
-        </Sequence>
-        <Sequence name="Local" from={2610} durationInFrames={240}>
-          <Local />
-        </Sequence>
-        <Sequence name="Lockup" from={2850} durationInFrames={270}>
-          <Close />
+        <Sequence name="Lockup" from={43 * fps} durationInFrames={9 * fps}>
+          <Picture offset={2580} />
         </Sequence>
       </Track>
-      <Binding />
-      <AbsoluteFill
-        style={{
-          backgroundImage: "url(" + staticFile("grain.png") + ")",
-          opacity: 0.029,
-        }}
-      />
-      <Audio src={staticFile("guide.m4a")} />
+      <Stock grain={grain} />
+      <Audio src={staticFile("mix.wav")} />
+    </AbsoluteFill>
+  );
+}
+export function Cut({ grain }: Props) {
+  let start = 0;
+  return (
+    <AbsoluteFill style={{ background: B.paper, fontFamily: B.ui }}>
+      {cues.cut.map(([a, b]) => {
+        const from = start;
+        start += b - a;
+        return (
+          <Sequence
+            key={a}
+            name={String(a)}
+            from={from}
+            durationInFrames={b - a}
+          >
+            <Picture offset={a} short />
+          </Sequence>
+        );
+      })}
+      <Stock grain={grain} />
+      <Audio src={staticFile("cut.wav")} />
+    </AbsoluteFill>
+  );
+}
+export function Docker({ grain }: Props) {
+  return (
+    <AbsoluteFill style={{ fontFamily: B.ui }}>
+      <EndCardDocker f={useCurrentFrame()} />
+      <Stock grain={grain} />
     </AbsoluteFill>
   );
 }

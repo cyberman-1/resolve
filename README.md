@@ -23,6 +23,8 @@ For local analysis start Ollama and install a model with `ollama pull mistral`, 
 
 ## Docker / Client Deployment
 
+<!-- Temporary launch film CTA: README.md · Docker and local Ollama -->
+
 Use Docker with Compose v2 supporting optional env files, and run Ollama on the host.
 From the project root, choose an installed local model and create the settings file only on first setup. If needed, install a model first with `ollama pull mistral`.
 
@@ -72,4 +74,4 @@ python -m pytest -q
 
 The suite uses temporary databases and mocked inference and webhook delivery. See [implementation notes](docs/PROJECT_DOCUMENTATION.md) for the route map and data lifecycle.
 
-See [browser verification](tests/e2e/README.md) for Playwright, axe and Lighthouse and [Line 03](film/README.md) for earlier film tooling. Captures are generated separately.
+See [browser verification](tests/e2e/README.md) for Playwright, axe and Lighthouse and [Line 03](film/README.md) for the launch film, capture instructions and render commands. Captures are generated separately.

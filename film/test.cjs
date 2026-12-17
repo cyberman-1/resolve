@@ -61,8 +61,10 @@ test("different real capture formats, continuous slider, checked row and report"
   }
 });
 test("rendered command matches project setup", () => {
-  const [command] = fs
-    .readFileSync("README.md", "utf8")
-    .match(/^docker compose up .*$/m);
-  assert(fs.readFileSync("film/src/Print.tsx", "utf8").includes(command));
+  const readme = fs.readFileSync("README.md", "utf8");
+  const [command] = readme.match(/^docker compose up .*$/m);
+  const [, pointer] = readme.match(/Temporary launch film CTA: (.*?) -->/);
+  const art = fs.readFileSync("film/src/Print.tsx", "utf8");
+  assert(art.includes(command));
+  assert(art.includes(pointer));
 });
