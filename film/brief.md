@@ -1,23 +1,30 @@
-# Resolve · Line 03
+# Line 03 · director’s brief
 
-A team lead leaving a packed week wants to know what actually survived the meeting. The number 50 is the thread. Start with forty-five minutes dissolving into voices, isolate Nina’s exact sentence, then turn it into a commitment one can challenge and take away. Set real Resolve screens like type specimens, edge to edge where possible. A vermilion stroke counts minutes, locates evidence and lands in the checkmark. No voiceover. One beat per gesture. Never simulate inference, delivery or a machine-wide network cut. Use a disposable pre-reviewed sample. No invented tasks beyond the explicit user edits on camera.
+For the team lead leaving a long meeting, Resolve lets you trace a decision back to the person who made it, then put a name to the work. Persuade through the experience of reading a single piece of evidence. The emotional arc goes from overload through doubt to the relief of a specific commitment.
 
-# Shooting board · 60 frames per second
+In the first second the Proof Mark is still a knot of ink around competing voices. Pull the same stroke taut, bend it into the check, use its edge to turn the page and contract it into the production mark on the colophon. The check beside a source belongs to the product alone. No graphic check on a model result.
 
-|Frames|Time|Picture, camera and action|Type|
-|---|---|---|---|
-|0–149|0–2.5|Clock type under pressure from loose meeting lines. Sweep a ring of minute marks.|45 minutes of talk. Zero follow-through.|
-|150–389|2.5–6.5|Hero proof at full width. Settle at Nina’s quote, press Show line 03.|Meetings end. Decisions stay. in product|
-|390–659|6.5–11|Run the real local example. Time the reveal to the cut.|From transcript to brief.|
-|660–899|11–15|Push toward the decision, settle, click Line 03.|Why fifty?|
-|900–1079|15–18|Match the reference to the exact illuminated line.|Nina’s words.|
-|1080–1259|18–21|Find the missing owner. Pause before entering review.|One loose end.|
-|1260–1559|21–26|Enter Leo and a date, save, show the correction.|Give it an owner.|
-|1560–1829|26–30.5|Midnight. Open the real palette, type invites. Follow a hit.|Find the promise.|
-|1830–2099|30.5–35|See the cross-meeting dashboard and its log. Move from the log to the record.|Across meetings.|
-|2100–2339|35–39|Request Markdown, CSV and calendar. Open the local report preview only.|Take the work with you.|
-|2340–2609|39–43.5|Disconnect Chromium. Run the bundled example under Network off.|Browser offline. Sample running.|
-|2610–2849|43.5–47.5|The minute ticks close around a local machine, contract to zero.|100% Local. Zero Cloud.|
-|2850–3119|47.5–52|Settle into the mark and exact command on paper.|Resolve. 1-Command Docker.|
+## Three treatments
 
-For feed and vertical, reframe around a single source and recompose type. Use editable frame cues for speed changes and custom captions. At 9:16 the vertical paper field leaves room for the display text. The silent audio bed is a placeholder.
+Art direction scores, 1–5 each, following [the thesis](../review/design-thesis.md). Comparisons refer to [field notes](../review/inspiration.md).
+
+|Treatment|v1 silhouette|Evidence|Phone|Work shown|Total|
+|---|---:|---:|---:|---:|---:|
+|The margin. A full-size knot crosses the gutter, a wide pencil rule leads the eye from quote to ledger.|5|5|5|5|20|
+|Press run. Flat sheets of type collide, with a single overprint carrying Nina’s line across cuts.|5|3|3|4|15|
+|The docket. A stack of narrow dated records unrolls from top to bottom.|3|4|5|4|16|
+
+Choose the margin. One line of speech can survive the entire change of scale (Granola 9, OP–1 17). A complete poster and one meaningful mark make the distance read (Hatch 29, ledger 30). The other treatments risk confusing the editorial layer with the software. Title boards set in the left two thirds, knot at right. In portrait stack text above the drawing. At the fold, reverse into the actual vermilion cover. The two-column rule returns with the diagram. Dark app paper carries the publication sequence.
+
+## Motion and type
+
+- Warm #f3efe6, #12110f, midnight #14191e, #ff4a1c for ink gestures and #ad2e09 for small accent text on paper. Preserve captured colors. Fixed local grain at 2% on empty paper. No moving texture or colored light.
+- Fraunces optical size 96–120, weight around 540, SOFT around 35 for the headline. Change optical weight only as the sentence resolves. Geist for editorial explanation and Geist Mono for the command and source. At full size aim for 100–160 px headlines and 36–48 px metadata. Protect 80 px horizontal portrait margins. No tracked-out headings. On narrow screens compose the plate afresh.
+- Calm, precise, tactile. 120 BPM from frame 0, 30 frames per beat, 15 per eighth. Eight-beat phrases narrow to single beats at export, then open out. Base unit 6 frames. Land with (.2,.8,.2,1), travel with (.65,0,.35,1). Only the check compresses to 94% and settles (mass 1, stiffness 500, damping 40). Cursor arcs independently. Fix the outer margin, reading baselines and rule while the page moves. Ease in once, settle through a click. One gesture at a time. Match cut on a rule, fold at a change of paper, ink wipe at a change of argument.
+- No voiceover. The pulse quickens through the real model stages. Sound drops away when Chromium disconnects. The same dry pen and stamp identify the start and the end.
+
+## Production roles
+
+Frontend-design and Impeccable govern house style, hierarchy and the three visual critiques. Motion-art-direction ranks the subject above pointer and texture. Animation-principles sets spacing and settlement. Remotion-video and remocn guide full-bleed scale and the six narrative beats. Product-launch-video and launch-video govern the hook, real actions and independent criticism. Demo-video supplies stepped Playwright plates and camera metadata. Beat-sync-editing maps foley to cues.json. Remotion-best-practices routes create, markup, interactivity and Studio for registration, frame math, tracks and inspection. Elements informs the reusable end card. No outside template or library is needed. Captions supplies timed JSON, render the local CLI, multimedia a second metadata check.
+
+The 45-minute premise is fictional. The six lines are a separate reviewed example. A VTT of that dialogue goes through a real job. Identify its output before explicitly returning to the reviewed meeting. Nina never named Leo or gave him a date. Both are reviewer choices. Complete the form action, leave Sam’s dated invitations open for the calendar.
