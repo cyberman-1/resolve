@@ -4,7 +4,7 @@
 2. **Design system and UI — complete**
 3. **Revised art direction and motion — complete**
 4. **Proof and Phase 4b audit — complete**
-5. Launch film — in production
+5. **Launch film — complete**
 
 ## Phase 1 · 2026-12-15
 
@@ -93,3 +93,6 @@ All 100 pairs matched within the section. The 4× traces had zero CLS, no long s
 - Isolated compose build healthy on 8765, disposable database in /tmp in the container, no host volume. Three full takes (1180, 486 and 412 CSS px) at 2.5× or 3×. Each real job returned no main decision and three unsupported items. The camera returns to an explicitly reviewed sample. All three runs verified 20 → 19 open, downloads, HTTP 204 and browser offline. Raw captures stay in out/line03. Next, compose and review.
 - [Preview 1](review/film-pass-1.md) and [Preview 2](review/film-pass-2.md) reviewed. Reshot 110 plates per format so task completion and counter are both visible. Added a frame-count test, shortened the cut to 900 frames and softened the local synth. Next, check the revised preview before full-size delivery.
 - [Preview 3](review/film-pass-3.md) corrected a shared crop mutation and truncated receipt. All nine editorial scores at least 8/10 on the corrected master proxy. Full-size renders and final decoded gates next.
+
+- Delivered the 52-second master, 4:5 and 9:16 versions, 15-second cut, poster and six synthesized stems to ignored `out/`. [Verdict and command output](review/film-verdict.md) and [rebuild instructions](film/README.md). All four encoded movies meet frame, codec, audio and black-frame targets. Intentional reading holds are detailed in the verdict. The tracked camera metadata matched the actual take on regeneration. A clean archive of the film source installed offline and type-checked. Three film tests and 106 Python tests passed. The film Docker project and Studio session were shut down.
+- All five phases complete locally. No push. The owner still needs to settle licensing, a public URL and the final CTA. The Docker pointer is temporary. Revisit the isolated end card when a real package exists. Keep reliability claims out until independent evaluation.
