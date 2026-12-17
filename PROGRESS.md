@@ -90,3 +90,4 @@ All 100 pairs matched within the section. The 4× traces had zero CLS, no long s
 ## Phase 5 · 2026-12-17
 
 - Locked [the brief](film/brief.md) and [shooting board](film/storyboard.md) before implementation. Reviewed sample and real model output get distinct shots. No absolute locality claim or external address. The root README has no literal CTA placeholder. Use its Docker section. Next, isolate Compose and validate the gestures.
+- Isolated compose build healthy on 8765, disposable database in /tmp in the container, no host volume. Three full takes (1180, 486 and 412 CSS px) at 2.5× or 3×. Each real job returned no main decision and three unsupported items. The camera returns to an explicitly reviewed sample. All three runs verified 20 → 19 open, downloads, HTTP 204 and browser offline. Raw captures stay in out/line03. Next, compose and review.

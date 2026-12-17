@@ -1,0 +1,12 @@
+services:
+  resolve:
+    volumes: !reset []
+    env_file: !reset []
+    restart: "no"
+    environment:
+      RESOLVE_DB: /tmp/resolve-v3.db
+      OLLAMA_MODEL: qwen2.5-coder:7b
+      WEBHOOK_URL: http://127.0.0.1:9090/report
+      WEBHOOK_SECRET: ${FILM_KEY:?Use film/stage.sh}
+    labels:
+      resolve.film: "line03"

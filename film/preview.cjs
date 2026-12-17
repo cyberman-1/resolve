@@ -1,15 +1,21 @@
 const { chromium } = require("playwright");
 (async () => {
-  const b = await chromium.launch();
+  const browser = await chromium.launch();
   try {
-    const p = await b.newPage({ viewport: { width: 1250, height: 830 } });
-    const errors = [];
-    p.on("pageerror", (e) => errors.push(e.message));
-    await p.goto("http://localhost:3000/ResolveV2");
-    await p.waitForTimeout(3000);
-    await p.screenshot({ path: "review/film-4/studio.jpg" });
-    console.log("Studio", await p.title(), errors);
+    const page = await browser.newPage({
+      viewport: { width: 1280, height: 800 },
+    });
+    page.on("pageerror", (e) => console.error(e.message));
+    await page.goto("http://localhost:3185/" + process.argv[2]);
+    await page.waitForTimeout(2400);
+    console.log(
+      await page.title(),
+      (await page.locator("body").innerText()).slice(0, 220),
+    );
+    await page.screenshot({
+      path: "review/logs/film/studio-" + process.argv[2] + ".jpg",
+    });
   } finally {
-    await b.close();
+    await browser.close();
   }
 })();
