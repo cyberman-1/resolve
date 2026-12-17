@@ -1,4 +1,5 @@
 """Accept only authenticated, fresh reports from the seeded meeting on loopback."""
+
 import json
 import os
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -15,9 +16,14 @@ class Handler(BaseHTTPRequestHandler):
             os.environ["WEBHOOK_SECRET"], self.headers, payload
         )
         report = json.loads(payload) if valid else {}
-        ok = (report.get("title") == "Launch review" and "transcript" not in report
-              and any(item["assignee"] == "Leo" and item["status"] == "completed"
-                      for item in report.get("action_items", [])))
+        ok = (
+            report.get("title") == "Launch review"
+            and "transcript" not in report
+            and any(
+                item["assignee"] == "Leo" and item["status"] == "completed"
+                for item in report.get("action_items", [])
+            )
+        )
         self.send_response(204 if ok else 403)
         self.end_headers()
 

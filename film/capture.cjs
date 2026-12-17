@@ -210,14 +210,21 @@ async function shoot(browser, format) {
     await click(task + " .check");
     await wait(task + ".done");
     assert.equal(await count(), before - 1);
+    await center(task);
+    await shot("checked", { task, check: task + " .check" });
     await page.evaluate(() => scrollTo(0, 0));
     await shot("done", { stats: ".stats", open });
     console.log(format, "open", before, await count());
     await click("#theme");
     await go(meeting, "#export");
+    await shot("ink", { decision: "#d0" });
     await page.keyboard.press("Meta+k");
     await wait("#matches a");
-    const panel = { panel: "dialog", input: "dialog input" };
+    const panel = {
+      panel: "dialog",
+      input: "dialog input",
+      first: "#matches > :first-child",
+    };
     await shot("palette", panel);
     for (const q of ["5", "50"]) {
       const requested = page.waitForResponse((r) =>
@@ -241,6 +248,7 @@ async function shoot(browser, format) {
       csv: "[href$='=csv']",
       ics: "[href$='=ics']",
     };
+    await page.mouse.move(0, 0);
     await shot("exports", rail);
     for (const ext of ["md", "csv", "ics"]) {
       const [d] = await Promise.all([
@@ -323,13 +331,7 @@ async function shoot(browser, format) {
       ? process.argv.slice(2)
       : Object.keys(formats))
       await shoot(browser, key);
-    const take = {
-      health: fs.readFileSync(logs + "health.txt", "utf8").trim(),
-    };
-    assert.equal(take.health, "healthy");
-    for (const k of Object.keys(formats))
-      take[k] = JSON.parse(fs.readFileSync(logs + k + ".json", "utf8"));
-    fs.writeFileSync("film/src/take.json", JSON.stringify(take, null, 2));
+    require("./manifest.cjs");
   } finally {
     await browser.close();
   }

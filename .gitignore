@@ -38,7 +38,9 @@ film/.remotion/
 
 /film/node_modules
 
-/film/src/take.json
+# Local Impeccable installation and its Codex hook
+/.agents/skills/impeccable/
+/.codex/hooks.json
 
 # Local scroll review sheets
 /review/howitworks-*.png
