@@ -1,0 +1,16 @@
+/*
+!/index.html
+!/robots.txt
+!/vercel.json
+!/js/
+/js/*
+!/js/theme.js
+!/assets/
+/assets/resolve.svg
+/assets/css/sections.css
+/assets/img/grain.png
+/assets/js/*
+!/assets/js/main.js
+!/assets/js/icons.js
+!/assets/js/ledger.js
+!/assets/js/motion.js
