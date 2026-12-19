@@ -1,4 +1,4 @@
-"""Score frozen, independent development or held-out runs."""
+"""Compare recorded suggestions with the labeled meetings."""
 
 import json
 import re
@@ -98,15 +98,16 @@ def metrics(c):
 
 
 def score(label):
-    repeats = 1 if label in {"dev-4b", "held-4b"} else 3
-    truth = json.loads(
-        Path(
-            "eval/" + ("held" if label in {"held", "held-4b"} else "dev") + ".json"
-        ).read_text()
+    recorded = {"dev": "dev", "held-sample": "held"}
+    split = recorded.get(label, "held" if label in {"held", "held-4b"} else "dev")
+    repeats = 1 if label in recorded or label in {"dev-4b", "held-4b"} else 3
+    truth = json.loads(Path(f"eval/{split}.json").read_text())
+    output = (
+        Path(f"eval/results/{split}.jsonl")
+        if label in recorded
+        else Path(f"review/logs/{label}.jsonl")
     )
-    rows = list(
-        map(json.loads, Path(f"review/logs/{label}.jsonl").read_text().splitlines())
-    )
+    rows = list(map(json.loads, output.read_text().splitlines()))
     assert [(r["run"], r["case"]) for r in rows] == [
         (n, i) for n in range(repeats) for i in range(len(truth))
     ]

@@ -63,8 +63,8 @@ test("different real capture formats, continuous slider, checked row and report"
 test("rendered command matches project setup", () => {
   const readme = fs.readFileSync("README.md", "utf8");
   const [command] = readme.match(/^docker compose up .*$/m);
-  const [, pointer] = readme.match(/Temporary launch film CTA: (.*?) -->/);
+  const [, heading] = readme.match(/^### (Docker and local Ollama)$/m);
   const art = fs.readFileSync("film/src/Print.tsx", "utf8");
   assert(art.includes(command));
-  assert(art.includes(pointer));
+  assert(art.includes("README.md · " + heading));
 });

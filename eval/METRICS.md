@@ -1,21 +1,29 @@
-# Evaluation protocol
+# Checking decisions and actions
 
-Run from the repository root with Ollama and an active Python environment. Create review/logs. Run `python -m eval.run before qwen2.5-coder:7b` with original service code at b3459bd, then use labels after and held on the fixed code. The harness sets temperature to zero even for the original. Files are exclusive-create. Use `python -m eval.score LABEL`. The six held cases were authored by the same evaluator and sealed in 0082bfa. They measure generalization on short synthetic examples, with no population or blindness guarantee. Do not tune after inspecting their output.
+These short synthetic meetings test specific cases, including corrections, missed owners and relative dates. One person wrote both sets. The development cases informed the checks. The second set was seen during earlier work, so it cannot measure performance on unseen meetings. Each saved result comes from one pass with `qwen2.5-coder:7b`.
 
-Rows contain meeting name, ISO date, utterances, final decisions and tasks. Each expected item lists wording and one-based source. Tasks add owner (empty means unassigned) and due date (null means none). Next weekday means the next occurrence strictly after today. Bare weekdays include today. Use the meeting's calendar day without time conversion.
+| Reference and recorded output | Meetings | Decisions matched / expected | Actions matched / expected | Unsupported suggestions |
+| --- | ---: | ---: | ---: | ---: |
+| [Development](dev.json) · [output](results/dev.jsonl) | 14 | 9/9 | 13/13 | 11 |
+| [Second set](held.json) · [output](results/held.jsonl) | 6 | 2/4 | 3/6 | 9 |
 
-Match within meeting, type and run. Casefold, take unique Unicode word tokens, drop a/an/the/to/we/agreed/decided/by/on/will/i. Score twice intersection size divided by total set sizes. A mismatch on presence of no/not/never scores zero. Greedily pair scores of at least 0.60 descending, breaking ties by output then reference order. Each item pairs once. This lexical proxy can miss good translations and paraphrases, or credit a change in meaning. It cannot establish factual correctness, contradictions or summary quality.
+The development pass matched all expected titles but assigned one action to the wrong person. The second pass returned four actions. One had no match and no flag. Neither set measures summary quality.
 
-* Decision precision and recall divide paired choices by emitted and expected choices respectively. Only final choices are labeled. Hallucination proxy is the unmatched share of all emitted tasks and choices. This includes duplicates and lexical misses.
-* Owner and date accuracy use matched tasks, comparing exact trimmed casefolded names and ISO date or null. Evidence accuracy requires matching the expected item and exact line over all emissions. Missing outputs depress recall. Failures count as empty runs and are counted separately.
-* Wrong means unmatched, wrong evidence, or wrong owner or date. The initial UI flags unverified/missing sources or missing action fields. Every new automatic source is unverified. Report wrong items flagged / wrong emissions, and fully correct flagged / flagged. Omitted items cannot be flagged. This measures coverage and noise, not actual human detection.
-* Three sequential runs, pooled micro percentages plus per-run percentages and population variance in squared percentage points. Stability is the fraction of cases with all three successful ordered decision, action and reference structures identical. Zero denominators are NA. No production data or manual output corrections.
+## Reproduce the counts
 
-## Phase 4b protocol
+Run these commands from the repository root with Python. Scoring reads the recorded outputs without starting Ollama.
 
-The commands above describe the historical harness at 71d141e. The seal followed earlier prompt tuning in e4b16b0. Treat both held results as contaminated under the repository-wide timing rule. The original six are already known from Phase 4. Never use them to choose rules.
+```sh
+python -m eval.score dev
+python -m eval.score held-sample
+```
 
-- Development only. Score the previous deployed baseline with `python -m eval.score after`. Compare single-pass and three-pass costs with `python -m eval.consistency`. It replays all three archived zero-temperature development passes through current validation, matching each first-pass item and line against both other passes. The archived durations include the original pipeline. Report replay and scoring time separately. No extrapolation to longer meetings.
-- Run `python -m eval.run dev-4b qwen2.5-coder:7b` then `python -m eval.score dev-4b`. Freeze prompts, validation and metrics before the one permitted `held-4b` invocation. The harness checks the original Git blob and exclusively creates the output file. One pass per split. Score with the same label. No retries, edits or pooled repeats. Keep the ten additional dev-v2 examples separate from both splits.
-- Use the same greedy matching and wrong-item definition. For new results check the quote against the expected line text too. An automatic review flag means a nonempty reasons list or missing line. Unverified alone is not a flag. Precision of flags = wrong flagged / flagged. Error recall = wrong flagged / wrong. Flag rate = flagged / supported items. Report raw counts and the additional share (flagged + unsupported) / (supported + unsupported) to expose the total workload.
-- Score decisions and tasks actually returned to the user. Rejected proposals appear separately under unsupported and are excluded from findings. Explicitly final decisions and dated direct promises recovered from the transcript count as ordinary outputs. Report unmatched / emissions and recall together. An omitted item or a correctly rejected translation cannot be judged by flag precision.
+To collect new results, start local Ollama with the model installed and run `python -m eval.run dev-4b qwen2.5-coder:7b`, then `python -m eval.score dev-4b`. New runs write to `review/logs/` and refuse to overwrite an existing log. The extra cases in [dev-v2.json](dev-v2.json) are separate.
+
+## Scoring
+
+Each reference row contains a title, date, transcript lines, decisions and actions. Source lines start at one. Action labels include owner and date. An empty owner means unassigned and a null date means no deadline.
+
+[The scorer](score.py) pairs items within the same meeting and type by word overlap. It ignores case, repeated words and common function words. It rejects pairs that disagree on the presence of a negation. It takes the highest remaining score of at least 0.60 until no more pairs qualify. Each item pairs once. This can miss paraphrases or credit a change in meaning.
+
+The match counts above compare titles. The scorer checks the source line, quote, owner and date separately. It counts a returned item as wrong if any of those checks fail or its title has no match. Review flags cover explicit reasons and missing lines. A missing item cannot trigger a flag. Unsupported suggestions sit outside the decision and action lists.

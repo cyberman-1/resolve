@@ -22,7 +22,7 @@ def run(label, model):
     service = AgenticAIService()
     service.model = model
     output = Path(f"review/logs/{label}.jsonl")
-    output.parent.mkdir(exist_ok=True)
+    output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("x") as log:
         for i, (name, day, lines, *_) in enumerate(json.loads(path.read_text())):
             started = time.monotonic()
