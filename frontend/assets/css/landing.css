@@ -1,8 +1,6 @@
 .mast,
 .mast nav,
 .actions,
-.setup,
-.command,
 .enter,
 .bar,
 .compare,
@@ -74,7 +72,6 @@ button:not(.command):hover {
 }
 .edition,
 .lead,
-.installation,
 .spread h3 {
   display: flex;
   align-items: center;
@@ -152,7 +149,7 @@ h1 span:first-child {
   font-weight: 500;
 }
 .poster .primary,
-.poster .primary:hover:not(:disabled) {
+.poster .primary:hover {
   background: var(--black);
   color: var(--ivory);
   border-color: var(--black);
@@ -176,7 +173,22 @@ h1 span:first-child {
   flex: none;
 }
 .installation {
-  padding-block: 28px;
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  gap: var(--gap);
+  padding-block: 48px;
+}
+.installation h2 {
+  font-size: clamp(32px, 3.4vw, 52px);
+}
+.installation p {
+  margin-block: 16px 6px;
+  max-width: 42ch;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:has(#setup:target) {
+    scroll-behavior: smooth;
+  }
 }
 .actions a {
   font-weight: 600;
@@ -189,11 +201,9 @@ h1 span:first-child {
   padding-inline: 24px;
   gap: 24px;
 }
-.setup {
-  gap: 16px;
-}
-.setup a,
-.command span,
+.installation a,
+#waitlist a,
+.command,
 .record button,
 #source,
 #save,
@@ -203,21 +213,47 @@ h1 span:first-child {
   text-underline-offset: 4px;
   font-weight: 550;
 }
-.command {
-  gap: 12px;
-  color: var(--muted);
+.setup {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: start;
 }
-.command code {
+.setup [role="tablist"] {
+  display: flex;
+  gap: var(--gap);
+}
+.setup [role="tab"] {
+  font-weight: 550;
+  border-bottom: 3px solid transparent;
+}
+.setup [aria-selected="true"] {
+  color: var(--rust);
+  border-color: currentColor;
+}
+.setup [role="tabpanel"] {
+  grid-area: 2 / 1 / 3 / -1;
+  border-block: var(--rule);
+  padding-block: 14px;
+}
+/* Both panels size the same row so switching tabs keeps the next section still. */
+.setup [aria-hidden="true"] {
+  visibility: hidden;
+}
+.setup code {
+  font-size: clamp(13px, 1.1vw, 16px);
+  line-height: 1.65;
   user-select: all;
 }
-.command span {
-  width: 6ch;
-  color: var(--ink);
+.command {
+  justify-self: end;
+  color: var(--rust);
 }
-.setup a {
+#waitlist {
   color: var(--muted);
+  font-size: var(--row);
+  margin-top: -28px;
+  padding-bottom: 24px;
 }
-
 .gesture {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -626,13 +662,6 @@ dialog::backdrop {
   .mast .logo {
     font-size: 30px;
   }
-  .setup {
-    gap: 8px;
-  }
-  .setup a,
-  .command code {
-    font-size: 12px;
-  }
   #network {
     font-size: 11px;
   }
@@ -724,8 +753,7 @@ dialog::backdrop {
     top: 60cqw;
     right: 6%;
   }
-  .lead,
-  .installation {
+  .lead {
     align-items: stretch;
     flex-direction: column;
     gap: 16px;
@@ -767,18 +795,12 @@ dialog::backdrop {
     min-height: 48px;
     padding-inline: 16px;
   }
-  .setup {
-    justify-content: space-between;
+  .installation {
+    grid-template-columns: 1fr;
+    padding-block: 36px;
   }
-  .command {
-    gap: 5px;
-  }
-  .command code {
-    font-size: 12px;
-  }
-  .setup a,
-  .command span {
-    font-size: 12px;
+  .setup button {
+    font-size: 14px;
   }
   .bar {
     min-height: 0;
@@ -819,6 +841,12 @@ dialog::backdrop {
   }
   footer .logo {
     width: 100%;
+  }
+}
+
+@media (max-width: 359px) {
+  .mast .status {
+    display: none;
   }
 }
 
@@ -1002,6 +1030,40 @@ dialog::backdrop {
   .machine.offline .pen + .pen {
     animation-delay: var(--fast);
   }
+  @keyframes reader {
+    0% {
+      background: var(--rust);
+      color: var(--paper);
+    }
+    30%,
+    100% {
+      background: transparent;
+      color: var(--rust);
+    }
+  }
+  @keyframes analyst {
+    0%,
+    65%,
+    100% {
+      background: transparent;
+      color: var(--rust);
+    }
+    30% {
+      background: var(--rust);
+      color: var(--paper);
+    }
+  }
+  @keyframes tracker {
+    0% {
+      background: transparent;
+      color: var(--rust);
+    }
+    65%,
+    100% {
+      background: var(--rust);
+      color: var(--paper);
+    }
+  }
   @supports (animation-timeline: view()) {
     .machine:not(.offline) .pen {
       animation: write linear both;
@@ -1036,11 +1098,11 @@ dialog::backdrop {
   36% {
     stroke-dashoffset: 856;
   }
-  50%,
-  60% {
+  45%,
+  65% {
     stroke-dashoffset: 552;
   }
-  70%,
+  73%,
   76% {
     stroke-dashoffset: 110;
   }
@@ -1125,18 +1187,67 @@ dialog::backdrop {
     transform: none;
   }
 }
+@keyframes reader {
+  0% {
+    background: var(--rust);
+    color: var(--paper);
+  }
+  30%,
+  100% {
+    background: transparent;
+    color: var(--rust);
+  }
+}
+@keyframes analyst {
+  0%,
+  65%,
+  100% {
+    background: transparent;
+    color: var(--rust);
+  }
+  30% {
+    background: var(--rust);
+    color: var(--paper);
+  }
+}
+@keyframes tracker {
+  0% {
+    background: transparent;
+    color: var(--rust);
+  }
+  65%,
+  100% {
+    background: var(--rust);
+    color: var(--paper);
+  }
+}
 @supports (animation-timeline: view()) and
   (animation-range: contain 0% contain 100%) {
   @media screen and (prefers-reduced-motion: no-preference) and (min-height: 720px) and (min-width: 360px) {
     #how {
       view-timeline: --process block;
       padding: 0;
-      height: 280svh;
+      height: 340svh;
     }
     .story {
       position: sticky;
       top: 0;
       min-height: 100svh;
+    }
+    .story li:nth-child(1) {
+      --stage: reader;
+    }
+    .story li:nth-child(2) {
+      --stage: analyst;
+    }
+    .story li:nth-child(3) {
+      --stage: tracker;
+    }
+    .story h3 span {
+      padding: 4px 6px;
+      animation: var(--stage) auto step-end both;
+      animation-timeline: --process;
+      animation-range: contain 0% contain 100%;
     }
     .process {
       --scrub: 1;
@@ -1186,13 +1297,13 @@ dialog::backdrop {
       --to: 27%;
     }
     .verified {
-      --from: 51%;
-      --to: 57%;
+      --from: 46%;
+      --to: 52%;
     }
     .table-rules {
       --effect: write;
       stroke-dasharray: 1;
-      --from: 61%;
+      --from: 65%;
       --to: 75%;
     }
     .entries {

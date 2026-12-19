@@ -75,9 +75,7 @@
         ><a href="#privacy">Privacy</a><a href="#faq">FAQ</a>
       </nav>
       <button id="theme" aria-label="Toggle appearance"></button>
-      <a class="enter" href="/app"
-        >Open app <span data-icon="forward"></span
-      ></a>
+      <a class="enter" href="#setup">Run locally ↓</a>
     </header>
     <main id="main" class="wrap">
       <section class="hero" id="proof">
@@ -127,10 +125,8 @@
               runs on your machine with local Ollama.
             </p>
             <div class="actions">
-              <a class="primary" href="/app"
-                >Open Resolve <span data-icon="forward"></span
-              ></a>
-              <a href="#demo">Try the demo <span data-icon="down"></span></a>
+              <a class="primary" href="#setup">Run locally ↓</a>
+              <a class="secondary-link" data-repo="">GitHub ↗</a>
             </div>
           </div>
         </div>
@@ -367,20 +363,34 @@
             Disconnect from the network and try the bundled sample.
           </p>
           <a href="#demo">Try the sample <span data-icon="arrow"></span></a>
-          <a href="/app#/settings"
-            >Inspect local settings <span data-icon="forward"></span
-          ></a>
+          <a id="settings-link" href="#setup">Set up Resolve ↓</a>
         </div>
       </section>
-      <section class="installation">
-        <h2>Run Resolve locally</h2>
+      <section class="installation" id="setup" aria-labelledby="setup-title">
+        <div>
+          <h2 id="setup-title">Run Resolve locally</h2>
+          <p>Open Resolve on port 8000. For analysis, run Ollama on the host
+            and install Mistral or choose an installed model in Settings.</p>
+          <a data-repo="#quickstart">Setup guide ↗</a>
+        </div>
         <div class="setup">
-          <button class="command">
-            <code>docker compose up -d --build</code
-            ><span aria-live="polite">Copy</span></button
-          ><a href="/source">Setup guide</a>
+          <div role="tablist" aria-label="Installation method">
+            <button role="tab" id="docker-tab" aria-controls="docker" aria-selected="true">Docker</button>
+            <button role="tab" id="python-tab" aria-controls="python" aria-selected="false" tabindex="-1">Local Python</button>
+          </div>
+          <button class="command" aria-live="polite">Copy</button>
+          <div role="tabpanel" id="docker" aria-labelledby="docker-tab" tabindex="0">
+            <pre><code><span data-clone></span>docker compose up -d --build</code></pre>
+          </div>
+          <div role="tabpanel" id="python" aria-labelledby="python-tab" tabindex="0" aria-hidden="true">
+            <pre><code><span data-clone></span>python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+uvicorn backend.main:app --no-access-log</code></pre>
+          </div>
         </div>
       </section>
+      <p id="waitlist" hidden>Prefer a 1-click Mac/Windows app? <a>Join the waitlist →</a></p>
       <section class="band">
         <h2>Choosing a record</h2>
         <table>
@@ -456,15 +466,14 @@
           <details>
             <summary>What can I take with me?</summary>
             <p>
-              Download Markdown, text, CSV, JSON or a calendar file for dated
-              open actions. You can also print the brief or copy an email recap.
+              Download plain text (TXT), Markdown (MD), CSV, JSON or iCalendar
+              (ICS). Calendar files include open actions with due dates.
             </p>
           </details>
           <details id="license">
             <summary>Is there an open-source license?</summary>
             <p>
-              The repository currently has no project license. The bundled fonts
-              have their own licenses.
+              Resolve uses the MIT license. The bundled fonts have their own licenses.
             </p>
           </details>
           <details>
@@ -490,7 +499,7 @@
               project folder. Then run the Compose command above. The setup
               guide includes first-run steps.
             </p>
-            <a href="/source">Read setup guide</a>
+            <a href="#setup">See setup commands</a>
           </details>
         </div>
       </section>
@@ -503,9 +512,9 @@
           width="28"
           height="28"
         />Resolve</a
-      ><a href="#license">License</a><a href="/changelog">Changelog</a
+      ><a href="#license">License</a><a data-repo="/blob/master/CHANGELOG.md">Changelog</a
       ><button id="keys">Shortcuts <kbd>?</kbd></button
-      ><a href="/app">Open app</a>
+      ><a class="footer-entry" href="#setup">Run locally ↑</a>
     </footer>
     <dialog aria-label="Shortcuts">
       <form method="dialog">

@@ -81,3 +81,7 @@ The mock API makes failed and running analysis, an invalid upload, undo, deliver
 ### Phase 4b analysis
 
 With the same disposable eight-meeting seed on port 8712, run `node tests/e2e/analysis.cjs` under each RESOLVE_BROWSER. It intercepts jobs and the meeting response, checks two viewports, source validity, progress changes across reload, keyboard cancellation and safe rendering. For an actual local run use `RESOLVE_LIVE=1 node tests/e2e/analysis.cjs` with the server configured for an installed model. It creates a disposable sample, stops after the first excerpt, compares the saved report and removes the sample. Avoid other inference during benchmarks.
+
+## Static site
+
+From the project root run `python3 -m http.server 8080 --directory frontend --bind 127.0.0.1`. In a second terminal with NODE_PATH set as above, run `node tests/e2e/landing.cjs http://127.0.0.1:8080`. Chromium maps resolve.test to that same server to exercise public links, keyboard setup, fallback copying and wheel scrolling. Pass a deployed HTTPS origin instead to check the live site. Request counts include the social image and touch icon.

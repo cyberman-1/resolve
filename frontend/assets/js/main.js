@@ -2,11 +2,42 @@ import { switchTheme } from "./motion.js";
 import { icon } from "./icons.js";
 import { checkbox } from "./ledger.js";
 const $ = (s) => document.querySelector(s);
-function bookmark() {
-  if (location.hash.startsWith("#/")) location.replace("/app" + location.hash);
+const REPO_URL = "https://github.com/cyberman-1/resolve";
+const WAITLIST_URL = "";
+const local = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+
+if (local) {
+  for (const [selector, name] of [
+    [".enter", "Open app"],
+    [".actions .primary", "Open Resolve"],
+    [".footer-entry", "Open app"],
+    ["#settings-link", "Inspect local settings"],
+  ]) {
+    const link = $(selector);
+    link.href = selector === "#settings-link" ? "/app#/settings" : "/app";
+    link.innerHTML = name + " " + icon("forward");
+  }
+  $(".secondary-link").href = "#demo";
+  $(".secondary-link").innerHTML = "Try the demo " + icon("down");
+  $(".installation a").href = "/source";
+  $("footer [data-repo]").href = "/changelog";
+  function bookmark() {
+    if (location.hash.startsWith("#/"))
+      location.replace("/app" + location.hash);
+  }
+  bookmark();
+  addEventListener("hashchange", bookmark);
+} else {
+  for (const link of document.querySelectorAll("[data-repo]"))
+    link.href = REPO_URL + link.dataset.repo;
 }
-bookmark();
-addEventListener("hashchange", bookmark);
+if (WAITLIST_URL) {
+  $("#waitlist a").href = WAITLIST_URL;
+  $("#waitlist").hidden = false;
+}
+for (const line of document.querySelectorAll("[data-clone]"))
+  line.textContent = `git clone ${REPO_URL}\ncd resolve\n`;
+
 document
   .querySelectorAll("[data-icon]")
   .forEach((el) => (el.outerHTML = icon(el.dataset.icon)));
@@ -16,20 +47,55 @@ $("#theme").onclick = () => {
     document.documentElement.dataset.theme === "dark" ? "light" : "dark";
   switchTheme(next);
 };
+const tabs = [...document.querySelectorAll('#setup [role="tab"]')];
 const command = $(".command");
 let reset;
-command.onclick = async () => {
-  const text = command.querySelector("code"),
-    label = command.querySelector("span");
-  try {
-    await navigator.clipboard.writeText(text.textContent);
-    label.textContent = "Copied";
-  } catch {
-    getSelection().selectAllChildren(text);
-    label.textContent = "Select";
+function selectTab(selected) {
+  for (const tab of tabs) {
+    const active = selected === tab;
+    tab.setAttribute("aria-selected", active);
+    tab.tabIndex = active ? 0 : -1;
+    document
+      .getElementById(tab.getAttribute("aria-controls"))
+      .setAttribute("aria-hidden", !active);
   }
+  command.textContent = "Copy";
+  selected.focus();
+}
+tabs.forEach((tab, index) => {
+  tab.onclick = () => selectTab(tab);
+  tab.onkeydown = (event) => {
+    const next = {
+      ArrowRight: (index + 1) % tabs.length,
+      ArrowLeft: (index + tabs.length - 1) % tabs.length,
+      Home: 0,
+      End: tabs.length - 1,
+    }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    selectTab(tabs[next]);
+  };
+});
+command.onclick = async () => {
+  const code = $('#setup [role="tabpanel"]:not([aria-hidden="true"]) code');
+  let copied = false;
+  try {
+    await navigator.clipboard.writeText(code.textContent);
+    copied = true;
+  } catch {
+    const selection = getSelection();
+    selection.selectAllChildren(code);
+    try {
+      copied = document.execCommand("copy");
+    } catch {
+      // Leave the commands selected for manual copying.
+    }
+    if (copied) selection.removeAllRanges();
+  }
+  if (code.closest('[aria-hidden="true"]')) return;
+  command.textContent = copied ? "Copied" : "Press ⌘/Ctrl+C";
   clearTimeout(reset);
-  reset = setTimeout(() => (label.textContent = "Copy"), 1800);
+  reset = setTimeout(() => (command.textContent = "Copy"), 2200);
 };
 $("#context").append(
   ...Array.from($("#lines").children)
@@ -61,7 +127,9 @@ function openChecks() {
 }
 window.addEventListener("hashchange", openChecks);
 openChecks();
-$(".sample-note a").onclick = () => { checks.open = true; };
+$(".sample-note a").onclick = () => {
+  checks.open = true;
+};
 const slider = $("#reveal");
 const spread = $(".spread");
 function draw(move = true) {
