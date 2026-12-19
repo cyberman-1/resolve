@@ -2,8 +2,7 @@
   "name": "resolve-film",
   "version": "1.0.0",
   "description": "Resolve launch film, Line 03",
-  "repository": {},
-  "license": "UNLICENSED",
+  "license": "MIT",
   "engines": {
     "node": "^20.19.0 || ^22.13.0 || >=24"
   },

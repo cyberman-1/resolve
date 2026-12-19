@@ -1,6 +1,6 @@
 # Line 03 · Resolve launch film
 
-The [brief](brief.md), [storyboard](storyboard.md), [cue sheet](cues.json) and [captions](src/captions.json) use a single 60 fps grid. The master, feed and vertical edits each run 3,120 frames. The landscape short runs 900. All commands below run from the root of the Resolve checkout on `v3-art-direction`.
+The [cue sheet](cues.json) and [captions](src/captions.json) use a single 60 fps grid. The master, feed and vertical edits each run 3,120 frames. The landscape short runs 900. All commands below run from the root of the Resolve checkout.
 
 ## With this take already on disk
 
@@ -60,7 +60,7 @@ node --test film/test.cjs
 
 Stage combines the base Compose file and `film/compose.yaml` in project `resolve-film5`. It drops the database mount and environment file, checks loopback binding, builds the image, seeds `/tmp/resolve-v3.db` on container tmpfs using `seed_data.py` and starts an internal loopback receiver with an ephemeral key. The down command checks the project label. Run it also after an interrupted shoot. No production archive is needed.
 
-`sh film/prepare.sh` is the full regeneration command against that stage. To rebuild just the manifest from retained local take logs and plates, use `node film/manifest.cjs`. The manifest check stops if the new first unsupported item diverges from the filmed decision. Review any new take against [the claims audit](../review/claims-audit.md) before publishing. Fresh model output, timestamps, IDs and dates may change. Picture and sound use fixed frame inputs and seeded generators once the take is locked.
+`sh film/prepare.sh` is the full regeneration command against that stage. To rebuild just the manifest from retained local take logs and plates, use `node film/manifest.cjs`. The manifest check stops if the new first unsupported item diverges from the filmed decision. Check the new footage against the actual meeting and its source lines before publishing. Fresh model output, timestamps, IDs and dates may change. Picture and sound use fixed frame inputs and seeded generators once the take is locked.
 
 Each format gets a separate Chromium capture with reduced motion. The viewports are 1180 × 1120 at 2.5×, 486 × 1080 at 3× and 412 × 1120 at 3×. Static states reuse their own still. Playwright advances the live comparison slider one measured position per 60 Hz source frame, including both endpoints. The camera, cursor, keycaps, ripples and graphics render on that same grid. The stage montage cuts out inference waits. It uses the actual states of three separate jobs. The real model rejection and the reviewed sample are separate records. The reviewer edit is scripted through the real form. The dashboard count and row are two views of the same before and after states. The receiver verifies a fresh HMAC and completed assignment before returning 204. The offline test affects only Chromium after the sample has loaded.
 
@@ -86,4 +86,4 @@ RESOLVE_DB=/tmp/resolve-v3.db .venv/bin/pytest -q
 .venv/bin/python scripts/check-tracked.py
 ```
 
-The decoded checks write contacts, midpoint sheets, frame hashes, repeated-frame ranges and FFmpeg logs under `review/logs/film/<movie name>/`. Read timing errors separately from intentional holds. See the [verdict](../review/film-verdict.md) for the release evidence.
+The decoded checks write contacts, midpoint sheets, frame hashes, repeated-frame ranges and FFmpeg logs under `review/logs/film/<movie name>/`. Read timing errors separately from intentional holds.

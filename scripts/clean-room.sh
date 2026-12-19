@@ -3,7 +3,7 @@
 set -euo pipefail
 tmp=$(mktemp -d)
 echo "Test root $tmp"
-git clone --no-local -b v3-art-direction . "$tmp"
+git clone --no-local . "$tmp"
 cd "$tmp"
 unset RESOLVE_DB WEBHOOK_URL WEBHOOK_SECRET OLLAMA_BASE_URL
 export OLLAMA_MODEL="${1:-qwen2.5-coder:7b}"

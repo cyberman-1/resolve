@@ -72,4 +72,5 @@ for theme, selector in [("Paper", ":root"), ("Midnight", '[data-theme="dark"]')]
     for f, b in [("paper", "ink"), ("black", "signal"), ("black", "hot-hover")]:
         report.append(f"| {label(f)} | {label(b)} | {cell(f, b)} |")
 
+Path("review").mkdir(exist_ok=True)
 Path("review/contrast.md").write_text("\n".join(report) + "\n")

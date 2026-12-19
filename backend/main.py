@@ -137,7 +137,10 @@ def health_check():
 def design_script():
     if os.getenv("RESOLVE_DEV") != "1":
         raise HTTPException(404)
-    return FileResponse(config.BASE_DIR / "dev/design.js", media_type="text/javascript")
+    path = config.BASE_DIR / "tests/e2e/fixtures/design.js"
+    if not path.is_file():
+        raise HTTPException(404)
+    return FileResponse(path, media_type="text/javascript")
 
 
 @app.api_route("/design", methods=["GET", "HEAD"], include_in_schema=False)
@@ -155,7 +158,9 @@ def page(request: Request):
     if request.url.path == "/design":
         if os.getenv("RESOLVE_DEV") != "1":
             raise HTTPException(404)
-        path = config.BASE_DIR / "dev/design.html"
+        path = config.BASE_DIR / "tests/e2e/fixtures/design.html"
+        if not path.is_file():
+            raise HTTPException(404)
     html = path.read_text(encoding="utf8")
 
     def style(match):

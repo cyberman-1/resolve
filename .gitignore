@@ -6,20 +6,40 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 .ruff_cache/
+.coverage
+htmlcov/
 
-# Local settings and data
+# Local settings and meeting data
 .env
+.env.*
 !.env.example
 /database/*
 !/database/.gitkeep
-/uploads/*
-!/uploads/.gitkeep
+/uploads/
+*.sqlite*
+*.db
+*.db-*
 
-# Browser verification
-node_modules/
+# Local tools, review notes and generated output
+node_modules
+.vercel/
 verification/
 test-results/
 playwright-report/
+/review/
+/out/
+/dev/
+/AGENTS.md
+/PROGRESS.md
+/.agents/
+/.codex/
+/.impeccable/
+film/public/
+film/.remotion/
+/film/brief.md
+/film/storyboard.md
+*.mp4
+*.log
 tmp/**/*.png
 temp/**/*.png
 
@@ -29,18 +49,11 @@ temp/**/*.png
 .DS_Store
 Thumbs.db
 
-# Keep review prose and production source, never browser or render outputs.
-/out/
-/review/*/
-film/public/
-film/.remotion/
-*.mp4
-
-/film/node_modules
-
-# Local Impeccable installation and its Codex hook
-/.agents/skills/impeccable/
-/.codex/hooks.json
-
-# Local scroll review sheets
-/review/howitworks-*.png
+# Retired landing page files kept in existing worktrees
+/frontend/sitemap.xml
+/frontend/assets/resolve.svg
+/frontend/assets/css/sections.css
+/frontend/assets/js/canvas-backdrop.js
+/frontend/assets/js/hero-demo.js
+/frontend/assets/js/scroll-stage.js
+/frontend/assets/js/usecases.js
