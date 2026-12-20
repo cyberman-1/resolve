@@ -40,8 +40,20 @@ film/.remotion/
 /film/storyboard.md
 *.mp4
 *.log
+
+# Local screenshots and browser captures. Keep published images in docs/ and frontend/.
 tmp/**/*.png
 temp/**/*.png
+tmp/**/*.jpg
+temp/**/*.jpg
+tmp/**/*.jpeg
+temp/**/*.jpeg
+tmp/**/*.webp
+temp/**/*.webp
+/screenshots/
+/captures/
+/[Ss]creenshot*.png
+/Screen Shot*.png
 
 # Editors and OS
 .vscode/
