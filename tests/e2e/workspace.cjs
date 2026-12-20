@@ -415,7 +415,7 @@ async function verify(browser, mobile) {
   try {
     const home = await page.goto(origin);
     assert.equal(home.status(), 200);
-    await wait("#proof .quote");
+    await wait(".hero .entry-link");
     await fonts();
     responses.clear();
     await click('.mast a[href="/app"]');
@@ -616,9 +616,9 @@ async function verify(browser, mobile) {
       const live = engine !== "webkit" && await ledger.screenshot();
       await click(".brand");
       await page.waitForURL(origin + "/");
-      await wait("#run");
+      await wait("#after");
       assert.equal(await page.getAttribute("html", "data-theme"), theme);
-      await click("#run");
+      await click("#after");
       await wait("#stage:text('Sample complete')");
       await page.waitForTimeout(720);
       const demo = engine !== "webkit" && await page.locator(".spread").screenshot();

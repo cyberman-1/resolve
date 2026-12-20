@@ -2,35 +2,31 @@
   box-sizing: border-box;
   min-width: 0;
 }
-[hidden] {
-  display: none !important;
-}
 html {
-  scroll-padding-block: 24px;
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
 }
 body {
   margin: 0;
-  font: var(--body)/1.5 var(--ui);
+  font: clamp(17px, 1.25vw, 19px)/1.58 var(--ui);
   color: var(--ink);
   background: var(--paper);
-  font-variant-numeric: tabular-nums;
-  font-kerning: normal;
-  letter-spacing: -0.014em;
-  isolation: isolate;
+  font-feature-settings: "liga", "kern", "tnum";
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.018em;
 }
-body:before {
-  content: "";
+body:after {
   position: fixed;
   inset: 0;
-  z-index: -1;
-  background: url(../img/paper.svg);
-  opacity: 0.02;
+  content: "";
   pointer-events: none;
+  background: url(../img/grain.png);
+  opacity: 0.033;
+  z-index: 10;
 }
-::selection,
-mark {
-  color: var(--ink);
+::selection {
   background: var(--highlight);
+  color: var(--ink);
 }
 h1,
 h2,
@@ -49,63 +45,74 @@ h3,
 h4,
 .logo,
 .display {
-  font: 520 var(--section)/1.14 var(--display);
+  font: 480 clamp(40px, 6vw, 96px)/0.98 var(--display);
   font-variation-settings:
-    "opsz" 28,
-    "SOFT" 35,
-    "WONK" 0;
-  letter-spacing: -0.035em;
+    "opsz" 110,
+    "SOFT" 38,
+    "WONK" 1;
+  letter-spacing: -0.024em;
   text-wrap: balance;
 }
 h3 {
-  font-size: var(--lead);
+  font-size: clamp(28px, 3.1vw, 56px);
+}
+h4 {
+  font-size: 25px;
+  letter-spacing: -0.035em;
 }
 p {
-  max-width: 68ch;
+  max-width: 60ch;
   text-wrap: pretty;
+}
+h2 + p,
+h3 + p {
+  margin-top: var(--s3);
 }
 button,
 a,
 input,
-select,
-textarea {
-  font: inherit;
+select {
   color: inherit;
+  font: inherit;
   letter-spacing: inherit;
   touch-action: manipulation;
 }
 a,
 button,
 select {
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
   cursor: pointer;
-}
-button,
-select {
-  border: 0;
-  padding: 0;
-  background: none;
 }
 a {
   text-decoration: none;
 }
 button,
-.primary,
-.secondary {
+select {
+  border: 0;
+  background: none;
+  padding: 0;
+}
+button:active,
+.btn:active {
+  scale: 0.97;
+  box-shadow: none;
+}
+button,
+.btn {
   transition:
-    background-color var(--tap) var(--out),
-    color var(--tap) var(--out);
+    scale var(--tap),
+    box-shadow var(--tap),
+    background var(--fast);
 }
 :focus:not(:focus-visible) {
   outline: none;
 }
 :focus-visible,
 .check:has(:focus-visible) {
-  outline: 3px solid var(--rust);
+  outline: 3px solid var(--signal);
   outline-offset: 3px;
-  transition: none;
 }
 .sr,
 .skip:not(:focus-visible) {
@@ -118,34 +125,173 @@ button,
 }
 .skip:focus-visible {
   position: fixed;
-  inset: 10px auto auto 10px;
+  top: 10px;
+  left: 10px;
   z-index: 50;
   background: var(--sheet);
   padding: 12px;
 }
 .wrap {
-  width: min(calc(100% - 2 * var(--gutter)), var(--measure));
+  width: min(89%, 1680px);
   margin-inline: auto;
 }
+.dark {
+  color: var(--paper);
+  background: var(--ink);
+  --line: #f3efe64d;
+  --muted: #c1bdb3;
+}
+.band {
+  padding-block: var(--band);
+}
 .mono,
-code,
 pre,
-kbd {
-  font: 500 var(--label)/1.4 var(--mono);
-  letter-spacing: 0;
+code,
+.rail button {
+  font: 500 var(--label)/1.5 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   font-variant-numeric: tabular-nums;
 }
 pre,
 code {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 13px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.btn {
+  padding: 0 22px;
+  justify-content: center;
+  gap: 22px;
+  min-height: 54px;
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+  border: 1px solid var(--ink);
+}
+.hot {
+  background: var(--signal);
+  color: var(--ink);
+  box-shadow: 3px 3px var(--ink);
+}
+.ink {
+  background: var(--ink);
+  color: var(--paper);
+}
+.arrow {
+  font-size: 1.35em;
+  font-weight: 400;
+  transition: transform var(--fast) var(--out);
+}
+.btn:hover .arrow {
+  transform: translate(3px, -2px);
+}
+.links a,
+.watch,
+footer a:not(.logo) {
+  background: linear-gradient(var(--signal), var(--signal)) left 84%/0 2px
+    no-repeat;
+  transition: background-size var(--fast) var(--out);
+}
+.links a:hover,
+.watch:hover,
+footer a:hover {
+  background-size: 100% 2px;
+}
+[data-reveal].waiting {
+  opacity: 0;
+  transform: translateY(22px);
+}
+[data-reveal] {
+  transition:
+    transform var(--slow) var(--out),
+    opacity var(--slow);
+  transition-delay: calc(var(--i, 0) * 75ms);
+}
+#cursor {
+  display: none;
+}
+@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .pointer,
+  .pointer :is(a, button) {
+    cursor: none;
+  }
+  .pointer #cursor {
+    display: grid;
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    place-items: center;
+    z-index: 60;
+    translate: -50% -50%;
+    font: 600 11px var(--mono);
+  }
+  #cursor:before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: 56px;
+    height: 56px;
+    border: 1px solid var(--ink);
+    background: var(--paper);
+    border-radius: 50%;
+    transition: transform var(--fast) var(--out);
+  }
+  #cursor:empty:before {
+    transform: scale(0.16);
+    background: var(--ink);
+    border: 3px solid var(--paper);
+  }
+}
+@media (max-width: 767px) {
+  .wrap {
+    width: 90%;
+  }
+  .mono {
+    font-size: 11px;
+  }
+  .btn {
+    font-size: 14px;
+    gap: 12px;
+    padding-inline: 15px;
+    min-height: 48px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   *,
-  *::before,
-  *::after {
+  *:before,
+  *:after {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
   }
+  [data-reveal].waiting {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+[hidden] {
+  display: none !important;
+}
+.icon {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+  vertical-align: middle;
+}
+[data-theme="dark"] #theme svg:first-child,
+[data-theme="light"] #theme svg:last-child {
+  display: none;
 }

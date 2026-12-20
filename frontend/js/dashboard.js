@@ -228,8 +228,8 @@ export function dashboard(main, items) {
     ${entries.slice(0, 2).join("")}<div id="older" hidden>${entries.slice(2).join("")}</div>
     </section>`
     : "";
-  main.innerHTML = `<header class="home"><div><time class="mono" datetime="${today()}">${day(today())}</time><h1>Daily ledger</h1></div><div class="stats"></div></header>
- <div class="quick"><label>${icon("wave")}<input id="quick-file" type="file" accept=".vtt,.srt,.txt,.md,.docx" aria-label="Choose transcript"><span>Drop a transcript here <small>TXT MD DOCX VTT SRT · 2 MB max</small></span></label><button id="paste" aria-label="Paste text">${icon("paste")}Paste text</button>${newButton}</div>
+  main.innerHTML = `<header class="bar home"><div><h1>Dashboard</h1><div class="stats"></div></div>${newButton}</header>
+ <div class="quick"><label>${icon("wave")}<input id="quick-file" type="file" accept=".vtt,.srt,.txt,.md,.docx" aria-label="Choose transcript"><span>Drop a transcript here <small>TXT MD DOCX VTT SRT · 2 MB max</small></span></label><button id="paste" aria-label="Paste text">${icon("paste")}Paste text</button></div>
  ${meetings.length ? `<div class="columns ledger"><section id="tasks"></section><div class="stack">${feed("Ready to analyze", pending.slice(0, 4), true)}${log}${feed("Recent meetings", recent, false)}</div></div>` : '<section class="empty"><h2>Start with your first transcript</h2><p>Drop a file above or paste meeting notes to get started.</p><button id="example" class="primary">Open sample meeting</button><a href="#/upload/sample" class="secondary">Try a sample transcript</a></section>'}`;
   quickUpload();
   const expand = $(".timeline button");

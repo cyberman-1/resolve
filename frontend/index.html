@@ -53,203 +53,214 @@
     <link rel="stylesheet" href="/assets/css/base.css" />
     <link rel="stylesheet" href="/assets/css/components.css" />
     <link rel="stylesheet" href="/assets/css/landing.css" />
-    <link rel="modulepreload" href="/assets/js/motion.js" />
-    <link rel="modulepreload" href="/assets/js/icons.js" />
-    <link rel="modulepreload" href="/assets/js/ledger.js" />
+    <link rel="stylesheet" href="/assets/css/sections.css" />
+    <link rel="stylesheet" href="/assets/css/port.css" />
     <script type="module" src="/assets/js/main.js"></script>
   </head>
-  <body>
+  <body id="top">
     <a class="skip" href="#main">Skip to content</a>
-    <header class="wrap mast">
-      <a class="logo" href="/" aria-label="Resolve home"
-        ><img
-          src="/assets/img/mark.svg"
-          alt=""
-          width="32"
-          height="32"
-        />Resolve</a
-      >
-      <span class="status mono">Local AI</span>
-      <nav aria-label="Page">
-        <a href="#demo">Demo</a><a href="#how">How it works</a
-        ><a href="#privacy">Privacy</a><a href="#faq">FAQ</a>
+    <header>
+      <nav class="wrap" aria-label="Primary">
+        <a class="logo" href="#top"
+          ><img
+            src="/assets/img/mark.svg"
+            alt=""
+            width="30"
+            height="30"
+          />Resolve</a
+        >
+        <div class="links">
+          <a href="#demo">Demo</a><a href="#pipeline">How it works</a
+          ><a href="#uses">Use cases</a><a href="#privacy">Privacy</a
+          ><a href="#setup">Setup</a><a href="#faq">FAQ</a>
+        </div>
+        <span class="status mono">Local AI</span>
+        <button
+          id="theme"
+          aria-label="Toggle appearance"
+          title="Toggle appearance"
+        ></button>
+        <a class="btn ink enter" href="#setup"
+          >Run locally <span class="arrow" aria-hidden="true">↓</span></a
+        >
       </nav>
-      <button id="theme" aria-label="Toggle appearance"></button>
-      <a class="enter" href="#setup">Run locally ↓</a>
     </header>
-    <main id="main" class="wrap">
-      <section class="hero" id="proof">
-        <div class="poster">
-          <div class="edition mono">
-            <span>Private meeting records</span>
-            <span>Launch review · small sample (n=1)</span>
-          </div>
-          <div class="lockup">
-            <h1>
-              <span>Meetings <b>end.</b></span>
-              <span>Decisions <b>stay.</b></span>
-            </h1>
-            <svg class="thread" viewBox="0 0 250 260" aria-hidden="true">
-              <use href="/assets/img/proof.svg#thread" />
-            </svg>
-            <svg
-              class="stroke"
-              viewBox="0 0 800 100"
-              preserveAspectRatio="none"
-              aria-hidden="true"
+    <main id="main">
+      <div class="mast">
+        <canvas aria-hidden="true"></canvas>
+        <section class="hero wrap">
+          <h1 aria-label="Meetings end. Decisions stay.">
+            <span class="mask" aria-hidden="true"
+              ><span>Meetings end.</span></span
+            ><span class="mask" aria-hidden="true"
+              ><span
+                ><em
+                  >Decisions<svg
+                    viewBox="0 0 440 40"
+                    preserveAspectRatio="none"
+                  >
+                    <path
+                      pathLength="1"
+                      d="M4 29 Q150 6 429 13 Q231 17 35 32 Q240 14 438 19"
+                    /></svg
+                ></em>
+                stay.</span
+              ></span
             >
-              <path
-                class="pen turn"
-                pathLength="1"
-                d="M0 0C90 0 32 12 168 12H630Q797 12 768 46Q748 67 527 76T371 100"
-              />
-              <path
-                class="pen long"
-                pathLength="1"
-                d="M0 1C50 1 15 33 106 34 S450 31 655 34Q781 36 741 81T703 99"
-              />
-            </svg>
-            <svg class="proof-mark" viewBox="0 0 36 36" aria-hidden="true">
-              <path
-                pathLength="1"
-                d="M3 17 Q9 23 14 28 Q24 17 33 6"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="4"
-              />
-            </svg>
-          </div>
-          <div class="lead">
-            <p>
-              Review suggested decisions, owners and deadlines. Resolve
-              runs on your machine with local Ollama.
-            </p>
-            <div class="actions">
-              <a class="primary" href="#setup">Run locally ↓</a>
-              <a class="secondary-link" data-repo="">GitHub ↗</a>
-            </div>
-          </div>
-        </div>
-        <div class="gesture">
-          <div class="quote">
-            <div class="mono">03 &nbsp; / &nbsp; Nina</div>
-            <q>Let’s cap the beta at 50 readers.</q>
-          </div>
-          <span data-icon="forward"></span>
-          <div class="ruling">
-            <div class="mono">
-              <span class="imprint"
-                ><svg class="stamp" aria-hidden="true">
-                  <use href="/assets/img/proof.svg#entry" />
-                </svg>
-                Decided</span
-              >
-              <button id="source" aria-pressed="false" aria-controls="context">
-                Show line 03
-              </button>
-            </div>
-            <p class="display">
-              <button id="phrase" aria-controls="context" aria-expanded="false">
-                Limit the beta to 50 readers.
-              </button>
-            </p>
-          </div>
-        </div>
-        <div id="context" hidden></div>
-      </section>
-      <section id="how" class="band" aria-labelledby="how-title">
-        <div class="story">
-          <h2 id="how-title">How it works</h2>
-          <ol>
-            <li>
-              <h3><span class="mono">01</span> Reader</h3>
-              <p>
-                Paste a transcript. Resolve numbers the lines and shows
-                speaker labels when present.
-              </p>
-            </li>
-            <li>
-              <h3><span class="mono">02</span> Analyst</h3>
-              <p>
-                Check suggested decisions against the transcript. You
-                verify the source.
-              </p>
-            </li>
-            <li>
-              <h3><span class="mono">03</span> Tracker</h3>
-              <p>
-                Review owners and deadlines. Tick off each action as your team
-                finishes it.
-              </p>
-            </li>
-          </ol>
-          <div class="process" aria-hidden="true">
-            <svg viewBox="0 0 460 510">
-              <defs>
-                <path
-                  id="transcript-rules"
-                  d="M78 32H366 M78 56H320 M78 80H366 M78 104H298 M78 128H350"
+          </h1>
+          <p>
+            Turn transcripts into decisions, assigned tasks and deadlines with
+            local AI. Your meetings stay on your machine.
+          </p>
+          <div class="actions">
+            <a class="btn hot entry-link" href="#setup"
+              >Run locally <span class="arrow" aria-hidden="true">↓</span></a
+            >
+            <a
+              class="watch secondary-link"
+              data-repo=""
+              href="https://github.com/cyberman-1/resolve"
+              >GitHub ↗</a
+            >
+            <a id="watch" class="watch" href="#demo" data-cursor="Run"
+              ><svg aria-hidden="true" viewBox="0 0 24 24">
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="11"
+                  fill="none"
+                  stroke="currentColor"
                 />
-                <g id="ledger-rules">
-                  <path pathLength="1" d="M60 348H424" />
-                  <path pathLength="1" d="M60 400H424" />
-                  <path pathLength="1" d="M60 452H424" />
-                  <path pathLength="1" d="M116 348V452" />
-                  <path pathLength="1" d="M335 348V452" />
-                </g>
-                <path id="process-check" d="m0 0 10 10 20-23" />
-              </defs>
-              <g class="guides">
-                <use href="#transcript-rules" />
-                <use href="#ledger-rules" />
-              </g>
-              <text class="locator" x="78" y="184">03 / Nina</text>
-              <text class="excerpt finding" x="78" y="231">“50 readers”</text>
-              <path
-                class="thread-line"
-                pathLength="1071"
-                d="M78 80 C12 80 12 248 78 248 H382 C453 248 450 316 382 316 H78 C25 316 25 374 78 374"
-              />
-              <use class="table-rules" href="#ledger-rules" />
-              <g class="entries">
-                <text x="132" y="382">Send invites</text>
-                <text x="349" y="382">Sam</text>
-                <text x="132" y="434">Check form</text>
-                <text x="349" y="434">—</text>
-              </g>
-            </svg>
-            <svg class="knot" viewBox="0 0 460 510">
-              <use
-                href="/assets/img/proof.svg#thread"
-                x="55"
-                y="5"
-                width="144"
-                height="144"
-              />
-            </svg>
-            <svg class="speech" viewBox="0 0 460 510">
-              <use href="#transcript-rules" />
-            </svg>
-            <svg class="seal read" viewBox="0 0 460 510">
-              <use href="#process-check" x="382" y="80" />
-            </svg>
-            <svg class="seal verified" viewBox="0 0 460 510">
-              <use href="#process-check" x="366" y="227" />
-            </svg>
-            <svg class="seal invite" viewBox="0 0 460 510">
-              <use href="#process-check" x="78" y="374" />
-            </svg>
-            <svg class="seal form" viewBox="0 0 460 510">
-              <use href="#process-check" x="78" y="426" />
-            </svg>
-            <svg class="totals" viewBox="0 0 460 510">
-              <text x="59" y="495">1 decision</text>
-              <text x="255" y="495">2 actions</text>
-            </svg>
+                <path d="M10 7L17 12L10 17Z" fill="currentColor" /></svg
+              >Watch it resolve</a
+            >
+          </div>
+          <div class="caption mono" aria-hidden="true">
+            Fig. 01 &nbsp; / &nbsp; From talk to tasks
+          </div>
+        </section>
+      </div>
+      <section id="demo" class="wrap">
+        <div class="demo-top">
+          <h2 class="mono"><i></i>Interactive demo</h2>
+          <label class="choice"
+            ><span class="sr">Sample meeting</span
+            ><select id="sample">
+              <option>Product sync</option>
+              <option>Board review</option>
+              <option>Client kickoff</option>
+            </select></label
+          >
+          <ol id="steps" class="mono">
+            <li>Reader</li>
+            <li>Analyst</li>
+            <li>Tracker</li>
+          </ol>
+          <button class="btn hot" id="run" data-cursor="Run">
+            Resolve this <span class="arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+        <div class="sheets">
+          <section class="paper source">
+            <h3 class="mono">Raw transcript <span id="format"></span></h3>
+            <div
+              tabindex="0"
+              role="region"
+              aria-label="Sample transcript"
+              id="lines"
+            ></div>
+          </section>
+          <section class="paper ledger">
+            <h3 class="mono">
+              Meeting ledger <span id="count">00 entries</span>
+            </h3>
+            <div id="entries">
+              <h4>Summary</h4>
+              <p class="summary" id="summary"></p>
+              <h4>Decisions</h4>
+              <div id="decisions"></div>
+              <h4>Action items</h4>
+              <div id="tasks"></div>
+            </div>
+          </section>
+        </div>
+        <div class="demo-foot mono">
+          <span>Simulation · Bundled samples</span
+          ><span role="status" id="progress"
+            >Choose a sample and run Resolve</span
+          >
+        </div>
+      </section>
+      <section class="dark trust" id="privacy">
+        <h2>No cloud. No accounts. No telemetry.</h2>
+        <div class="wrap inspector">
+          <div>
+            <h3>Where does your transcript go?</h3>
+            <p>
+              Resolve makes zero outbound requests during local analysis. A
+              local Ollama model reads your transcript. SQLite stores the
+              meeting on your machine.
+            </p>
+            <div class="switch">
+              <button aria-pressed="true">Resolve</button
+              ><button aria-pressed="false">Cloud tool</button>
+            </div>
+          </div>
+          <div class="network">
+            <div>
+              <strong>0</strong
+              ><span class="mono"
+                >Outbound requests<br />Illustrative trace</span
+              >
+            </div>
+            <pre></pre>
+          </div>
+        </div>
+        <div class="wrap verify">
+          <div>
+            <h3>Check it yourself.</h3>
+            <p>
+              Open your browser’s Network panel and reload this page. Run the
+              demo and check that every request stays on this site.
+            </p>
+            <p id="offline-note">
+              Disconnect from the network and try the bundled sample.
+            </p>
+            <a href="#demo">Try the sample ↑</a>
+          </div>
+          <div>
+            <p>
+              Use a trusted local Ollama with cloud features disabled.
+              Download a model first. Check the model, host and database path in
+              Settings. Disconnect from the internet and analyze a transcript.
+              Check the numbered lines and speaker labels when present.
+            </p>
+            <p>
+              Downloads stay on your device. Optional signed webhooks send a
+              report to a configured local receiver only after you confirm.
+            </p>
+            <a id="settings-link" href="#setup">Set up Resolve ↓</a>
           </div>
         </div>
       </section>
-      <section id="demo" aria-labelledby="sample-title">
+      <div id="how"></div>
+      <section id="pipeline" class="wrap" aria-label="How it works">
+        <div class="stage">
+          <div class="rail" aria-label="Jump to stage">
+            <button>Reader</button><button>Analyst</button
+            ><button>Tracker</button>
+          </div>
+          <div id="frames"></div>
+        </div>
+      </section>
+      <section class="dark band" id="uses">
+        <div class="wrap">
+          <h2 data-reveal>Behind closed doors.</h2>
+          <div role="tablist" aria-label="Team"></div>
+          <div role="tabpanel" id="case"></div>
+        </div>
+      </section>
+      <section id="reviewed" class="wrap band" aria-labelledby="sample-title">
         <div class="bar">
           <h2 id="sample-title">Launch review</h2>
           <span class="mono" id="network">Offline-ready sample</span>
@@ -262,19 +273,28 @@
               value="0"
               id="reveal"
               aria-label="Compare transcript and ledger"
-            /><button id="run">Show brief</button>
+            /><button id="after">Show brief</button>
           </div>
         </div>
+        <div class="finding">
+          <button id="phrase" aria-controls="context" aria-expanded="false">
+            Limit the beta to 50 readers.
+          </button>
+          <button id="source" aria-pressed="false" aria-controls="context">
+            Show line 03
+          </button>
+        </div>
+        <div id="context" hidden></div>
         <div class="spread">
           <section
-            class="original"
+            class="original paper"
             aria-label="Launch review transcript"
             tabindex="0"
           >
-            <h3>
+            <h3 class="mono">
               Raw transcript <small class="mono">06 lines · 03 speakers</small>
             </h3>
-            <div id="lines">
+            <div id="review-lines">
               <p><strong>Sam</strong>How many readers can we invite?</p>
               <p><strong>Leo</strong>We have space for fifty.</p>
               <p><strong>Nina</strong>Let’s cap the beta at 50 readers.</p>
@@ -286,8 +306,8 @@
               </p>
             </div>
           </section>
-          <section class="brief">
-            <h3>
+          <section class="brief paper">
+            <h3 class="mono">
               Meeting ledger
               <small class="mono">01 decision · 02 actions</small>
             </h3>
@@ -316,82 +336,141 @@
           </section>
         </div>
         <p class="mono" id="stage" role="status"></p>
-        <p class="sample-note">This reviewed brief shows one meeting, a small sample (n=1).
+        <p class="sample-note">
+          This reviewed brief shows one meeting, a small sample (n=1).
           <a href="#checks">See how suggestions were checked</a>
         </p>
       </section>
-      <section id="privacy" class="band split">
-        <div>
-          <h2 id="local">On your machine.</h2>
-          <figure class="machine">
-            <figcaption class="mono">Local analysis</figcaption>
-            <svg
-              viewBox="0 0 340 96"
-              role="img"
-              aria-label="Transcript to local Ollama to SQLite on this machine"
+      <section class="wrap band" id="exports">
+        <h2 data-reveal>Take the record with you.</h2>
+        <p>
+          Download plain text (TXT), Markdown (MD), CSV, JSON or iCalendar
+          (ICS). Review a report before sending it to a local webhook. These
+          excerpts show three ways to share a record.
+        </p>
+        <div class="cards">
+          <article data-reveal id="markdown">
+            <h3>Markdown <button class="copy">Copy</button></h3>
+            <pre>
+## Product sync
+2026-05-04
+Nina, Sam, Leo
+
+## Key decisions
+- Launch on May 28. (decided)
+
+## Action items
+- [ ] Send invites — Nina (2026-05-12)</pre
             >
-              <path
-                d="M22 15h26l9 9v34H22z M48 15v10h9 M29 34h20 M29 42h16 M29 50h11 M147 15h46v44h-46z M155 37h5l4-11 7 22 5-11h9 M279 22v30a21 7 0 0 0 42 0V22 M279 22a21 7 0 1 0 42 0a21 7 0 1 0-42 0 M279 36a21 7 0 0 0 42 0"
-              />
-              <path
-                class="accent pen"
-                pathLength="1"
-                d="M67 37h68l-7-7 7 7-7 7"
-              />
-              <path
-                class="accent pen"
-                pathLength="1"
-                d="M203 37h65l-7-7 7 7-7 7"
-              />
-              <text x="40" y="84">Text</text>
-              <text x="170" y="84">Ollama</text>
-              <text x="300" y="84">SQLite</text>
-            </svg>
-          </figure>
-        </div>
-        <div>
-          <p class="summary">
-            Your meetings live in a SQLite file on your machine. You can see its
-            location, the Ollama host and the selected model in Settings.
-          </p>
-          <p>
-            Use a trusted local Ollama with cloud features disabled. Resolve
-            has no account or analytics. Downloads stay in your hands. Optional webhooks send a
-            report to a configured local receiver after you confirm.
-          </p>
-          <p id="offline-note">
-            Disconnect from the network and try the bundled sample.
-          </p>
-          <a href="#demo">Try the sample <span data-icon="arrow"></span></a>
-          <a id="settings-link" href="#setup">Set up Resolve ↓</a>
+            <span>.md</span>
+          </article>
+          <article data-reveal id="csv">
+            <h3>Spreadsheet <button class="copy">Copy</button></h3>
+            <pre>
+Resolve meeting,Date,Action,Assignee,Due date,Status
+Product sync,2026-05-04,Send invites,Nina,2026-05-12,pending
+Product sync,2026-05-04,Finish copy,Sam,2026-05-16,pending</pre
+            >
+            <span>.csv</span>
+          </article>
+          <article data-reveal id="webhook">
+            <h3>Webhook <button class="copy">Copy</button></h3>
+            <pre>
+{
+  "title": "Product sync",
+  "meeting_date": "2026-05-04",
+  "participants": "Nina, Sam, Leo",
+  "summary": {
+    "key_decisions": [
+      "Launch on May 28."
+    ]
+  }
+}</pre
+            >
+            <span>JSON</span>
+          </article>
         </div>
       </section>
-      <section class="installation" id="setup" aria-labelledby="setup-title">
+      <section class="wrap band" id="setup" aria-labelledby="setup-title">
         <div>
-          <h2 id="setup-title">Run Resolve locally</h2>
-          <p>Open Resolve on port 8000. For analysis, run Ollama on the host
-            and install Mistral or choose an installed model in Settings.</p>
+          <h2 id="setup-title" data-reveal>Run Resolve locally.</h2>
+          <p>
+            FastAPI hands the transcript to three agents running through local
+            Ollama. Install Mistral or choose an installed model in Settings.
+            Open Resolve at <code>http://localhost:8000</code>.
+          </p>
           <a data-repo="#quickstart">Setup guide ↗</a>
+          <p id="waitlist" hidden>
+            Prefer a 1-click Mac/Windows app? <a>Join the waitlist →</a>
+          </p>
+          <svg
+            class="diagram"
+            data-reveal
+            role="img"
+            aria-label="FastAPI connects to SQLite and Ollama on localhost port 11434, running Reader, Analyst and Tracker"
+            viewBox="0 0 500 190"
+          >
+            <path
+              pathLength="1"
+              d="M1 1H146V54H1ZM146 27H345M345 1H499V54H345ZM75 54V98H250V130M1 130H499V188H1ZM166 130V188M334 130V188"
+            />
+            <g text-anchor="middle">
+              <text x="74" y="33">FastAPI</text>
+              <text x="422" y="33">SQLite</text>
+              <text x="266" y="91">Ollama · localhost:11434</text>
+              <text x="83" y="165">Reader</text>
+              <text x="250" y="165">Analyst</text>
+              <text x="417" y="165">Tracker</text>
+            </g>
+            <circle cx="250" cy="130" r="6" />
+          </svg>
         </div>
-        <div class="setup">
+        <article class="setup">
           <div role="tablist" aria-label="Installation method">
-            <button role="tab" id="docker-tab" aria-controls="docker" aria-selected="true">Docker</button>
-            <button role="tab" id="python-tab" aria-controls="python" aria-selected="false" tabindex="-1">Local Python</button>
+            <button
+              role="tab"
+              id="docker-tab"
+              aria-controls="docker"
+              aria-selected="true"
+            >
+              Docker
+            </button>
+            <button
+              role="tab"
+              id="python-tab"
+              aria-controls="python"
+              aria-selected="false"
+              tabindex="-1"
+            >
+              Local Python
+            </button>
           </div>
           <button class="command" aria-live="polite">Copy</button>
-          <div role="tabpanel" id="docker" aria-labelledby="docker-tab" tabindex="0">
+          <div
+            role="tabpanel"
+            id="docker"
+            aria-labelledby="docker-tab"
+            tabindex="0"
+          >
             <pre><code><span data-clone></span>docker compose up -d --build</code></pre>
+            <p>Run Ollama on the host. Docker connects to it through <code>host.docker.internal</code>.</p>
           </div>
-          <div role="tabpanel" id="python" aria-labelledby="python-tab" tabindex="0" aria-hidden="true">
+          <div
+            role="tabpanel"
+            id="python"
+            aria-labelledby="python-tab"
+            tabindex="0"
+            aria-hidden="true"
+          >
             <pre><code><span data-clone></span>python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 uvicorn backend.main:app --no-access-log</code></pre>
+            <p>Use Python 3.10 or later on macOS or Linux.</p>
           </div>
-        </div>
+        </article>
       </section>
-      <p id="waitlist" hidden>Prefer a 1-click Mac/Windows app? <a>Join the waitlist →</a></p>
-      <section class="band">
+      <section class="wrap band" id="comparison">
         <h2>Choosing a record</h2>
         <table>
           <thead>
@@ -425,34 +504,34 @@ uvicorn backend.main:app --no-access-log</code></pre>
           </tbody>
         </table>
       </section>
-      <section class="band split" id="faq">
+      <section class="wrap band" id="faq">
         <h2>Questions</h2>
         <div>
           <details>
             <summary>Does it work offline?</summary>
             <p>
               Yes, once installed. Initial packages and model downloads need a
-              connection unless cached. This sample is bundled and uses a
+              connection unless cached. This sample is bundled and includes a
               reviewed brief, so you can explore it without running a model.
             </p>
           </details>
           <details id="checks">
             <summary>How often do suggestions need review?</summary>
             <p>
-              We replayed local qwen2.5-coder:7b results from the same
-              synthetic meetings used to develop the checks, a small sample (n=14).
-              Resolve flagged 2 of 22 supported items, or 9.09% (n=22).
-              Of the two flags, one caught a wrong owner and one marked missing details, a small sample (n=2).
-              Another 11 suggestions lacked a unique supporting commitment.
-              Counting both groups, 13 of 33 suggestions needed attention,
-              or 39.39% (n=33).
+              We replayed local qwen2.5-coder:7b results from the same synthetic
+              meetings used to develop the checks, a small sample (n=14).
+              Resolve flagged 2 of 22 supported items, or 9.09% (n=22). Of the
+              two flags, one caught a wrong owner and one marked missing
+              details, a small sample (n=2). Another 11 suggestions lacked a
+              unique supporting commitment. Counting both groups, 13 of 33
+              suggestions needed attention, or 39.39% (n=33).
             </p>
             <p>
               Before the checks, 10 of 28 items had no matching reference
-              answer, or 35.71% (n=28). Afterward, 0 of 22 supported items
-              went unmatched, or 0% (n=22). Matching compares words and can
-              miss mistakes. LLM-generated transcripts may flatter scores.
-              Check the source even when there’s no flag.
+              answer, or 35.71% (n=28). Afterward, 0 of 22 supported items went
+              unmatched, or 0% (n=22). Matching compares words and can miss
+              mistakes. LLM-generated transcripts may flatter scores. Check the
+              source even when there’s no flag.
             </p>
           </details>
           <details>
@@ -473,7 +552,8 @@ uvicorn backend.main:app --no-access-log</code></pre>
           <details id="license">
             <summary>Is there an open-source license?</summary>
             <p>
-              Resolve uses the MIT license. The bundled fonts have their own licenses.
+              Resolve uses the MIT license. The bundled fonts have their own
+              licenses.
             </p>
           </details>
           <details>
@@ -487,9 +567,10 @@ uvicorn backend.main:app --no-access-log</code></pre>
           <details>
             <summary>Can I correct a decision?</summary>
             <p>
-              Choose Edit or Needs review in a meeting. Unsupported suggestions appear separately. You can change the
-              wording, source and status independently. A verified source can
-              still belong to a reversed decision.
+              Choose Edit or Needs review in a meeting. Unsupported suggestions
+              appear separately. You can change the wording, source and status
+              independently. A verified source can still belong to a reversed
+              decision.
             </p>
           </details>
           <details>
@@ -503,19 +584,34 @@ uvicorn backend.main:app --no-access-log</code></pre>
           </details>
         </div>
       </section>
+      <section class="dark final">
+        <h2 data-reveal>Your meetings.<br />Yours to keep.</h2>
+        <a class="btn hot entry-link" href="#setup"
+          >Run locally <span class="arrow" aria-hidden="true">↓</span></a
+        >
+      </section>
     </main>
-    <footer class="wrap">
-      <a class="logo" href="/"
-        ><img
-          src="/assets/img/mark.svg"
-          alt=""
-          width="28"
-          height="28"
-        />Resolve</a
-      ><a href="#license">License</a><a data-repo="/blob/master/CHANGELOG.md">Changelog</a
-      ><button id="keys">Shortcuts <kbd>?</kbd></button
-      ><a class="footer-entry" href="#setup">Run locally ↑</a>
+    <footer class="dark">
+      <div class="wrap">
+        <a class="logo" href="#top">Resolve</a>
+        <span>Runs on your machine. Stays on your machine.</span>
+        <a href="#demo">Demo</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#faq">FAQ</a>
+        <button id="keys">Shortcuts <kbd>?</kbd></button>
+        <a class="footer-entry" href="#setup">Run locally ↑</a>
+      </div>
+      <div class="wrap legal">
+        <a data-repo="" href="https://github.com/cyberman-1/resolve"
+          >GitHub ↗</a
+        >
+        <a data-repo="/blob/master/LICENSE">MIT license</a>
+        <a data-repo="/blob/master/SECURITY.md">Security</a>
+        <a data-repo="/blob/master/THIRD_PARTY.md">Third-party notices</a>
+        <a data-repo="/blob/master/CHANGELOG.md">Changelog</a>
+      </div>
     </footer>
+    <div id="cursor" aria-hidden="true"></div>
     <dialog aria-label="Shortcuts">
       <form method="dialog">
         <h2>Shortcuts</h2>
@@ -527,7 +623,7 @@ uvicorn backend.main:app --no-access-log</code></pre>
           In the workspace, press ⌘ or Ctrl + K to search. Press ? for help and
           Esc to close.
         </p>
-        <button class="secondary">Close</button>
+        <button class="btn ink">Close</button>
       </form>
     </dialog>
   </body>

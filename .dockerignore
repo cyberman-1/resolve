@@ -30,8 +30,3 @@ PROGRESS.md
 **/.vercel
 frontend/sitemap.xml
 frontend/assets/resolve.svg
-frontend/assets/css/sections.css
-frontend/assets/js/canvas-backdrop.js
-frontend/assets/js/hero-demo.js
-frontend/assets/js/scroll-stage.js
-frontend/assets/js/usecases.js

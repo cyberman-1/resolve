@@ -1,4 +1,9 @@
-import { switchTheme } from "./motion.js";
+import { demo } from "./hero-demo.js";
+import { backdrop } from "./canvas-backdrop.js";
+import { pipeline } from "./scroll-stage.js";
+import { cases } from "./usecases.js";
+import { motion } from "./landing-motion.js";
+import { reduced, feedback, switchTheme } from "./motion.js";
 import { icon } from "./icons.js";
 import { checkbox } from "./ledger.js";
 const $ = (s) => document.querySelector(s);
@@ -6,30 +11,29 @@ const REPO_URL = "https://github.com/cyberman-1/resolve";
 const WAITLIST_URL = "";
 const local = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
 
+for (const link of document.querySelectorAll("[data-repo]"))
+  link.href = REPO_URL + link.dataset.repo;
 if (local) {
-  for (const [selector, name] of [
-    [".enter", "Open app"],
-    [".actions .primary", "Open Resolve"],
-    [".footer-entry", "Open app"],
-    ["#settings-link", "Inspect local settings"],
-  ]) {
-    const link = $(selector);
-    link.href = selector === "#settings-link" ? "/app#/settings" : "/app";
-    link.innerHTML = name + " " + icon("forward");
+  for (const link of document.querySelectorAll(".enter, .entry-link")) {
+    link.href = "/app";
+    link.firstChild.textContent = link.matches(".enter")
+      ? "Open app "
+      : "Open Resolve ";
+    link.querySelector(".arrow").textContent = "↗";
   }
-  $(".secondary-link").href = "#demo";
-  $(".secondary-link").innerHTML = "Try the demo " + icon("down");
-  $(".installation a").href = "/source";
-  $("footer [data-repo]").href = "/changelog";
+  $(".footer-entry").href = "/app";
+  $(".footer-entry").textContent = "Open app ↗";
+  $(".secondary-link").hidden = true;
+  $("#settings-link").href = "/app#/settings";
+  $("#settings-link").textContent = "Inspect local settings";
+  $("#setup [data-repo]").href = "/source";
+  $('[data-repo$="CHANGELOG.md"]').href = "/changelog";
   function bookmark() {
     if (location.hash.startsWith("#/"))
       location.replace("/app" + location.hash);
   }
   bookmark();
   addEventListener("hashchange", bookmark);
-} else {
-  for (const link of document.querySelectorAll("[data-repo]"))
-    link.href = REPO_URL + link.dataset.repo;
 }
 if (WAITLIST_URL) {
   $("#waitlist a").href = WAITLIST_URL;
@@ -49,7 +53,6 @@ $("#theme").onclick = () => {
 };
 const tabs = [...document.querySelectorAll('#setup [role="tab"]')];
 const command = $(".command");
-let reset;
 function selectTab(selected) {
   for (const tab of tabs) {
     const active = selected === tab;
@@ -76,29 +79,36 @@ tabs.forEach((tab, index) => {
     selectTab(tabs[next]);
   };
 });
-command.onclick = async () => {
-  const code = $('#setup [role="tabpanel"]:not([aria-hidden="true"]) code');
-  let copied = false;
-  try {
-    await navigator.clipboard.writeText(code.textContent);
-    copied = true;
-  } catch {
-    const selection = getSelection();
-    selection.selectAllChildren(code);
+for (const button of document.querySelectorAll(".command, .copy")) {
+  let timer;
+  button.onclick = async () => {
+    const code =
+      button === command
+        ? $('#setup [role="tabpanel"]:not([aria-hidden="true"]) code')
+        : button.closest("article").querySelector("pre");
+    let copied = false;
     try {
-      copied = document.execCommand("copy");
+      await navigator.clipboard.writeText(code.textContent);
+      copied = true;
     } catch {
-      // Leave the commands selected for manual copying.
+      const selection = getSelection();
+      selection.selectAllChildren(code);
+      try {
+        copied = document.execCommand("copy");
+      } catch {
+        // Leave the commands selected for manual copying.
+      }
+      if (copied) selection.removeAllRanges();
     }
-    if (copied) selection.removeAllRanges();
-  }
-  if (code.closest('[aria-hidden="true"]')) return;
-  command.textContent = copied ? "Copied" : "Press ⌘/Ctrl+C";
-  clearTimeout(reset);
-  reset = setTimeout(() => (command.textContent = "Copy"), 2200);
-};
+    if (code.closest('[aria-hidden="true"]')) return;
+    if (copied) feedback(button, [{ opacity: 0.45 }, { opacity: 1 }]);
+    button.textContent = copied ? "Copied" : "Press ⌘/Ctrl+C";
+    clearTimeout(timer);
+    timer = setTimeout(() => (button.textContent = "Copy"), 2200);
+  };
+}
 $("#context").append(
-  ...Array.from($("#lines").children)
+  ...Array.from($("#review-lines").children)
     .slice(1, 4)
     .map((p) => p.cloneNode(true)),
 );
@@ -110,7 +120,6 @@ $("#phrase").onclick = $("#source").onclick = () => {
   $("#source").textContent = open ? "Hide source" : "Show line 03";
 };
 function network() {
-  $(".machine").classList.toggle("offline", !navigator.onLine);
   $("#offline-note").textContent = navigator.onLine
     ? "Disconnect from the network and try the bundled sample."
     : "Network off. Check the source and save the sample offline.";
@@ -124,6 +133,7 @@ addEventListener("offline", network);
 const checks = $("#checks");
 function openChecks() {
   if (location.hash === "#checks") checks.open = true;
+  if (location.hash === "#license") $("#license").open = true;
 }
 window.addEventListener("hashchange", openChecks);
 openChecks();
@@ -166,7 +176,7 @@ $("#before").onclick = () => {
   slider.value = 0;
   draw();
 };
-$("#run").onclick = () => {
+$("#after").onclick = () => {
   slider.value = 100;
   draw();
 };
@@ -214,26 +224,34 @@ document.onkeydown = (e) => {
   if (e.key === "?" && !$("dialog").open) $("#keys").click();
 };
 
-// Input finishes the opening stroke once. It never restarts on focus changes.
-function finishProof() {
-  for (const animation of $("#proof").getAnimations({ subtree: true }))
-    animation.finish();
-  removeEventListener("pointerdown", finishProof);
-  removeEventListener("keydown", finishProof);
-}
-addEventListener("pointerdown", finishProof);
-addEventListener("keydown", finishProof);
-
-// Unsupported timelines and reduced motion keep the completed drawing.
-// A brief change in ink density is the only entrance. No scroll handler.
-const processPlate = $(".process");
-if ("IntersectionObserver" in window) {
-  const observer = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return;
-    observer.disconnect();
-    if (!getComputedStyle(processPlate).getPropertyValue("--scrub")) {
-      processPlate.animate?.([{ opacity: 0.75 }, { opacity: 1 }], 120);
+function inspector() {
+  const buttons = document.querySelectorAll(".switch button");
+  const count = document.querySelector(".network strong"),
+    trace = document.querySelector(".network pre");
+  let frame = 0;
+  function select(index) {
+    buttons.forEach((b, i) => b.setAttribute("aria-pressed", index === i));
+    trace.textContent = index
+      ? "↑ POST  /upload      transcript\n↑ POST  /analyze     meeting ID\n↑ GET   /report      results"
+      : "↳ READ  local file\n↳ POST  localhost:11434\n↳ SAVE  local SQLite";
+    const start = performance.now(),
+      from = Number(count.textContent),
+      to = index ? 3 : 0;
+    cancelAnimationFrame(frame);
+    function tick(now) {
+      const p = reduced.matches ? 1 : Math.min(1, (now - start) / 400);
+      count.textContent = Math.round(from + (to - from) * p);
+      if (p < 1) frame = requestAnimationFrame(tick);
     }
-  });
-  observer.observe(processPlate);
+    if (from === to) count.textContent = to;
+    else frame = requestAnimationFrame(tick);
+  }
+  buttons.forEach((b, i) => (b.onclick = () => select(i)));
+  select(0);
 }
+demo();
+backdrop();
+inspector();
+pipeline();
+cases();
+motion();

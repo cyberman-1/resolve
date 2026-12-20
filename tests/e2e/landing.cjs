@@ -34,11 +34,11 @@ function audit(page, site) {
 }
 
 async function checkSetup(p, isPublic) {
-  const entry = p.locator(".actions .primary");
+  const entry = p.locator(".actions .entry-link");
   assert.equal(await entry.getAttribute("href"), isPublic ? "#setup" : "/app");
   assert.equal(
-    (await entry.innerText()).trim(),
-    isPublic ? "Run locally ↓" : "Open Resolve",
+    (await entry.innerText()).trim().replace(/\s+/g, " "),
+    isPublic ? "Run locally ↓" : "Open Resolve ↗",
   );
   assert.equal(
     await p.getAttribute(".enter", "href"),
@@ -62,14 +62,23 @@ async function checkSetup(p, isPublic) {
     await p.waitForFunction(
       () =>
         Math.abs(
-          document.querySelector("#setup").getBoundingClientRect().top - 24,
+          document.querySelector("#setup").getBoundingClientRect().top - 88,
         ) < 2,
+    );
+  }
+  assert.equal(await p.locator("#faq details").count(), 8);
+  for (const file of ["LICENSE", "SECURITY.md", "THIRD_PARTY.md"]) {
+    assert.equal(
+      await p
+        .locator('footer a[href="' + repository + "/blob/master/" + file + '"]')
+        .count(),
+      1,
     );
   }
   assert.ok(await p.isHidden("#waitlist"));
   assert.equal(await p.getAttribute("#docker-tab", "aria-selected"), "true");
   assert.equal(await p.textContent("#docker code"), docker);
-  await p.click(".installation .command");
+  await p.click("#setup .command");
   await p.waitForSelector('.command:text("Copied")');
   if (await p.evaluate(() => !!navigator.clipboard))
     assert.equal(
@@ -105,30 +114,30 @@ async function checkSetup(p, isPublic) {
 
 async function wheel(p) {
   await p.goto(new URL("/", p.url()).href, { waitUntil: "networkidle" });
-  await p
-    .locator("#how")
-    .evaluate((el) => scrollTo(0, scrollY + el.getBoundingClientRect().top));
-  await p.mouse.move(160, 400);
+  // V1 pins the frames on desktop and stacks them on smaller screens.
+  const pipeline = p.locator("#pipeline");
+  const frames = pipeline.locator(".frame");
   const stages = [];
-  for (const delta of [
-    48, 96, 154, 218, 252, 266, 240, 198, 166, 140, 107, 82, 60, 44, 28,
-  ]) {
+  await p.mouse.move(5, 400);
+  for (let i = 0; i < 3; i++) {
+    const target = await frames.nth(i).evaluate((frame, i) => {
+      const root = frame.closest("#pipeline");
+      return getComputedStyle(root.querySelector(".stage")).position ===
+        "sticky"
+        ? root.getBoundingClientRect().top +
+            ((root.offsetHeight - innerHeight) * (i + 0.5)) / 3
+        : frame.getBoundingClientRect().top;
+    }, i);
     const y = await p.evaluate(() => scrollY);
-    await p.mouse.wheel(0, delta);
-    await p.waitForFunction((old) => scrollY > old, y);
-    const active = await p
-      .locator(".story h3 span")
-      .evaluateAll((nodes) =>
-        nodes
-          .filter(
-            (n) => getComputedStyle(n).backgroundColor !== "rgba(0, 0, 0, 0)",
-          )
-          .map((n) => n.closest("h3").innerText.trim().replace(/\s+/g, " ")),
-      );
-    assert.equal(active.length, 1);
-    if (active[0] !== stages.at(-1)) stages.push(active[0]);
+    await p.mouse.wheel(0, Math.round(target));
+    await p.waitForFunction((goal) => Math.abs(scrollY - goal) < 3, y + target);
+    await p.waitForSelector('#pipeline[data-stage="' + i + '"]');
+    const current = pipeline.locator('[aria-current="step"]');
+    assert.equal(await current.count(), 1);
+    stages.push(await current.textContent());
+    await frames.nth(i).locator("h2").waitFor();
   }
-  assert.deepEqual(stages, ["01 Reader", "02 Analyst", "03 Tracker"]);
+  assert.deepEqual(stages, ["Reader", "Analyst", "Tracker"]);
 }
 
 async function offlineDemo(p, context) {
@@ -143,13 +152,25 @@ async function offlineDemo(p, context) {
   );
   await p.click("#source");
   assert.equal(await p.getAttribute("#source", "aria-pressed"), "true");
+  await p.locator("#top").evaluate(() => window.scrollTo(0, 0));
   await p.click("#theme");
   const theme = await p.getAttribute("html", "data-theme");
   await p.reload({ waitUntil: "networkidle" });
   assert.equal(await p.getAttribute("html", "data-theme"), theme);
   await context.setOffline(true);
   await p.waitForSelector('#network:text("Network off")');
-  await p.click("#run");
+  for (const label of ["Product sync", "Client kickoff", "Board review"]) {
+    await p.selectOption("#sample", { label });
+    await p.click("#run");
+    await p.waitForSelector('#progress:text("Tracker complete")');
+    const entry = p.locator("#decisions button").first();
+    const source = await entry.getAttribute("data-link");
+    await entry.click();
+    assert.ok(await p.isVisible("#" + source + ":focus"));
+    await p.check("#tasks input");
+    assert.ok(await p.isChecked("#tasks input"));
+  }
+  await p.click("#after");
   await p.waitForSelector('#stage:text("Sample complete")');
   assert.ok((await offset()) > 0.99);
   await p.focus("#reveal");

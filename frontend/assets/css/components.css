@@ -19,11 +19,17 @@
 .status:before,
 .demo-top i {
   content: "";
-  background: var(--mark);
+  background: var(--signal);
   border-radius: 50%;
   width: 8px;
   height: 8px;
   display: inline-block;
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  50% {
+    box-shadow: 0 0 0 5px #ff4a1c28;
+  }
 }
 .summary {
   font: 410 var(--reading)/1.5 var(--display);
@@ -75,7 +81,6 @@
   cursor: pointer;
 }
 .check svg {
-  pointer-events: none;
   width: 22px;
   height: 22px;
   overflow: visible;
@@ -84,7 +89,7 @@
 }
 .check path {
   stroke-width: 4;
-  stroke: var(--mark);
+  stroke: var(--signal);
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
   transition: stroke-dashoffset var(--fast) var(--out);
@@ -135,6 +140,38 @@
   color: var(--muted);
   text-decoration: line-through;
 }
+/* Wipe once on completion, then let native decoration follow wrapped lines. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.just-done, .ledger .item):has(:checked) .task-text {
+    animation: strike var(--fast) step-end;
+  }
+  :is(.just-done, .ledger .item):has(:checked) .task-text:after {
+    content: "";
+    position: absolute;
+    inset: 50% 0 auto;
+    height: 1px;
+    background: currentColor;
+    transform-origin: left;
+    animation: wipe var(--fast) var(--out) forwards;
+  }
+}
+@keyframes strike {
+  from {
+    text-decoration: none;
+  }
+}
+@keyframes wipe {
+  from {
+    transform: scaleX(0);
+  }
+  99% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
 .entry .due {
   white-space: nowrap;
 }
@@ -142,6 +179,28 @@
   position: relative;
   isolation: isolate;
   overflow-wrap: anywhere;
+}
+.highlight svg {
+  position: absolute;
+  inset: 0 -2px;
+  width: calc(100% + 4px);
+  height: 100%;
+  z-index: -1;
+  fill: none;
+  stroke: var(--highlight);
+  stroke-width: 18;
+}
+.highlight path {
+  stroke-dasharray: 1;
+  animation: ink-in var(--fast) var(--out) calc(var(--i, 0) * 60ms) both;
+}
+@keyframes ink-in {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 @media (max-width: 767px) {
   .item .entry .owner {
@@ -153,23 +212,21 @@
     justify-self: start;
   }
 }
-
-[data-icon],
-.icon {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  flex: none;
-  vertical-align: middle;
+@media (prefers-reduced-motion: no-preference) {
+  body {
+    animation: enter-page var(--tap) var(--out);
+  }
+  @keyframes enter-page {
+    from {
+      opacity: 0.62;
+    }
+  }
 }
+
 .proof-mark {
   width: 20px;
   height: 20px;
-  color: var(--mark);
+  color: var(--rust);
   flex: none;
 }
 .stamp {
@@ -178,60 +235,6 @@
   color: var(--signal);
   flex: none;
 }
-[data-theme="dark"] #theme svg:first-child,
-[data-theme="light"] #theme svg:last-child {
-  display: none;
-}
-.primary,
-.secondary {
-  font: 600 var(--row)/22px var(--ui);
-  justify-content: center;
-  gap: 8px;
-  border: var(--hair) solid currentColor;
-  padding: 8px 16px;
-  border-radius: var(--radius);
-}
-.primary {
-  color: var(--black);
-  background: var(--signal);
-  box-shadow: var(--lift);
-  border-color: var(--black);
-}
-.primary:hover:not(:disabled) {
-  background: var(--hot-hover);
-}
-.secondary:hover {
-  background: var(--hover);
-}
-.primary:active {
-  box-shadow: none;
-}
-table {
-  border-collapse: collapse;
-  width: 100%;
-  text-align: left;
-}
-th,
-td {
-  vertical-align: top;
-  padding: 14px 12px;
-  border-bottom: var(--rule);
-  overflow-wrap: anywhere;
-}
-thead th {
-  border-bottom-color: var(--ink);
-}
-th:first-child {
-  padding-left: 0;
-}
-@media (max-width: 600px) {
-  th,
-  td {
-    padding: 12px 5px;
-    font-size: 14px;
-  }
-}
-
 @keyframes write {
   from {
     stroke-dashoffset: 1;
@@ -250,7 +253,7 @@ th:first-child {
 }
 @keyframes settle {
   from {
-    transform: scale(var(--check-from));
+    transform: scale(0.94);
   }
   to {
     transform: scale(1);
@@ -280,31 +283,11 @@ th:first-child {
 }
 [data-turn="ink"]::view-transition-old(root) {
   mix-blend-mode: normal;
-  animation: ink-wipe var(--underline) var(--out) both;
+  animation: ink-wipe var(--fast) var(--out) both;
 }
 [data-turn="ink"] * {
   transition: none !important;
 }
 [data-keys] .check path {
   transition: none;
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .primary svg,
-  .enter svg,
-  .check svg {
-    transition:
-      translate var(--fast) var(--out),
-      scale var(--tap) var(--out);
-  }
-  .actions .primary:hover svg,
-  .enter:hover svg {
-    translate: 2px -2px;
-  }
-  .check:hover svg {
-    scale: 1.06;
-  }
-  .check:active svg,
-  .primary:active svg {
-    scale: 0.94;
-  }
 }

@@ -1,6 +1,15 @@
 /* Working pages use the same paper, type, rules and controls as the demo. */
 :root {
   --bar: 72px;
+  --rule: 1px solid var(--line);
+  --hover: color-mix(in srgb, var(--ink) 6%, transparent);
+  --mark: var(--rust);
+  --edge: var(--muted);
+  --radius: 0;
+  --float: 4px 4px color-mix(in srgb, var(--black) 15%, transparent);
+  --underline: var(--fast);
+  --check-delay: 40ms;
+  --settle: var(--out);
 }
 html {
   scroll-behavior: auto;
@@ -12,17 +21,16 @@ body {
   overflow-wrap: anywhere;
   letter-spacing: -0.012em;
 }
+body:after {
+  opacity: 0.018;
+}
 h1 {
-  font-size: clamp(var(--page), 4vw, 64px);
-  font-variation-settings:
-    "opsz" 48,
-    "SOFT" 35,
-    "WONK" 1;
+  font-size: clamp(40px, 4vw, 64px);
   line-height: 1.05;
   letter-spacing: -0.035em;
 }
 h2 {
-  font-size: var(--section);
+  font-size: clamp(27px, 2.1vw, 36px);
   line-height: 1.14;
 }
 h3,
@@ -43,7 +51,8 @@ main header p,
 }
 h3 {
   font-weight: 550;
-  letter-spacing: 0;
+  text-transform: uppercase;
+  letter-spacing: .06em;
 }
 small {
   display: block;
@@ -55,12 +64,13 @@ p {
 header p {
   margin: 10px 0 0;
 }
+textarea { font: inherit; color: inherit; }
 button,
 .secondary,
 .primary {
   justify-content: center;
   gap: 8px;
-  font-size: var(--row);
+  font-size: 14px;
   font-weight: 530;
   padding: 8px 14px;
   min-width: 44px;
@@ -86,6 +96,23 @@ button:disabled {
 #webhook,
 .copy-command {
   border: 1px solid currentColor;
+}
+.primary {
+  background: var(--signal);
+  color: var(--black);
+  border-color: var(--black);
+  box-shadow: 2px 2px var(--black);
+  font-weight: 600;
+  padding-inline: 18px;
+}
+.primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--signal) 88%, var(--sheet));
+}
+.primary:active,
+.secondary:active,
+.download:active {
+  scale: 0.97;
+  box-shadow: none;
 }
 .plain,
 .stack .bar a,
@@ -252,7 +279,7 @@ kbd {
 }
 main {
   padding-block: var(--s6) var(--s10);
-  width: min(calc(100% - 2 * var(--gutter)), var(--measure));
+  width: min(89%, 1480px);
   margin: auto;
 }
 main header {
@@ -261,138 +288,25 @@ main header {
 main:has(.workspace) {
   padding-top: 16px;
 }
-/* Today's index and totals are shortcuts, including in the narrow edition. */
-main:has(.home) {
-  padding-top: 0;
-}
-.home {
-  background: #14191e;
-  color: var(--ivory);
-  box-shadow: 0 0 0 100vmax #14191e;
-  clip-path: inset(0 -100vmax);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 22px 0 26px;
-  margin: 0;
-}
-[data-theme="dark"] .home {
-  background: #080b0e;
-  box-shadow: 0 0 0 100vmax #080b0e;
-}
-.home h1 {
-  font-size: clamp(48px, 6vw, 98px);
-  letter-spacing: -0.055em;
-  font-variation-settings:
-    "opsz" 80,
-    "SOFT" 50;
-}
-.home time {
-  color: #ff9878;
-}
-.home .stats {
-  color: inherit;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 0;
+.stats {
+  gap: 10px;
 }
 .stats button {
-  flex-direction: column;
-  align-items: flex-start;
+  min-width: 0;
   font: inherit;
-  gap: 6px;
-  padding: 2px clamp(14px, 2.5vw, 48px);
-  border-left: 1px solid #626668;
-}
-.stats button:disabled {
-  background: none;
-  color: #c0c4c5;
+  gap: 5px;
+  padding: 0;
 }
 .stats button:hover,
 .stats [aria-pressed="true"] {
-  background: #273139;
-}
-.stats button:focus-visible {
-  outline-color: var(--signal);
-}
-.stats .danger {
-  color: #ff9878;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .stats code {
-  color: inherit;
-  font: 500 clamp(36px, 3.8vw, 64px)/1.03 var(--display);
-  letter-spacing: -0.03em;
+  color: var(--ink);
 }
-.quick {
-  position: relative;
-  padding: 12px 0;
-  margin-bottom: 24px;
-  border-bottom: 3px double var(--ink);
-}
-.quick label {
-  cursor: pointer;
-}
-.quick label:hover {
-  background: var(--hover);
-}
-.quick small {
-  display: inline;
-  margin-left: 16px;
-}
-.quick.dragging label svg {
-  transform: translateY(3px) scale(0.94);
-}
-.quick label svg {
-  transition: transform var(--tap) var(--out);
-}
-@media (max-width: 980px) {
-  .quick small {
-    display: block;
-    margin: 2px 0 0;
-  }
-}
-@media (max-width: 767px) {
-  .home {
-    display: block;
-    padding: 16px 0;
-  }
-  .home > div:first-child {
-    display: flex;
-    flex-direction: row-reverse;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-  }
-  .home h1 {
-    font-size: clamp(33px, 10vw, 48px);
-  }
-  .home time {
-    font-size: 11px;
-  }
-  .home .stats {
-    margin-top: 16px;
-  }
-  .stats button {
-    padding: 0 8px;
-    gap: 2px;
-  }
-  .stats button:first-child {
-    border: 0;
-    padding-left: 0;
-  }
-  .home .stats code {
-    font-size: 32px;
-  }
-  .quick {
-    gap: 8px;
-    margin-bottom: 16px;
-  }
-  .quick .primary {
-    padding: 0;
-    gap: 0;
-    font-size: 0;
-  }
-}
+.quick,
 #drop,
 textarea,
 .skeleton {
@@ -402,9 +316,21 @@ textarea,
     color-mix(in srgb, var(--line) 42%, transparent) 31px 32px
   );
 }
+.quick,
 #drop {
   border: 1px dashed var(--muted);
   position: relative;
+}
+.quick {
+  margin-bottom: var(--s5);
+  padding: 16px 24px;
+  gap: 24px;
+}
+.quick label {
+  cursor: pointer;
+}
+.quick label:hover {
+  background: var(--hover);
 }
 .quick label {
   position: relative;
@@ -443,29 +369,14 @@ textarea,
   gap: clamp(24px, 3vw, 56px);
   align-items: start;
 }
+.stack,
 .split .sheet {
   padding-left: clamp(24px, 3vw, 56px);
   border-left: var(--rule);
 }
 .stack {
   display: grid;
-  gap: 16px;
-}
-@media (min-width: 981px) {
-  .ledger {
-    grid-template-columns: minmax(320px, 1fr) 2.1fr;
-    gap: 28px;
-  }
-  .ledger .stack {
-    grid-row: 1;
-    grid-column: 1;
-    border-right: var(--rule);
-    padding-right: 24px;
-  }
-  .ledger #tasks {
-    grid-row: 1;
-    grid-column: 2;
-  }
+  gap: var(--s2);
 }
 .ledger {
   --margin: clamp(118px, 12vw, 178px);
@@ -475,9 +386,6 @@ textarea,
 .ledger #task-tabs {
   margin-top: 0;
   border-color: var(--ink);
-}
-.ledger #tasks h2 {
-  font-size: clamp(26px, 3vw, 56px);
 }
 .headings,
 .ledger .task .entry {
@@ -1259,8 +1167,18 @@ dialog .line + button {
     padding-top: 4px;
   }
   .stats {
-    font-size: 12px;
+    gap: 6px;
+    font-size: 11px;
   }
+  .stats code {
+    font-size: 11px;
+  }
+  .quick {
+    padding: 14px;
+    gap: 10px;
+    margin-bottom: 26px;
+  }
+
 
   .quick label {
     gap: 10px;
@@ -1996,7 +1914,7 @@ article p:focus-visible {
     display: none;
   }
   .ledger .task .entry {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: var(--margin) minmax(0, 1fr) auto;
   }
   .ledger .task .task-title {
     grid-column: 1 / -1;
