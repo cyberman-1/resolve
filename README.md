@@ -1,28 +1,36 @@
 # Resolve
 
-Resolve turns meeting transcripts into a searchable decision log and a list of actions you can check against the original conversation.
+Resolve uses a local Ollama model to extract decisions, tasks, owners and due dates from meeting transcripts. [Try the static demo](https://resolve-one-rust.vercel.app).
 
-![Resolve launch poster with the words “Meetings end. Decisions stay.”](docs/resolve-launch-poster.png)
+## Preview
+
+![Resolve launch poster reading “Meetings end. Decisions stay.”](docs/resolve-launch-poster.png)
+
+## What it does
+
+- **Reader** identifies participants and context. **Analyst** drafts a summary and decisions. **Tracker** extracts tasks, owners and due dates.
+- Open a suggested source line to check a decision or task against the transcript.
+- Review flags point out missing owners and dates. You can edit the task before marking it done.
+- Resolve stores transcripts, decisions and tasks in a local SQLite database.
 
 ## Quickstart
 
-Run either setup from the repository root. Open [Resolve](http://127.0.0.1:8000) and choose **Open sample meeting** to try a reviewed example without a model.
+### Docker
 
-### Docker and local Ollama
-
-Use Docker Compose with support for optional environment files.
+Start Docker Desktop and run Ollama on the host. Disable Ollama’s cloud features. The default model is `mistral`.
 
 ```sh
+ollama pull mistral
+git clone https://github.com/cyberman-1/resolve.git
+cd resolve
 docker compose up -d --build
 ```
 
-Compose binds to loopback and stores the database in `./database/resolve.db`. On Linux, the container user (UID 1000) needs write access to that directory.
+Open [Resolve](http://127.0.0.1:8000/app). Compose binds to `127.0.0.1:8000`, sets `OLLAMA_BASE_URL=http://host.docker.internal:11434` and stores the database in `./database/resolve.db`.
 
-For analysis, start Ollama on the host and install Mistral or select another installed model in Settings. The container connects through `host.docker.internal`. Disable cloud features in Ollama.
+## Local Python
 
-### Local Python
-
-On macOS or Linux, use Python 3.10 or later and run one Uvicorn worker.
+Use Python 3.10 or later on macOS or Linux. Start Ollama with `mistral` installed. Make sure port 8000 is free and run these commands from the repository root.
 
 ```sh
 python3 -m venv .venv
@@ -31,35 +39,56 @@ python -m pip install -r requirements.txt
 uvicorn backend.main:app --no-access-log
 ```
 
-The native server uses an existing `database/agentic_meetings.db` if present. Set `RESOLVE_DB` to choose a different SQLite file. Stop the server before backing it up.
+Open [Resolve](http://127.0.0.1:8000/app). The Python server connects to Ollama at `http://localhost:11434` by default.
 
-## How it works
+## Exports & Privacy
 
-Paste a transcript or import TXT, MD, DOCX, VTT or SRT. Resolve saves the parsed text in SQLite. Analysis runs through local Ollama.
+Download plain text (TXT), Markdown (MD), CSV, JSON or iCalendar (ICS). CSV lists tasks. ICS includes unfinished tasks with due dates.
 
-1. **Reader** identifies speakers and meeting context.
-2. **Analyst** drafts a summary and proposes decisions.
-3. **Tracker** suggests actions, owners and due dates.
+The browser sends transcripts to the local API, which calls Ollama on your machine. [Optional webhooks](SECURITY.md#verify-webhook-deliveries) send a report to a loopback receiver after you confirm delivery.
 
-Open a source line to see what someone actually said. A review flag calls out issues such as a missing owner or an unclear date. Edit the suggestion and verify the source yourself. Unsupported suggestions stay separate from the decision log and task list.
+## Tests
 
-Search across meetings with **Ctrl+K** or **⌘K**. You can filter open work by owner and date. Running analysis again replaces the summary and decisions, including edited decisions.
+Run the Python tests with the virtual environment active.
 
-## Verified benchmarks
+```sh
+python -m pip install pytest
+pytest -q
+```
 
-These are title matches from one recorded pass on synthetic meetings. Both sets were seen during development. The results cannot predict accuracy on your meetings.
+For browser tests, install Node.js and npm. Start a test server with a disposable database. The review test creates and removes its own sample meeting.
 
-| Recorded run | Meetings | Decisions matched / expected | Actions matched / expected | Unsupported suggestions |
+```sh
+export RESOLVE_DB=/tmp/resolve-v3.db
+python seed_data.py
+uvicorn backend.main:app --host 127.0.0.1 --port 8712 --no-access-log
+```
+
+Open a second terminal at the repository root to install Playwright and run the Chromium tests.
+
+```sh
+npm install --prefix verification/tools --no-save --no-package-lock playwright@1.66.0 axe-core@4.14.1
+verification/tools/node_modules/.bin/playwright install chromium
+export NODE_PATH="$PWD/verification/tools/node_modules"
+node tests/e2e/landing.cjs http://127.0.0.1:8712
+node tests/e2e/review.cjs http://127.0.0.1:8712
+node tests/e2e/workspace.cjs http://127.0.0.1:8712
+```
+
+The workspace test simulates a failed webhook delivery. One HTTP 502 per device is expected.
+
+<details>
+<summary>Recorded results on synthetic meetings</summary>
+
+These counts compare titles from one run on each set. A matching title can still have the wrong owner. Both sets were seen during development. See the [scoring method](eval/METRICS.md).
+
+| Recorded output | Meetings | Decisions matched / expected | Tasks matched / expected | Unsupported suggestions |
 | --- | ---: | ---: | ---: | ---: |
-| [Development output](eval/results/dev.jsonl) · [reference](eval/dev.json) | 14 | 9/9 | 13/13 | 11 |
-| [Second set output](eval/results/held.jsonl) · [reference](eval/held.json) | 6 | 2/4 | 3/6 | 9 |
+| [Development](eval/results/dev.jsonl) | 14 | 9/9 | 13/13 | 11 |
+| [Second set](eval/results/held.jsonl) | 6 | 2/4 | 3/6 | 9 |
 
-A title can match even when the owner is wrong. See the [scoring method and reproduction steps](eval/METRICS.md).
+</details>
 
-## Exports & privacy
+## License
 
-Download plain text (TXT), Markdown (MD), CSV, JSON or iCalendar (ICS). CSV lists actions. ICS includes open actions with due dates.
-
-Keep the app on loopback. It has no login or built-in disk encryption. Reports can contain source quotes. Optional webhooks send reports to a local receiver after confirmation. See [Security](SECURITY.md) for storage and webhook details.
-
-[MIT license](LICENSE) · [Third-party notices](THIRD_PARTY.md) · [Browser tests](tests/e2e/README.md)
+[MIT](LICENSE) · [Third-party notices](THIRD_PARTY.md)
