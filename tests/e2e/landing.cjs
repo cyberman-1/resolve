@@ -67,13 +67,31 @@ async function checkSetup(p, isPublic) {
     );
   }
   assert.equal(await p.locator("#faq details").count(), 8);
-  for (const file of ["LICENSE", "SECURITY.md", "THIRD_PARTY.md"]) {
+  const splitLabels = await p.locator("#comparison th:first-child").evaluateAll(
+    (cells) => cells.filter((cell) => {
+      const range = document.createRange();
+      range.selectNodeContents(cell);
+      return range.getClientRects().length > 1;
+    }).map((cell) => cell.textContent),
+  );
+  assert.deepEqual(splitLabels, []);
+  for (const file of ["LICENSE", "SECURITY.md", "THIRD_PARTY.md", "CHANGELOG.md"]) {
+    const href = !isPublic && file === "CHANGELOG.md"
+      ? "/changelog"
+      : repository + "/blob/v3-art-direction/" + file;
     assert.equal(
-      await p
-        .locator('footer a[href="' + repository + "/blob/master/" + file + '"]')
-        .count(),
+      await p.locator('footer a[href="' + href + '"]').count(),
       1,
     );
+  }
+  for (const [label, href] of [
+    ["View Markdown", "#markdown"],
+    ["View CSV", "#csv"],
+    ["View webhook JSON", "#webhook"],
+  ]) {
+    const link = p.locator(".outputs a").filter({ hasText: label });
+    assert.equal(await link.getAttribute("href"), href);
+    assert.equal(await p.locator(href + " .copy").count(), 1);
   }
   assert.ok(await p.isHidden("#waitlist"));
   assert.equal(await p.getAttribute("#docker-tab", "aria-selected"), "true");

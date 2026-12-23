@@ -76,11 +76,11 @@ export function motion() {
     const target = e.target.closest("a,button");
     const label = target
       ? target.dataset.cursor ||
-        (target.matches(".copy")
+        (target.matches(".copy, .command")
           ? "Copy"
           : target.matches("[data-link]")
             ? "Find"
-            : "Open")
+            : target.matches("a") ? "Open" : "")
       : "";
     if (cursor.textContent !== label) cursor.textContent = label;
     cursor.style.transform = `translate(${e.clientX + (label ? 30 : 0)}px,${e.clientY + (label ? 26 : 0)}px)`;

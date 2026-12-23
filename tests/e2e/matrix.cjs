@@ -26,7 +26,8 @@ async function exercise(browser,engine,width,colorScheme){
    await p.waitForSelector('dialog[open]');
    await p.keyboard.press('Escape');
    await p.click('#run');
-   await p.waitForSelector('#stage:text("Sample complete")');
+   await p.waitForSelector('#progress:text("Tracker complete")');
+   assert.equal(await p.locator('#entries .entry').count(),4);
    await p.goto(root+'/app');
    await p.waitForSelector('h1');
    await check('dashboard');

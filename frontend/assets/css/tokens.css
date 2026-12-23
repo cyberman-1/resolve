@@ -69,6 +69,6 @@
   --line: #f3efe644;
   --muted: #bcb8ab;
   --rust: #ff9979;
-  --highlight: color-mix(in srgb, var(--butter) 24%, var(--sheet));
+  --highlight: color-mix(in srgb, var(--butter) 18%, var(--sheet));
   color: var(--ink);
 }

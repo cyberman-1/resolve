@@ -201,8 +201,15 @@ footer a:hover {
   background-size: 100% 2px;
 }
 [data-reveal].waiting {
+  /* Only animate the entrance, never the initial offscreen setup. */
+  transition: none;
   opacity: 0;
   transform: translateY(22px);
+}
+[data-reveal]:focus-within {
+  opacity: 1;
+  transform: none;
+  transition: none;
 }
 [data-reveal] {
   transition:

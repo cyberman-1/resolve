@@ -36,7 +36,7 @@ export function pipeline() {
     [
       "Tracker",
       "Review owners and deadlines. Tick off each action as your team finishes it.",
-      `<div class="organized"><table><thead><tr><th>Action</th><th>Owner</th><th>Due</th></tr></thead><tbody>${tasks}</tbody></table><div class="outputs"><a href="#markdown">Export .md</a><a href="#csv">Export .csv</a><a href="#webhook">Send to Webhook</a></div></div>`,
+      `<div class="organized"><table><thead><tr><th>Action</th><th>Owner</th><th>Due</th></tr></thead><tbody>${tasks}</tbody></table><div class="outputs"><a href="#markdown">View Markdown</a><a href="#csv">View CSV</a><a href="#webhook">View webhook JSON</a></div></div>`,
     ],
   ];
   const stack = document.querySelector("#frames");

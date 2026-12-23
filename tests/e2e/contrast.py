@@ -22,22 +22,35 @@ def mix(a, b, fraction):
 
 
 css = Path("frontend/assets/css/tokens.css").read_text()
+workspace = Path("frontend/css/style.css").read_text()
+
+
+def percentage(styles, token):
+    pattern = rf"color-mix\(in srgb, var\(--{token}\) (\d+)%"
+    return int(re.search(pattern, styles)[1]) / 100
+
+
 report = [
     "# Text contrast",
     "",
     "Run `python tests/e2e/contrast.py` from the repository root. Values use linearized sRGB relative luminance and (lighter + 0.05) / (darker + 0.05). Each cell must clear 4.5 before rounding, including headings and disabled labels.",
     "",
-    "The matrix checks each text role across all neutral surfaces, including selected rows and search marks. The rule is the 42% line over the input sheet. The grain bound assumes solid black or white at 2% behind the text. The inverse pair covers toasts, the masthead link and current matches. Black on vermilion covers primary actions and active stages. The brighter mark token is reserved for non-text graphics.",
+    "The matrix checks text roles on neutral surfaces, including selected rows and search marks. The rule combines the line opacity and its mix over the input sheet. The grain estimate assumes solid black or white at 2% behind the text. The inverse pair covers toasts, the masthead link and current matches. Black on vermilion covers primary actions.",
 ]
 tokens = {}
 for theme, selector in [("Paper", ":root"), ("Midnight", '[data-theme="dark"]')]:
     block = css.split(selector + " {", 1)[1].split("}", 1)[0]
     for key, value in re.findall(r"--([\w-]+): (.*?);", block):
-        if re.fullmatch("#[0-9a-f]{6}", value):
+        if re.fullmatch("#[0-9a-f]{6}(?:[0-9a-f]{2})?", value):
             tokens[key] = tuple(bytes.fromhex(value[1:]))
         elif value.startswith("var(--") and value[6:-1] in tokens:
             tokens[key] = tokens[value[6:-1]]
-    tokens["rule"] = mix(tokens["sheet"], tokens["line"], 0.42)
+        elif key == "highlight":
+            tokens[key] = mix(tokens["sheet"], tokens["butter"], percentage(value, "butter"))
+    *line, alpha = tokens["line"]
+    tokens["rule"] = mix(tokens["sheet"], line, alpha / 255 * percentage(workspace, "line"))
+    tokens["hover"] = mix(tokens["paper"], tokens["ink"], percentage(workspace, "ink"))
+    tokens["hot-hover"] = mix(tokens["sheet"], tokens["signal"], percentage(workspace, "signal"))
     tokens["grain"] = mix(
         tokens["paper"], (0,) * 3 if theme == "Paper" else (255,) * 3, 0.02
     )

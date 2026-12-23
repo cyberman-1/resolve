@@ -292,6 +292,9 @@ dialog::backdrop {
     padding-right: 4px;
     overflow-wrap: anywhere;
   }
+  #comparison th:first-child {
+    width: 25%;
+  }
   .compare {
     width: 100%;
     font-size: 14px;

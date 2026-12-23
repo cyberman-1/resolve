@@ -197,9 +197,9 @@
           <div>
             <h3>Where does your transcript go?</h3>
             <p>
-              Resolve makes zero outbound requests during local analysis. A
-              local Ollama model reads your transcript. SQLite stores the
-              meeting on your machine.
+              Resolve sends your transcript to Ollama on your machine and
+              saves the meeting in a local SQLite database. With a local
+              model installed, you can run analysis offline.
             </p>
             <div class="switch">
               <button aria-pressed="true">Resolve</button
@@ -210,7 +210,7 @@
             <div>
               <strong>0</strong
               ><span class="mono"
-                >Outbound requests<br />Illustrative trace</span
+                >Cloud requests<br />Illustrative trace</span
               >
             </div>
             <pre></pre>
@@ -605,10 +605,10 @@ uvicorn backend.main:app --no-access-log</code></pre>
         <a data-repo="" href="https://github.com/cyberman-1/resolve"
           >GitHub ↗</a
         >
-        <a data-repo="/blob/master/LICENSE">MIT license</a>
-        <a data-repo="/blob/master/SECURITY.md">Security</a>
-        <a data-repo="/blob/master/THIRD_PARTY.md">Third-party notices</a>
-        <a data-repo="/blob/master/CHANGELOG.md">Changelog</a>
+        <a data-repo="/blob/v3-art-direction/LICENSE">MIT license</a>
+        <a data-repo="/blob/v3-art-direction/SECURITY.md">Security</a>
+        <a data-repo="/blob/v3-art-direction/THIRD_PARTY.md">Third-party notices</a>
+        <a data-repo="/blob/v3-art-direction/CHANGELOG.md">Changelog</a>
       </div>
     </footer>
     <div id="cursor" aria-hidden="true"></div>
