@@ -262,7 +262,19 @@ $(".skip").onclick = (e) => {
   e.preventDefault();
   main.focus();
 };
-window.onhashchange = route;
+window.onhashchange = (event) => {
+  if (state.unsavedUpload?.() && !confirm("Discard your unsaved transcript changes?")) {
+    history.replaceState(null, "", event.oldURL);
+    return;
+  }
+  state.unsavedUpload = null;
+  route();
+};
+window.addEventListener("beforeunload", (event) => {
+  if (!state.unsavedUpload?.()) return;
+  event.preventDefault();
+  event.returnValue = true;
+});
 route();
 $("#search").onclick = () => palette();
 document.addEventListener("dragover", (e) => {

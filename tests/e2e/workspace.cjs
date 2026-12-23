@@ -434,6 +434,39 @@ async function verify(browser, mobile) {
     await nav("upload");
     await wait("#drop");
     let tabs = await tabSweep(page);
+    // Sample and navigation buttons must not silently discard typed notes.
+    await click(".tabs button:last-child");
+    await page.fill("textarea", transcript);
+    const answer = async (selector, accept) => {
+      const handled = page.waitForEvent("dialog").then((dialog) =>
+        accept ? dialog.accept() : dialog.dismiss(),
+      );
+      await Promise.all([handled, click(selector)]);
+    };
+    await answer("#sample", false);
+    assert.equal(await page.inputValue("textarea"), transcript);
+    await answer('nav a[href="#/dashboard"]', false);
+    await page.waitForURL(origin + "/app#/upload");
+    assert.equal(await page.inputValue("textarea"), transcript);
+    await answer("#sample", true);
+    assert.match(await page.inputValue("textarea"), /SQLite/);
+    await click(".tabs button:first-child");
+    const title = page.locator("input[name=title]");
+    await page.setInputFiles("input[name=file]", {
+      name: "Earlier meeting.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from(transcript),
+    });
+    assert.equal(await title.inputValue(), "Earlier meeting");
+    await upload("txt");
+    assert.equal(await title.inputValue(), "Product sync");
+    await title.fill("Edited title");
+    await upload("vtt");
+    assert.equal(await title.inputValue(), "Edited title");
+    await click("#remove");
+    assert.equal(await title.inputValue(), "Edited title");
+    assert.ok(await page.isVisible("input[name=file]:focus"));
+    await title.fill("");
     await page.setInputFiles("input[name=file]", {
       name: "notes.pdf",
       mimeType: "application/pdf",
@@ -446,6 +479,7 @@ async function verify(browser, mobile) {
       if (ext === "txt") {
         await click("#remove");
         assert.equal(await page.innerText("#file-info"), "");
+        assert.equal(await title.inputValue(), "");
         await upload(ext);
       }
       if (ext !== "srt") {

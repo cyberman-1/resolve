@@ -11,7 +11,7 @@ export function upload(main, sample) {
  <textarea aria-label="Transcript" name="transcript" disabled hidden required minlength="10" placeholder="Paste your meeting notes or transcript…"></textarea>
  <div class="bar"><code id="count"></code><button type="button" class="plain" id="remove" hidden>Remove file</button></div>
  <p id="error" class="danger" role="alert"></p>
- <div class="bar"><span class="muted">${icon("shield")} ${state.status.remote ? "Remote analysis blocked for " + esc(state.status.host) : "Saved locally on this device"}</span>
+ <div class="bar"><span class="muted">${icon("shield")} ${state.status.remote ? "Remote analysis blocked for " + esc(state.status.host) : "Saves to this device"}</span>
  <div class="controls"><button>Save only</button><button class="primary">${icon("Analyze")}Save &amp; Analyze</button></div></div>
  <details hidden><summary>Preview transcript</summary><pre></pre></details>
  </form>`;
@@ -21,11 +21,34 @@ export function upload(main, sample) {
     tabs = $(".tabs").children,
     remove = $("#remove"),
     error = $("#error");
+  const sampleTitle = "Weekly project review";
+  const sampleText =
+    "Alice: We agreed to keep the meeting archive in SQLite.\nBob: I'll share the API documentation by Friday.\nCharlie: I'll review the login issue today.";
+  let suggestedTitle = "";
+  function suggestTitle(value) {
+    if (!title.value || title.value === suggestedTitle) {
+      title.value = value;
+      suggestedTitle = value;
+    }
+  }
+  title.oninput = () => {
+    suggestedTitle = null;
+  };
+  function hasEdits() {
+    return (
+      (title.value !== "" && title.value !== suggestedTitle) ||
+      (transcript.value !== "" && transcript.value !== sampleText)
+    );
+  }
+  const date = form.elements.meeting_date;
+  const unsaved = () => hasEdits() || date.value !== date.defaultValue;
+  state.unsavedUpload = unsaved;
   function mode(paste) {
     tabs[0].setAttribute("aria-pressed", !paste);
     tabs[1].setAttribute("aria-pressed", paste);
     zone.hidden = file.disabled = paste;
     transcript.hidden = transcript.disabled = !paste;
+    if (paste) suggestTitle(transcript.value === sampleText ? sampleTitle : "");
     error.textContent = "";
     stats();
   }
@@ -43,7 +66,7 @@ export function upload(main, sample) {
     $("#filename").textContent = f?.name || "";
     $("#file-info").textContent = "";
     zone.classList.toggle("has-file", !!f);
-    if (!f) return;
+    if (!f) return suggestTitle("");
     if (!/\.(txt|vtt|srt|md|docx)$/i.test(f.name) || f.size > 2000000) {
       file.value = "";
       stats();
@@ -60,8 +83,7 @@ export function upload(main, sample) {
       ],
       "--underline",
     );
-    if (!title.value)
-      title.value = f.name.replace(/\.[^.]+$/, "").slice(0, 200);
+    suggestTitle(f.name.replace(/\.[^.]+$/, "").slice(0, 200));
     if (/\.docx$/i.test(f.name)) {
       $("#file-info").textContent = "Document text will appear after saving.";
       return;
@@ -110,14 +132,18 @@ export function upload(main, sample) {
   remove.onclick = () => {
     file.value = "";
     stats();
+    file.focus();
   };
   transcript.oninput = file.onchange = stats;
   $("#sample").onclick = () => {
+    if (
+      hasEdits() &&
+      !confirm("Replace your unsaved title and notes with the sample?")
+    )
+      return;
+    transcript.value = sampleText;
+    title.value = "";
     mode(true);
-    title.value = "Weekly project review";
-    transcript.value =
-      "Alice: We agreed to keep the meeting archive in SQLite.\nBob: I'll share the API documentation by Friday.\nCharlie: I'll review the login issue today.";
-    stats();
   };
   const draft = state.draft;
   state.draft = null;
@@ -146,6 +172,7 @@ export function upload(main, sample) {
       const meeting = await (file.disabled
         ? api("meetings/upload", "POST", Object.fromEntries(data))
         : api("meetings/upload-file", "POST", data));
+      if (state.unsavedUpload === unsaved) state.unsavedUpload = null;
       toast("Transcript saved");
       if (e.submitter === primary) {
         try {
