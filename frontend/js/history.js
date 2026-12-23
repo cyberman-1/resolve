@@ -65,5 +65,11 @@ export function historyPage(main) {
     move();
   }
   input.oninput = () => render();
+  state.updateAction = ({ meeting_id, status }) => {
+    const meeting = state.meetings.find((m) => m.id === meeting_id);
+    if (!meeting || !input.isConnected) return;
+    meeting.pending_actions += status === "pending" ? 1 : -1;
+    render();
+  };
   render();
 }

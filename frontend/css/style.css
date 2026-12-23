@@ -609,6 +609,9 @@ section.empty {
 .workspace:not(.expanded) #transcript {
   display: none;
 }
+#toggle span:last-child {
+  display: none;
+}
 #results,
 #transcript {
   padding: 0 clamp(20px, 2.3vw, 40px) var(--s3);
@@ -1073,6 +1076,12 @@ dialog .line + button {
   .expanded #results {
     display: none;
   }
+  #toggle[aria-expanded="true"] span:first-child {
+    display: none;
+  }
+  #toggle[aria-expanded="true"] span:last-child {
+    display: inline;
+  }
   #transcript {
     position: static;
   }
@@ -1198,6 +1207,10 @@ dialog .line + button {
   }
   #owners {
     max-width: 43%;
+  }
+  #owners > button {
+    gap: 4px;
+    padding-inline: 2px;
   }
   .segments button,
   .tabs button {
@@ -1336,10 +1349,6 @@ dialog .line + button {
   }
   .section-head #owners {
     max-width: 42%;
-  }
-  .section-head .picker > button {
-    gap: 4px;
-    padding: 0 2px;
   }
   .section-head h2 {
     font-size: 22px;

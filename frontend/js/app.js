@@ -24,9 +24,10 @@ $("nav").innerHTML = pages
 $("#search [data-icon]").outerHTML = icon("search");
 $("#theme").insertAdjacentHTML("afterbegin", icon("moon") + icon("sun"));
 function theme(value) {
-  switchTheme(value, () => {
-    if ($("#mode")) appearance();
-  });
+  switchTheme(value);
+  // The header toggle can also change the selection while Settings is open.
+  for (const button of document.querySelectorAll("#mode button"))
+    button.setAttribute("aria-pressed", button.textContent.toLowerCase() === value);
 }
 $("#theme").onclick = () =>
   theme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
@@ -194,6 +195,7 @@ async function route() {
         b.meeting_date.localeCompare(a.meeting_date),
       );
       state.jobs = jobs;
+      state.updateAction = null;
       trackJobs(jobs);
       $("#pending").textContent =
         list.filter((m) => !m.has_summary).length || "";

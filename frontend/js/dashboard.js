@@ -59,24 +59,29 @@ export function tasks(
     select(value);
     render();
   }
+  // Undo can outlive this view. Apply the saved status to the visible list.
+  state.updateAction = ({ id, status }) => {
+    const item = items.find((a) => a.id === id);
+    if (!item || !root.isConnected) return;
+    item.status = status;
+    render();
+    changed();
+  };
   async function toggle(a, done) {
-    const before = a.status,
-      next = done ? "completed" : "pending";
-    a.status = next;
+    const next = done ? "completed" : "pending";
     try {
-      await api("meetings/actions/" + a.id + "/status?status=" + next, "PATCH");
+      const saved = await api("meetings/actions/" + a.id + "/status?status=" + next, "PATCH");
+      state.updateAction?.(saved);
       toast(done ? "Action completed" : "Action reopened", () =>
         toggle(a, !done),
       );
     } catch (e) {
-      a.status = before;
+      if (root.isConnected) render();
       toast(e.message);
     }
     if (!root.isConnected) return;
-    render();
     if (done && a.status === next)
       $("#a" + a.id + " .check", root)?.classList.add("written");
-    changed();
     const nextBox =
       $("#a" + a.id + " input", root) ||
       $(".rows input", root) ||

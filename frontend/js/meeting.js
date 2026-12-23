@@ -79,7 +79,7 @@ export function meeting(main, m, target) {
   main.innerHTML = `<header class="meeting-head">
     <div class="bar">
       <a href="#/meetings">‹ Meetings</a>
-      <div class="controls">${s ? '<button id="print">Print brief</button>' : ""}<button id="toggle" aria-controls="transcript">Transcript</button><button id="more" aria-label="Meeting options">•••</button></div>
+      <div class="controls">${s ? '<button id="print">Print brief</button>' : ""}<button id="toggle" aria-controls="transcript"><span>Transcript</span><span>Results</span></button><button id="more" aria-label="Meeting options">•••</button></div>
     </div>
     <div class="bar">
       <div class="grow"><h1 data-meeting="${m.id}">${esc(m.title)}</h1>
@@ -98,7 +98,7 @@ export function meeting(main, m, target) {
      : `<section class="sheet"><h2>Ready for analysis</h2><p>Look for decisions, owners and deadlines in this transcript.</p><a class="primary" href="#/analyze/${m.id}">Analyze</a></section>`
  }</div>
  <section id="transcript"><div class="bar"><h2>Transcript</h2><button class="plain" id="copyText">Copy</button><button aria-label="Close transcript" id="collapse">×</button></div>
- <div class="controls"><input type="search" placeholder="Find in transcript" aria-label="Find in transcript"><code id="hits"></code><button aria-label="Previous match">↑</button><button aria-label="Next match">↓</button></div><article tabindex="0" aria-label="Transcript lines"></article></section></div>`;
+ <div class="controls"><input type="search" placeholder="Find text" aria-label="Find in transcript"><code id="hits"></code><button aria-label="Previous match">↑</button><button aria-label="Next match">↓</button></div><article tabindex="0" aria-label="Transcript lines"></article></section></div>`;
   if (s) {
     tasks($("#tasks"), m.action_items, () => {}, false, m, lines);
     $("#print").onclick = () => window.print();
@@ -159,7 +159,6 @@ export function meeting(main, m, target) {
   function show(open) {
     workspace.classList.toggle("expanded", open);
     toggle.setAttribute("aria-expanded", open);
-    toggle.textContent = open && narrow.matches ? "Results" : "Transcript";
   }
   show(!narrow.matches && window.preference("transcript") !== "closed");
   toggle.onclick = $("#collapse").onclick = () => {
@@ -171,7 +170,8 @@ export function meeting(main, m, target) {
   };
   const search = $("#transcript input"),
     article = $("article"),
-    hits = $("#hits");
+    hits = $("#hits"),
+    [prev, next] = $("#transcript .controls").querySelectorAll("button");
   // Keep the complete source for search and copying. Materialize nearby
   // blocks only, preserving their measured heights when they leave view.
   const blockSize = 80;
@@ -201,7 +201,7 @@ export function meeting(main, m, target) {
   }
   function move(delta) {
     if (!matches.length) {
-      hits.textContent = search.value ? "0" : "";
+      hits.textContent = pattern ? "0" : "";
       return;
     }
     article.querySelector("mark.current")?.classList.remove("current");
@@ -216,7 +216,7 @@ export function meeting(main, m, target) {
       (mark.offsetTop < article.clientHeight - 48 ? -12 : mark.offsetTop - 40);
   }
   function render() {
-    const q = search.value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const q = search.value.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     pattern = q ? new RegExp("(" + q + ")", "ig") : null;
     index = 0;
     matches = [];
@@ -224,6 +224,7 @@ export function meeting(main, m, target) {
       const count = text.match(pattern)?.length || 0;
       for (let j = 0; j < count; j++) matches.push([i + 1, j]);
     });
+    prev.disabled = next.disabled = matches.length < 2;
     if (!large) article.innerHTML = lines.map(paragraph).join("");
     else {
       observer?.disconnect();
@@ -310,7 +311,6 @@ export function meeting(main, m, target) {
   search.onkeydown = (e) => {
     if (e.key === "Enter") move(e.shiftKey ? -1 : 1);
   };
-  const [prev, next] = $("#transcript .controls").querySelectorAll("button");
   prev.onclick = () => move(-1);
   next.onclick = () => move(1);
   if (target && /^[ad]\d+$/.test(target))

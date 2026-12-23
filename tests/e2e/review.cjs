@@ -53,6 +53,22 @@ assert.match(root, /^http:\/\/127\.0\.0\.1:\d+$/);
         await p.click("#d0 [data-line]");
         await p.waitForSelector("#line-3.evidence");
         assert.match(await p.innerText("#line-3"), /50 readers/);
+        if (width === 1280) {
+          await p.setViewportSize({ width: 320, height: 780 });
+          assert.equal(await p.innerText("#toggle"), "Results");
+          assert.ok(await p.isHidden("#results"));
+          await p.setViewportSize({ width, height: 900 });
+          assert.equal(await p.innerText("#toggle"), "Transcript");
+        }
+        const next = p.getByRole("button", { name: "Next match" });
+        await p.fill("#transcript input", " ");
+        assert.equal(await p.innerText("#hits"), "");
+        assert.ok(await next.isDisabled());
+        await p.fill("#transcript input", " Nina ");
+        assert.equal(await p.innerText("#hits"), "1/2");
+        await next.click();
+        assert.ok(await p.isVisible("#line-5 mark.current"));
+        await p.fill("#transcript input", "");
         if (width < 980) await p.click("#toggle");
         await p.click("#a" + action.id + " .flag");
         await p.fill("#review input[name=assignee]", "Leo");
@@ -101,12 +117,37 @@ assert.match(root, /^http:\/\/127\.0\.0\.1:\d+$/);
         await p.emulateMedia({ media: "screen" });
         await p.goto(root + "/app#/settings");
         await p.waitForSelector("#refresh");
+        const dark = p.getByRole("button", { name: "Dark", exact: true });
+        await dark.press("Enter");
+        assert.ok(await dark.evaluate((el) => el === document.activeElement));
+        assert.equal(await dark.getAttribute("aria-pressed"), "true");
+        await p.click("#theme");
+        assert.equal(await dark.getAttribute("aria-pressed"), "false");
         if (settings.available_models?.length) {
           const chosen = settings.available_models[0];
           await p.selectOption("#model", chosen);
           await p.reload();
           assert.equal(await p.inputValue("#model"), chosen);
         }
+        // A toast survives hash navigation. Undo must update the new view too.
+        const row = "#a" + action.id;
+        await p.goto(root + "/app#/meetings/" + id);
+        await p.click(row + " input");
+        await p.waitForSelector(row + ".done");
+        await p.click('nav a[href="#/dashboard"]');
+        await p.waitForSelector(".ledger " + row + ".done");
+        const count = p.locator(".stats button:first-child code");
+        const open = Number(await count.innerText());
+        await p.click("#toast button");
+        await p.waitForSelector(row + ":not(.done)");
+        assert.equal(Number(await count.innerText()), open + 1);
+        assert.ok(!(await p.isChecked(row + " input")));
+        await p.click(row + " input");
+        await p.waitForSelector(row + ".done");
+        await p.click('nav a[href="#/meetings"]');
+        await p.waitForSelector("#meeting-" + id + ' span:text-is("1 open")');
+        await p.click("#toast button");
+        await p.waitForSelector("#meeting-" + id + ' span:text-is("2 open")');
         assert.deepEqual(errors, []);
         console.log(
           width,
